@@ -122,6 +122,42 @@ hostname. Load the remaining values as secrets with
 every name. The Worker needs the Workers Paid plan (image resizing and the
 TikTok orchestrator exceed the free CPU limit).
 
+## Custom domains (Cloudflare for SaaS)
+
+Users can connect their own domain to a page. This uses
+[Cloudflare for SaaS Custom Hostnames](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/)
+on a zone you control (for the hosted instance, `abtme.nyc`). No hosting
+provider API is involved.
+
+Setup:
+
+1. Enable Cloudflare for SaaS on the zone and add a **fallback origin**: a
+   proxied hostname in the zone (e.g. `customers.abtme.nyc`) whose DNS record
+   points at the frontend, then set it as the fallback origin.
+2. Create an API token with _SSL and Certificates: Edit_ on that zone.
+3. Set these as Worker secrets (names are in `apps/api/.dev.vars.example`):
+
+| Variable                     | Value                                                    |
+| ---------------------------- | -------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`       | the token from step 2                                    |
+| `CLOUDFLARE_ZONE_ID`         | zone id of the SaaS zone (abtme.nyc)                     |
+| `CLOUDFLARE_FALLBACK_ORIGIN` | the fallback origin hostname, e.g. `customers.abtme.nyc` |
+
+4. Run the DB migration (`0002_custom_hostnames` adds the status columns).
+
+How it works: connecting a domain calls
+`POST /zones/{zone_id}/custom_hostnames` (HTTP validation, DV certificate) and
+stores the returned id. The settings page shows the CNAME target (the fallback
+origin) and the ownership / certificate verification state, refreshed from
+`GET /zones/{zone_id}/custom_hostnames/{id}`. Removing the domain calls
+`DELETE`. Customers create `CNAME <their-host> -> <fallback origin>`; the
+ownership TXT record is only shown if Cloudflare asks for one. Apex domains
+need a registrar that supports CNAME flattening/ALIAS.
+
+When any of the three variables is unset the API returns
+`501 NOT_CONFIGURED` from `/pages/:pageId/domain` and the settings card says
+custom domains are not enabled.
+
 ## Security Considerations
 
 1. Always use HTTPS in production

@@ -1,6 +1,8 @@
+import { EditPageSettingsDomain } from '@/app/components/EditPageSettingsDialog/EditPageSettingsDomain';
 import { EditPageSettingsGeneral } from '@/app/components/EditPageSettingsDialog/EditPageSettingsGeneralForm';
 import { internalApiFetcher } from '@trylinky/common';
 import { Page } from '@trylinky/prisma';
+import * as Catalyst from '@trylinky/ui/catalyst';
 import useSWR, { useSWRConfig } from 'swr';
 
 export function SidebarPageSettings() {
@@ -14,13 +16,17 @@ export function SidebarPageSettings() {
   );
 
   return (
-    <EditPageSettingsGeneral
-      initialValues={{
-        metaTitle: pageSettings?.metaTitle ?? '',
-        pageSlug: pageSettings?.slug ?? '',
-        published: pageSettings?.publishedAt ? true : false,
-      }}
-      pageId={pageSettings?.id ?? ''}
-    />
+    <div className="flex w-full flex-col gap-12">
+      <EditPageSettingsGeneral
+        initialValues={{
+          metaTitle: pageSettings?.metaTitle ?? '',
+          pageSlug: pageSettings?.slug ?? '',
+          published: pageSettings?.publishedAt ? true : false,
+        }}
+        pageId={pageSettings?.id ?? ''}
+      />
+      <Catalyst.Divider />
+      <EditPageSettingsDomain pageId={pageSettings?.id ?? ''} />
+    </div>
   );
 }

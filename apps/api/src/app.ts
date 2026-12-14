@@ -13,6 +13,7 @@ import assetsRoutes from '@/modules/assets';
 import billingRoutes from '@/modules/billing';
 import blocksRoutes from '@/modules/blocks';
 import coreRoutes from '@/modules/core';
+import domainsRoutes from '@/modules/domains';
 import flagsRoutes from '@/modules/flags';
 import formsRoutes from '@/modules/forms';
 import integrationsRoutes from '@/modules/integrations';
@@ -87,6 +88,7 @@ export function createApp() {
   app.route('/billing', billingRoutes);
   app.route('/blocks', blocksRoutes);
   app.route('/forms', formsRoutes);
+  app.route('/pages', domainsRoutes);
   app.route('/pages', pagesRoutes);
   app.route('/integrations', integrationsRoutes);
   app.route('/organizations', organizationsRoutes);
