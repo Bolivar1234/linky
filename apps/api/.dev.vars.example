@@ -34,11 +34,12 @@ PAYWALL_ENFORCED=true
 RESEND_API_KEY=
 RESEND_AUDIENCE_ID=
 
-# AWS - asset uploads (S3) and the reactions table (DynamoDB)
+# AWS - asset uploads (S3, or any S3-compatible store such as Cloudflare R2)
 AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
 AWS_REGION=
-REACTIONS_TABLE_NAME=
+# Optional. Custom S3 endpoint, e.g. Cloudflare R2; set AWS_REGION=auto with it.
+S3_ENDPOINT=
 
 # Cloudflare for SaaS Custom Hostnames - custom domains (all three required;
 # when any is unset the /pages/:pageId/domain routes return 501 NOT_CONFIGURED)

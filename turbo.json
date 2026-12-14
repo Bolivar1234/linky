@@ -113,7 +113,7 @@
 
         "POSTHOG_API_KEY",
 
-        "REACTIONS_TABLE_NAME",
+        "S3_ENDPOINT",
 
         "RESEND_API_KEY",
         "RESEND_AUDIENCE_ID",
@@ -171,7 +171,7 @@
         "AWS_ACCESS_KEY_ID",
         "AWS_SECRET_ACCESS_KEY",
         "AWS_REGION",
-        "REACTIONS_TABLE_NAME",
+        "S3_ENDPOINT",
         "POSTHOG_API_KEY",
         "STRIPE_API_SECRET_KEY",
         "RESEND_API_KEY",

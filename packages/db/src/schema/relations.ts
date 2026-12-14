@@ -8,6 +8,7 @@ import {
   orchestration,
   organization,
   page,
+  pageReaction,
   session,
   subscription,
   theme,
@@ -79,6 +80,7 @@ export const pageRelations = relations(page, ({ one, many }) => ({
   verificationRequests: many(verificationRequest),
   orchestrations: many(orchestration),
   formSubmissions: many(formSubmission),
+  reactions: many(pageReaction),
   organization: one(organization, {
     fields: [page.organizationId],
     references: [organization.id],
@@ -95,6 +97,10 @@ export const blockRelations = relations(block, ({ one }) => ({
 
 export const formSubmissionRelations = relations(formSubmission, ({ one }) => ({
   page: one(page, { fields: [formSubmission.pageId], references: [page.id] }),
+}));
+
+export const pageReactionRelations = relations(pageReaction, ({ one }) => ({
+  page: one(page, { fields: [pageReaction.pageId], references: [page.id] }),
 }));
 
 export const integrationRelations = relations(integration, ({ one, many }) => ({

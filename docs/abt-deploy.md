@@ -46,7 +46,7 @@ If any of the three is unset, `/pages/:pageId/domain` returns `501 NOT_CONFIGURE
 (or `BETTER_AUTH_SECRET`) for session signing, `AUTH_GOOGLE_CLIENT_ID/SECRET`,
 `AUTH_TWITTER_CLIENT_ID/SECRET`, `AUTH_TIKTOK_CLIENT_KEY/SECRET`,
 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`,
-`REACTIONS_TABLE_NAME` (S3 uploads, DynamoDB reactions), `RESEND_API_KEY`,
+`S3_ENDPOINT` (S3 or R2 uploads; reactions are in Postgres), `RESEND_API_KEY`,
 `RESEND_AUDIENCE_ID` (email), `STRIPE_API_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
 (only if billing is used), `SENTRY_DSN`, `POSTHOG_API_KEY`, `SLACK_TOKEN`,
 `TINYBIRD_API_KEY`, plus the integration credentials (Instagram, Spotify,

@@ -1,105 +1,136 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  MAX_ALLOWED_REACTIONS_PER_IP,
+  ReactionPageNotFoundError,
+  getReactionsForPageId,
+  reactToResource,
+} from './service';
+import db from '@/lib/db';
+import {
+  cleanupTestData,
+  createTestOrganization,
+  createTestPage,
+} from '@/test/fixtures';
+import { pageReaction } from '@trylinky/db/schema';
+import { eq } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-// DynamoDB is the only external dependency here; stub it at the client
-// boundary (the aws4fetch-backed dynamo module) so the allowance logic can
-// be tested directly, without ever touching the network.
-const batchGetItem = vi.fn();
-const updateItem = vi.fn();
+// Runs against the real Postgres in DATABASE_URL: the cap is enforced in
+// SQL (the upsert), so a mocked client would test nothing that matters.
 
-vi.mock('./dynamo', () => ({
-  batchGetItem: (...args: unknown[]) => batchGetItem(...args),
-  updateItem: (...args: unknown[]) => updateItem(...args),
-}));
-
-const { MAX_ALLOWED_REACTIONS_PER_IP, reactToResource } =
-  await import('./service');
-
-const PAGE_ID = 'page-1';
+const suffix = randomUUID().slice(0, 8);
 const IP = '198.51.100.21';
+const OTHER_IP = '203.0.113.7';
 
-/** Makes the next batchGetItem resolve to the given per-IP / total counts. */
-function stubExistingReactions({
-  current,
-  total,
-}: {
-  current: number;
-  total: number;
-}) {
-  batchGetItem.mockReset();
-  updateItem.mockReset();
-  batchGetItem.mockResolvedValue([
-    { SK: 'totals', reactionTotals: { love: total } },
-    { SK: `entries#${IP}`, reactions: { love: current } },
-  ]);
-  updateItem.mockResolvedValue(undefined);
-}
+let organizationId: string;
+let pageId: string;
 
-/** The increment actually written, read back off the updateItem calls. */
-function writtenIncrement(): number | undefined {
-  const call = updateItem.mock.calls.find(
-    ([args]) =>
-      (args as { expressionAttributeValues?: Record<string, unknown> })
-        ?.expressionAttributeValues?.[':increment'] !== undefined
-  );
+beforeAll(async () => {
+  organizationId = (
+    await createTestOrganization({ suffix: `reactions-${suffix}` })
+  ).id;
+  pageId = (
+    await createTestPage({ organizationId, suffix: `reactions-${suffix}` })
+  ).id;
+});
 
-  return (call?.[0] as { expressionAttributeValues?: Record<string, number> })
-    ?.expressionAttributeValues?.[':increment'];
-}
+afterAll(async () => {
+  // Deleting the page cascades to its PageReaction rows.
+  await cleanupTestData({
+    pageIds: [pageId],
+    organizationIds: [organizationId],
+  });
+});
+
+beforeEach(async () => {
+  await db.delete(pageReaction).where(eq(pageReaction.pageId, pageId));
+});
 
 describe('reactToResource', () => {
-  beforeEach(() => {
-    batchGetItem.mockReset();
-    updateItem.mockReset();
-    // ./dynamo is mocked above, so nothing here should ever hit the network.
-    // The global fetch tripwire in vitest.setup.ts fails loudly instead of
-    // silently making a real DynamoDB call against production data if that
-    // mock is ever bypassed.
+  it('reports the first reaction as 1, not undefined', async () => {
+    const result = await reactToResource(pageId, 1, IP, 'love');
+
+    expect(result).toEqual({ total: { love: 1 }, current: { love: 1 } });
   });
 
-  it('applies a normal debounced click batch as-is', async () => {
-    stubExistingReactions({ current: 2, total: 40 });
+  it('applies a debounced click batch and sums totals across IPs', async () => {
+    await reactToResource(pageId, 2, OTHER_IP, 'love');
+    await reactToResource(pageId, 2, IP, 'love');
 
-    const result = await reactToResource(PAGE_ID, 3, IP, 'love');
+    const result = await reactToResource(pageId, 3, IP, 'love');
 
-    expect(writtenIncrement()).toBe(3);
     expect(result.current.love).toBe(5);
-    expect(result.total.love).toBe(43);
+    expect(result.total.love).toBe(7);
   });
 
   it('clamps an oversized increment to the remaining allowance', async () => {
-    // Previously the cap was only checked before applying, so a single
-    // request could add an arbitrary amount to a public counter.
-    stubExistingReactions({ current: 14, total: 100 });
+    await reactToResource(pageId, 14, IP, 'love');
 
-    const result = await reactToResource(PAGE_ID, 1_000_000, IP, 'love');
+    const result = await reactToResource(pageId, 1_000_000, IP, 'love');
 
-    expect(writtenIncrement()).toBe(MAX_ALLOWED_REACTIONS_PER_IP - 14);
     expect(result.current.love).toBe(MAX_ALLOWED_REACTIONS_PER_IP);
-    expect(result.total.love).toBe(102);
+    expect(result.total.love).toBe(MAX_ALLOWED_REACTIONS_PER_IP);
   });
 
   it('writes nothing once the allowance is used up', async () => {
-    stubExistingReactions({
-      current: MAX_ALLOWED_REACTIONS_PER_IP,
-      total: 100,
-    });
+    await reactToResource(pageId, MAX_ALLOWED_REACTIONS_PER_IP, IP, 'love');
+    const [before] = await db
+      .select()
+      .from(pageReaction)
+      .where(eq(pageReaction.pageId, pageId));
 
-    const result = await reactToResource(PAGE_ID, 5, IP, 'love');
+    const result = await reactToResource(pageId, 5, IP, 'love');
+    const [after] = await db
+      .select()
+      .from(pageReaction)
+      .where(eq(pageReaction.pageId, pageId));
 
-    expect(writtenIncrement()).toBeUndefined();
     expect(result.current.love).toBe(MAX_ALLOWED_REACTIONS_PER_IP);
-    expect(result.total.love).toBe(100);
+    expect(after.count).toBe(MAX_ALLOWED_REACTIONS_PER_IP);
+    expect(after.updatedAt).toEqual(before.updatedAt);
   });
 
-  it('reports zeroed counts rather than undefined for a first reaction', async () => {
-    batchGetItem.mockReset();
-    updateItem.mockReset();
-    batchGetItem.mockResolvedValue([]);
-    updateItem.mockResolvedValue(undefined);
+  // The test pool has max: 1, so these interleave rather than run truly in
+  // parallel; the clamp itself lives in one atomic upsert either way.
+  it('holds the cap across many overlapping requests from one IP', async () => {
+    await Promise.all(
+      Array.from({ length: 10 }, () => reactToResource(pageId, 5, IP, 'love'))
+    );
 
-    const result = await reactToResource(PAGE_ID, 1, IP, 'love');
+    const result = await reactToResource(pageId, 1, IP, 'love');
+    expect(result.current.love).toBe(MAX_ALLOWED_REACTIONS_PER_IP);
+  });
 
-    expect(result.current.love).toBe(1);
-    expect(result.total.love).toBe(1);
+  it('keeps reaction types separate', async () => {
+    await reactToResource(pageId, 3, IP, 'love');
+    const result = await reactToResource(pageId, 2, IP, 'rocket');
+
+    expect(result).toEqual({ total: { rocket: 2 }, current: { rocket: 2 } });
+  });
+
+  it('throws ReactionPageNotFoundError for an unknown page', async () => {
+    await expect(
+      reactToResource(`missing-${suffix}`, 1, IP, 'love')
+    ).rejects.toBeInstanceOf(ReactionPageNotFoundError);
+  });
+});
+
+describe('getReactionsForPageId', () => {
+  it('returns empty maps for a page with no reactions', async () => {
+    expect(await getReactionsForPageId({ pageId, ipAddress: IP })).toEqual({
+      total: {},
+      current: {},
+    });
+  });
+
+  it("returns every type's total and only the caller's own counts", async () => {
+    await reactToResource(pageId, 4, IP, 'love');
+    await reactToResource(pageId, 1, OTHER_IP, 'love');
+    await reactToResource(pageId, 2, OTHER_IP, 'rocket');
+
+    expect(await getReactionsForPageId({ pageId, ipAddress: IP })).toEqual({
+      total: { love: 5, rocket: 2 },
+      current: { love: 4 },
+    });
   });
 });
