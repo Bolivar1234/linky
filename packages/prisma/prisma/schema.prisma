@@ -313,3 +313,19 @@ model UserFlag {
 
   @@index([userId])
 }
+
+// Mirror of the Drizzle Sponsor table (migration 0004_sponsors, LINKY-8),
+// kept only for the schema parity check until Phase 2 deletes this file.
+model Sponsor {
+  id        String   @id @default(uuid())
+  name      String
+  logo      String
+  link      String
+  package   String
+  startDate DateTime
+  endDate   DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([startDate, endDate])
+}

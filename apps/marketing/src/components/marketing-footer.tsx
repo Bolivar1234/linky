@@ -1,5 +1,7 @@
 import { MarketingContainer } from '@/components/marketing-container';
+import { SponsorStrip } from '@/components/sponsor-strip';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
 const BrandLogo = () => {
   return (
@@ -193,6 +195,11 @@ export default function MarketingFooter() {
           </div>
         </div>
       </MarketingContainer>
+
+      {/* Sponsor strip - active sponsors only; renders nothing when none */}
+      <Suspense fallback={null}>
+        <SponsorStrip />
+      </Suspense>
 
       {/* Tier 2 - bottom bar */}
       <div className="border-t border-white/10">

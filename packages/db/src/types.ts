@@ -23,6 +23,8 @@ export type NewTheme = typeof t.theme.$inferInsert;
 export type VerificationRequest = typeof t.verificationRequest.$inferSelect;
 export type Orchestration = typeof t.orchestration.$inferSelect;
 export type UserFlag = typeof t.userFlag.$inferSelect;
+export type Sponsor = typeof t.sponsor.$inferSelect;
+export type NewSponsor = typeof t.sponsor.$inferInsert;
 
 /** The shape Prisma's JsonValue had; used by the frontend theme helper. */
 export type JsonValue =
