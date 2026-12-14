@@ -24,7 +24,13 @@
     // Must match the frontend build so cookies, cache tags and host routing agree.
     "NEXT_PUBLIC_ROOT_DOMAIN": "linky.qwntik.com",
     // Cloudflare R2 endpoint for the account (uploads).
-    "S3_ENDPOINT": "https://0d3dbdaabba2df5e3156bc7d16bbf1a6.r2.cloudflarestorage.com"
+    "S3_ENDPOINT": "https://0d3dbdaabba2df5e3156bc7d16bbf1a6.r2.cloudflarestorage.com",
+    // R2 bucket names cannot contain dots, so the default glow bucket name is not used.
+    "S3_BUCKET": "linky-assets",
+    // Public base for uploaded assets (R2 custom domain).
+    "ASSETS_PUBLIC_URL": "https://assets.linky.qwntik.com",
+    // Resend sender; the default lin.ky sender is refused for this account.
+    "EMAIL_FROM": "Linky <hello@qwntik.com>"
   },
   "hyperdrive": [
     {
