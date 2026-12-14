@@ -9,9 +9,9 @@ import { headers } from 'next/headers';
 import Image from 'next/image';
 
 export const metadata = buildPageMetadata({
-  title: 'Linky pricing - free, Premium, and Team plans',
+  title: 'abtme.nyc pricing - free, Premium, and Team plans',
   description:
-    'Linky is free to start. Premium unlocks custom domains, unlimited pages and blocks, and analytics; Team adds shared pages and seats. Compare plans and pricing.',
+    'abtme.nyc is free to start. Premium unlocks custom domains, unlimited pages and blocks, and analytics; Team adds shared pages and seats. Compare plans and pricing.',
   path: '/i/pricing',
 });
 
@@ -60,7 +60,7 @@ export default async function PricingPage() {
         <MarketingContainer>
           <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
             <blockquote className="text-2xl font-semibold leading-snug text-zinc-900 text-balance md:text-3xl">
-              &ldquo;I really value how Linky compliments my aesthetic while
+              &ldquo;I really value how abtme.nyc compliments my aesthetic while
               giving me the flexibility I need to showcase my work.&rdquo;
             </blockquote>
             <div className="mt-8 flex items-center gap-3">
@@ -75,7 +75,7 @@ export default async function PricingPage() {
                 <div className="text-base font-semibold text-zinc-900">
                   de LVCɅ
                 </div>
-                <div className="text-sm text-zinc-500">lin.ky/delucax99</div>
+                <div className="text-sm text-zinc-500">abtme.nyc/delucax99</div>
               </div>
             </div>
           </div>

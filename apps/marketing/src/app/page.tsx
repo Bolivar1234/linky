@@ -1,52 +1,48 @@
 import { FrequentlyAskedQuestions } from '@/components/landing-page/Faq';
-import { BlocksGrid } from '@/components/landing-page/sections/blocks-grid';
 import {
-  ExpandedFeaturesSection,
-  FeatureSplits,
-} from '@/components/landing-page/sections/features';
-import Hero from '@/components/landing-page/sections/hero';
-import { HowItWorks } from '@/components/landing-page/sections/how-it-works';
-import { IntegrationsCloud } from '@/components/landing-page/sections/integrations-cloud';
-import { TemplatesStrip } from '@/components/landing-page/sections/templates-strip';
-import { TestimonialsSection } from '@/components/landing-page/sections/testimonials';
+  BlocksSection,
+  BoroughBand,
+  HowItWorksNyc,
+  MadeForSection,
+  NycCta,
+  NycHero,
+  WhyNycSection,
+} from '@/components/landing-page/nyc/sections';
 import { MarketingContainer } from '@/components/marketing-container';
 import { MinimalHeading } from '@/components/minimal-heading';
-import { MinimalCta } from '@/components/pseo/pseo-minimal-cta';
 import { SITE_DESCRIPTION } from '@/lib/seo-metadata';
+import { BRAND_NAME, BRAND_URL } from '@trylinky/common';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  alternates: { canonical: 'https://lin.ky' },
+  alternates: { canonical: BRAND_URL },
   openGraph: {
     type: 'website',
-    url: 'https://lin.ky',
-    siteName: 'Linky',
-    title: 'Linky',
+    url: BRAND_URL,
+    siteName: BRAND_NAME,
+    title: `${BRAND_NAME} - About me, made in New York.`,
     description: SITE_DESCRIPTION,
-    images: [{ url: 'https://lin.ky/assets/og.png' }],
+    images: [{ url: `${BRAND_URL}/assets/og.png` }],
   },
 };
 
 export default function LandingPage() {
   return (
     <div className="min-h-screen">
-      <Hero />
-      <IntegrationsCloud />
-      <HowItWorks />
-      <BlocksGrid />
-      <FeatureSplits />
-      <TemplatesStrip />
-      <ExpandedFeaturesSection />
-
-      <TestimonialsSection />
+      <NycHero />
+      <BoroughBand />
+      <BlocksSection />
+      <WhyNycSection />
+      <MadeForSection />
+      <HowItWorksNyc />
 
       <section className="border-t border-zinc-950/5 bg-white py-20 md:py-28">
         <MarketingContainer>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
             <MinimalHeading
               eyebrow="FAQ"
-              heading="Frequently asked questions"
+              heading="Questions from the stoop"
             />
             <div className="flex w-full flex-1 flex-col items-start gap-4">
               <FrequentlyAskedQuestions questionSet="landing-page" />
@@ -61,10 +57,7 @@ export default function LandingPage() {
         </MarketingContainer>
       </section>
 
-      <MinimalCta
-        headline="Your link in bio, beautifully done"
-        subtext="Create your page and have it live in minutes - free, no credit card."
-      />
+      <NycCta />
     </div>
   );
 }

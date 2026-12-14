@@ -24,7 +24,7 @@ export async function generateMetadata(props: {
   const c = getAlternative(competitor);
   if (!c) return {};
   return buildPseoMetadata({
-    title: c.metaTitle ?? `${c.h1} | Linky`,
+    title: c.metaTitle ?? `${c.h1} | abtme.nyc`,
     description: c.metaDescription ?? c.answer,
     path: `/i/alternatives/${c.slug}`,
   });
@@ -34,7 +34,7 @@ function SwitchSteps({ competitor }: { competitor: string }) {
   const steps = [
     {
       title: 'Claim your username',
-      body: 'Your page is live at lin.ky/yourname the moment you sign up. Free, no credit card.',
+      body: 'Your page is live at abtme.nyc/yourname the moment you sign up. Free, no credit card.',
     },
     {
       title: 'Rebuild your links',
@@ -78,9 +78,9 @@ export default async function AlternativePage(props: {
   if (!c) notFound();
 
   const breadcrumbs = [
-    { name: 'Home', url: 'https://lin.ky' },
-    { name: 'Alternatives', url: 'https://lin.ky/i/alternatives' },
-    { name: c.competitor, url: `https://lin.ky/i/alternatives/${c.slug}` },
+    { name: 'Home', url: 'https://abtme.nyc' },
+    { name: 'Alternatives', url: 'https://abtme.nyc/i/alternatives' },
+    { name: c.competitor, url: `https://abtme.nyc/i/alternatives/${c.slug}` },
   ];
 
   return (
@@ -104,7 +104,7 @@ export default async function AlternativePage(props: {
         <MarketingContainer>
           <MinimalHeading
             eyebrow="Side by side"
-            heading={`Linky vs ${c.competitor}`}
+            heading={`abtme.nyc vs ${c.competitor}`}
             body="A fair look at how the two compare, feature by feature."
           />
           <div className="mt-10">
@@ -119,7 +119,7 @@ export default async function AlternativePage(props: {
 
       <SwitchSteps competitor={c.competitor} />
 
-      <PseoBenefits heading="Why creators switch to Linky" minimal />
+      <PseoBenefits heading="Why creators switch to abtme.nyc" minimal />
 
       <PseoFeatureSections sections={c.sections} minimal />
     </PseoLayout>

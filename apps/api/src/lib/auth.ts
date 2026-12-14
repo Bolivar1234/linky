@@ -101,7 +101,8 @@ export function createAuth() {
         process.env.NODE_ENV === 'production'
           ? {
               enabled: true,
-              domain: '.lin.ky',
+              // The root domain's cookie scope; set AUTH_COOKIE_DOMAIN to override.
+              domain: process.env.AUTH_COOKIE_DOMAIN ?? '.abtme.nyc',
             }
           : {
               enabled: false,

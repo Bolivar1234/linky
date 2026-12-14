@@ -6,12 +6,12 @@ import { templates } from '@/content/templates';
 import { getBlogPosts } from '@/lib/blog/posts';
 import { MetadataRoute } from 'next';
 
-const baseUrl = `https://lin.ky`;
+const baseUrl = `https://abtme.nyc`;
 
 // Only blog and learn entries carry lastModified: they have real dates.
 // Stamping everything with the build time teaches Google to ignore lastmod.
 
-// IMPORTANT: We deliberately DO NOT enumerate public user pages (lin.ky/<slug>)
+// IMPORTANT: We deliberately DO NOT enumerate public user pages (abtme.nyc/<slug>)
 // in the sitemap. Thousands of thin user pages would dilute root-domain authority
 // and feed scaled-content signals. User pages are indexed individually only when
 // they pass the quality gate (see @trylinky/seo `shouldIndexPage`). Do not add them.
@@ -20,42 +20,42 @@ const baseUrl = `https://lin.ky`;
 // alternative pages) to `pseoSitemap` below.
 const pseoSitemap: MetadataRoute.Sitemap = [
   {
-    url: 'https://lin.ky/i/integrations',
+    url: 'https://abtme.nyc/i/integrations',
     changeFrequency: 'monthly',
     priority: 0.6,
   },
   {
-    url: 'https://lin.ky/i/templates',
+    url: 'https://abtme.nyc/i/templates',
     changeFrequency: 'monthly',
     priority: 0.6,
   },
   ...integrations.map((i) => ({
-    url: `https://lin.ky/i/integrations/${i.slug}`,
+    url: `https://abtme.nyc/i/integrations/${i.slug}`,
     changeFrequency: 'monthly' as const,
     priority: 0.5,
   })),
   ...templates.map((t) => ({
-    url: `https://lin.ky/i/templates/${t.slug}`,
+    url: `https://abtme.nyc/i/templates/${t.slug}`,
     changeFrequency: 'monthly' as const,
     priority: 0.5,
   })),
   {
-    url: 'https://lin.ky/i/for',
+    url: 'https://abtme.nyc/i/for',
     changeFrequency: 'monthly',
     priority: 0.6,
   },
   {
-    url: 'https://lin.ky/i/alternatives',
+    url: 'https://abtme.nyc/i/alternatives',
     changeFrequency: 'monthly',
     priority: 0.6,
   },
   ...niches.map((n) => ({
-    url: `https://lin.ky/i/for/${n.slug}`,
+    url: `https://abtme.nyc/i/for/${n.slug}`,
     changeFrequency: 'monthly' as const,
     priority: 0.5,
   })),
   ...alternatives.map((a) => ({
-    url: `https://lin.ky/i/alternatives/${a.slug}`,
+    url: `https://abtme.nyc/i/alternatives/${a.slug}`,
     changeFrequency: 'monthly' as const,
     priority: 0.5,
   })),

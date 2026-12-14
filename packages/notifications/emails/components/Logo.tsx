@@ -4,10 +4,10 @@ import React from 'react';
 export function Logo() {
   return (
     <Img
-      src="https://lin.ky/assets/logo.png"
+      src="https://abtme.nyc/assets/logo.png"
       width="42"
       height="42"
-      alt="Linky"
+      alt="abtme.nyc"
       style={logo}
     />
   );

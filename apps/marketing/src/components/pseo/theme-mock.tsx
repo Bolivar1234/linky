@@ -14,7 +14,7 @@ export interface ThemePalette {
   colorLabelTertiary: HslColor;
 }
 
-/** Convert a Linky theme color ({h:0-360, s:0-1, l:0-1}) to a CSS hsl() string. */
+/** Convert a abtme.nyc theme color ({h:0-360, s:0-1, l:0-1}) to a CSS hsl() string. */
 export function hslToCss(c: HslColor): string {
   return `hsl(${c.h} ${Math.round(c.s * 100)}% ${Math.round(c.l * 100)}%)`;
 }

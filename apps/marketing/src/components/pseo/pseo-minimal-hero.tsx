@@ -153,7 +153,7 @@ export function MinimalHero({
                       src={shot}
                       width={1170}
                       height={2532}
-                      alt="A Linky page"
+                      alt="A abtme.nyc page"
                       priority
                       className="h-full w-full object-cover"
                     />

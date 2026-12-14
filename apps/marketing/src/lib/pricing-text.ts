@@ -16,5 +16,5 @@ export const PRICING_MARKDOWN = `## Free
 - Limits: up to 5 team members
 - Features: everything in Premium, plus a separate team space for shared pages
 
-Custom domains are currently connected by the Linky team: email team@lin.ky after upgrading.
+Custom domains are currently connected by the abtme.nyc team: email hello@abtme.nyc after upgrading.
 Payments are processed by Stripe. Cancel any time.`;

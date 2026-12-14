@@ -274,3 +274,9 @@
     transform: translateX(-50%);
   }
 }
+
+/* abtme.nyc: station-sign type (Helvetica, as on NYC subway signage). */
+.font-nyc {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  letter-spacing: -0.015em;
+}

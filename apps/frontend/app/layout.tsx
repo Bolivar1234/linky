@@ -16,28 +16,26 @@ const seasonFont = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Linky - A delightfully rich link-in-bio.',
+  title: 'abtme.nyc - About me, made in New York.',
   description:
-    'Create your own dynamic link in bio page effortlessly with Linky, the personal page builder designed to help you stand out and connect with your audience.',
-  metadataBase: new URL('https://lin.ky'),
+    "abtme.nyc is the link-in-bio for New Yorkers. Build your page from blocks - your portfolio, Instagram, Spotify and more - on a .nyc address that says you're from here.",
+  metadataBase: new URL('https://abtme.nyc'),
   openGraph: {
     images: [
       {
-        url: 'https://lin.ky/assets/og.png',
+        url: 'https://abtme.nyc/assets/og.png',
       },
     ],
     type: 'website',
-    url: 'https://lin.ky',
-    title: 'Linky',
+    url: 'https://abtme.nyc',
+    title: 'abtme.nyc',
     description:
-      'Create your own dynamic link in bio page effortlessly with Linky, the personal page builder designed to help you stand out and connect with your audience.',
-    siteName: 'Linky',
+      "abtme.nyc is the link-in-bio for New Yorkers. Build your page from blocks - your portfolio, Instagram, Spotify and more - on a .nyc address that says you're from here.",
+    siteName: 'abtme.nyc',
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@trylinky',
-    creator: '@trylinky',
-    images: 'https://lin.ky/assets/og.png',
+    images: 'https://abtme.nyc/assets/og.png',
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,

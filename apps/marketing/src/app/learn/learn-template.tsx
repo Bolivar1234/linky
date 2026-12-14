@@ -16,7 +16,7 @@ interface Props {
 const RELATED_COUNT = 4;
 
 export async function ArticleTemplate({ children, meta }: Props) {
-  const url = `https://lin.ky/i/learn/${meta.slug}`;
+  const url = `https://abtme.nyc/i/learn/${meta.slug}`;
   const lastUpdated = meta.updatedDate ?? meta.publishDate;
 
   // The next few posts in the same category, wrapping around, so every post
@@ -43,8 +43,8 @@ export async function ArticleTemplate({ children, meta }: Props) {
               datePublished: meta.publishDate,
               dateModified: lastUpdated,
               publisher: {
-                name: 'Linky',
-                logo: 'https://lin.ky/assets/logo.png',
+                name: 'abtme.nyc',
+                logo: 'https://abtme.nyc/assets/logo.png',
               },
             })
           ),
@@ -55,8 +55,8 @@ export async function ArticleTemplate({ children, meta }: Props) {
         dangerouslySetInnerHTML={{
           __html: serializeJsonLd(
             buildBreadcrumbSchema([
-              { name: 'Home', url: 'https://lin.ky' },
-              { name: 'Learn', url: 'https://lin.ky/i/learn' },
+              { name: 'Home', url: 'https://abtme.nyc' },
+              { name: 'Learn', url: 'https://abtme.nyc/i/learn' },
               { name: meta.title, url },
             ])
           ),

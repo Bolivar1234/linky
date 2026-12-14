@@ -6,9 +6,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 export const metadata = buildPageMetadata({
-  title: 'Explore Linky pages - community link-in-bio examples',
+  title: 'Explore abtme.nyc pages - community link-in-bio examples',
   description:
-    'Browse real link-in-bio pages built with Linky - from creators and musicians to photographers and developers. Get inspired and start building your own.',
+    'Browse real link-in-bio pages built with abtme.nyc - from creators and musicians to photographers and developers. Get inspired and start building your own.',
   path: '/i/explore',
 });
 
@@ -21,7 +21,7 @@ export default async function ExploreLandingPage() {
         hideCta
         eyebrow="Explore"
         h1="Explore"
-        answer="Some of the best link-in-bio pages created by the Linky community - get inspired, then build your own."
+        answer="Some of the best link-in-bio pages created by the abtme.nyc community - get inspired, then build your own."
       />
       <section className="py-16 md:py-24">
         <MarketingContainer>

@@ -22,6 +22,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOWED,
       })),
     ],
-    sitemap: 'https://lin.ky/sitemap.xml',
+    sitemap: 'https://abtme.nyc/sitemap.xml',
   };
 }

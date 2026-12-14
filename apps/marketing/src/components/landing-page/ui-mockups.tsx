@@ -267,17 +267,17 @@ export const LinkBoxMockup = ({
     x: {
       icon: 'https://cdn.lin.ky/default-data/x-logo.png',
       title: 'X / Twitter',
-      username: '@trylinky',
+      username: '@yourname',
     },
     instagram: {
       icon: 'https://cdn.lin.ky/default-data/icons/instagram.svg',
       title: 'Instagram',
-      username: '@trylinky',
+      username: '@yourname',
     },
     linkedin: {
       icon: 'https://cdn.lin.ky/default-data/icons/linkedin.svg',
       title: 'LinkedIn',
-      username: '@trylinky',
+      username: '@yourname',
     },
   };
   return (

@@ -10,7 +10,7 @@ import { buildPseoMetadata } from '@/lib/seo-metadata';
 import Link from 'next/link';
 
 export const metadata = buildPseoMetadata({
-  title: 'Link in bio for every creator and business | Linky',
+  title: 'Link in bio for every creator and business | abtme.nyc',
   description:
     'Link-in-bio pages tailored for musicians, photographers, restaurants, developers, and more. Find the right setup for you.',
   path: '/i/for',
@@ -21,8 +21,8 @@ export default function NichesHub() {
     <div className="min-h-screen">
       <MinimalHubHero
         eyebrow="Use cases"
-        h1="Linky for everyone"
-        answer="A link in bio tailored to what you do. From musicians to restaurateurs, developers to designers - Linky has the right blocks, integrations, and templates for your audience."
+        h1="abtme.nyc for everyone"
+        answer="A link in bio tailored to what you do. From musicians to restaurateurs, developers to designers - abtme.nyc has the right blocks, integrations, and templates for your audience."
       />
       <MinimalHubSection>
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

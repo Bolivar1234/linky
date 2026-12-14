@@ -237,15 +237,15 @@ const TEMPLATES: TemplateContent[] = [
         body: 'Classic suits creators who prefer understated design - writers, photographers, consultants, and freelancers who want a professional first impression. The neutral tones also make Classic an excellent starting point if you plan to layer in a custom accent colour or swap in a distinctive profile photo without fighting the background.',
       },
       {
-        heading: 'Make it yours in the Linky editor',
-        body: "Open the Linky editor and select the Classic theme to start with this palette pre-loaded. From there you can swap any of the seven colour roles - for example, nudging the background towards cream or increasing the border contrast - without affecting the overall minimal feel. Add your links, profile photo, and a short bio, and you're ready to publish.",
+        heading: 'Make it yours in the abtme.nyc editor',
+        body: "Open the abtme.nyc editor and select the Classic theme to start with this palette pre-loaded. From there you can swap any of the seven colour roles - for example, nudging the background towards cream or increasing the border contrast - without affecting the overall minimal feel. Add your links, profile photo, and a short bio, and you're ready to publish.",
       },
     ],
     faqs: [
       {
         question: 'Is the Classic template free?',
         answer:
-          'Yes. Classic is available on every Linky plan, including the free tier. You can customise the colours, add unlimited links, and publish your page at no cost.',
+          'Yes. Classic is available on every abtme.nyc plan, including the free tier. You can customise the colours, add unlimited links, and publish your page at no cost.',
       },
       {
         question: 'Can I change the background colour?',
@@ -255,7 +255,7 @@ const TEMPLATES: TemplateContent[] = [
       {
         question: 'Will Classic look good on mobile?',
         answer:
-          'Yes. All Linky pages, including those built on the Classic template, are fully responsive. The layout and colour contrast are optimised for phones, tablets, and desktops alike.',
+          'Yes. All abtme.nyc pages, including those built on the Classic template, are fully responsive. The layout and colour contrast are optimised for phones, tablets, and desktops alike.',
       },
       {
         question: 'Is this template suitable for a business profile?',
@@ -289,19 +289,19 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Customising Violet in the editor',
-        body: 'Load Violet in the Linky editor and your page is instantly transformed into a deep-purple canvas. You can shift the hue slightly towards blue or magenta, lighten or darken the card backgrounds, or dial the border up for more definition. Because all seven colour roles are independently editable, you can stay within the purple family or pivot to a completely different accent while keeping the dark-mode structure intact.',
+        body: 'Load Violet in the abtme.nyc editor and your page is instantly transformed into a deep-purple canvas. You can shift the hue slightly towards blue or magenta, lighten or darken the card backgrounds, or dial the border up for more definition. Because all seven colour roles are independently editable, you can stay within the purple family or pivot to a completely different accent while keeping the dark-mode structure intact.',
       },
     ],
     faqs: [
       {
         question: 'Is the Violet template free?',
         answer:
-          'Yes. The Violet theme is available on all Linky plans including the free tier. No upgrade is required to use a dark or coloured theme.',
+          'Yes. The Violet theme is available on all abtme.nyc plans including the free tier. No upgrade is required to use a dark or coloured theme.',
       },
       {
         question: 'Can I change the purple shade to a different colour?',
         answer:
-          'Yes. Each colour role in the Violet palette can be edited independently in the Linky editor. You can shift the base hue, change the card colour, and adjust the label colour to suit your brand.',
+          'Yes. Each colour role in the Violet palette can be edited independently in the abtme.nyc editor. You can shift the base hue, change the card colour, and adjust the label colour to suit your brand.',
       },
       {
         question: 'Does Violet look good for a music artist page?',
@@ -320,9 +320,9 @@ const TEMPLATES: TemplateContent[] = [
     name: 'Midnight',
     h1: 'Midnight - a dark link in bio template',
     answer:
-      'Midnight is a pure-black, achromatic dark-mode template with white text and a subtle dark-grey border, delivering the highest-contrast look available on Linky for creators who want a bold, no-colour aesthetic.',
+      'Midnight is a pure-black, achromatic dark-mode template with white text and a subtle dark-grey border, delivering the highest-contrast look available on abtme.nyc for creators who want a bold, no-colour aesthetic.',
     metaDescription:
-      'Midnight is a dark link in bio template: pure black with white text and a subtle grey border, the highest-contrast look available on Linky.',
+      'Midnight is a dark link in bio template: pure black with white text and a subtle grey border, the highest-contrast look available on abtme.nyc.',
     targetKeyword: 'dark link in bio template',
     palette: PALETTES['midnight'],
     sections: [
@@ -340,14 +340,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Making Midnight your own',
-        body: "Start from Midnight in the Linky editor and your page immediately takes on a high-fashion, editorial quality. From there, try nudging the border colour to a very dark navy or charcoal to add a hint of warmth without breaking the dark-mode feel. You can also introduce a single accent colour to link card backgrounds - the pure black canvas makes even a subtle accent pop. The template name and all copy is yours to replace; Midnight is simply the palette you're building on.",
+        body: "Start from Midnight in the abtme.nyc editor and your page immediately takes on a high-fashion, editorial quality. From there, try nudging the border colour to a very dark navy or charcoal to add a hint of warmth without breaking the dark-mode feel. You can also introduce a single accent colour to link card backgrounds - the pure black canvas makes even a subtle accent pop. The template name and all copy is yours to replace; Midnight is simply the palette you're building on.",
       },
     ],
     faqs: [
       {
         question: 'Is the Midnight template free?',
         answer:
-          'Yes. Midnight is available on every Linky plan, including the free tier. Dark themes carry no extra cost.',
+          'Yes. Midnight is available on every abtme.nyc plan, including the free tier. Dark themes carry no extra cost.',
       },
       {
         question: 'Can I add a colour accent to the Midnight theme?',
@@ -391,19 +391,19 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Customising Forest in the editor',
-        body: 'Load Forest in the Linky editor and you have a ready-made nature palette that you can nudge in any direction - deeper towards a forest-floor dark green, lighter towards a spring sage, or slightly warmer towards an olive. Because the border and card background share the same colour by default, increasing the border lightness slightly creates a subtle card outline that adds refinement without breaking the earthy feel.',
+        body: 'Load Forest in the abtme.nyc editor and you have a ready-made nature palette that you can nudge in any direction - deeper towards a forest-floor dark green, lighter towards a spring sage, or slightly warmer towards an olive. Because the border and card background share the same colour by default, increasing the border lightness slightly creates a subtle card outline that adds refinement without breaking the earthy feel.',
       },
     ],
     faqs: [
       {
         question: 'Is the Forest template free?',
         answer:
-          'Yes. Forest is included in all Linky plans, including free accounts. There is no extra charge for themed templates.',
+          'Yes. Forest is included in all abtme.nyc plans, including free accounts. There is no extra charge for themed templates.',
       },
       {
         question: 'Can I adjust the green shade to match my brand?',
         answer:
-          'Yes. In the Linky editor you can shift the hue of the Forest palette away from the default mossy 141° green towards a more yellow-green or blue-green, and adjust the saturation and lightness of each colour role independently.',
+          'Yes. In the abtme.nyc editor you can shift the hue of the Forest palette away from the default mossy 141° green towards a more yellow-green or blue-green, and adjust the saturation and lightness of each colour role independently.',
       },
       {
         question: 'Does Forest work for a plant or gardening creator?',
@@ -442,14 +442,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Personalising Lilac in the editor',
-        body: 'Open the Linky editor with Lilac selected and you immediately have a pastel foundation to build on. Try shifting the hue slightly warmer (towards lavender) or cooler (towards sky blue) to match your exact brand colour. Increasing the border saturation makes card edges more defined, while reducing it creates an almost-invisible boundary for a minimal float effect. The deep indigo labels can also be lightened for an even softer, more ethereal look.',
+        body: 'Open the abtme.nyc editor with Lilac selected and you immediately have a pastel foundation to build on. Try shifting the hue slightly warmer (towards lavender) or cooler (towards sky blue) to match your exact brand colour. Increasing the border saturation makes card edges more defined, while reducing it creates an almost-invisible boundary for a minimal float effect. The deep indigo labels can also be lightened for an even softer, more ethereal look.',
       },
     ],
     faqs: [
       {
         question: 'Is the Lilac template free?',
         answer:
-          'Yes. Lilac is available to all Linky users at no cost, including those on the free plan.',
+          'Yes. Lilac is available to all abtme.nyc users at no cost, including those on the free plan.',
       },
       {
         question: 'Can I change the Lilac hue to a warmer purple or pink?',
@@ -482,7 +482,7 @@ const TEMPLATES: TemplateContent[] = [
     sections: [
       {
         heading: 'A bold palette built for impact',
-        body: 'Orange Punch is unlike any other Linky theme - it layers three distinct hue families into a single page. The background is a deep navy (hue 226, 10 % lightness, 48 % saturation), grounding the page in a dark, dramatic base. Link cards explode with a vivid warm orange (hue 13.5, 53 % lightness, 67 % saturation), and secondary surfaces shift to a rich amber-orange (hue 33, 48 % lightness, 95 % saturation). The contrast between the dark navy and bright orange is intentionally high-energy.',
+        body: 'Orange Punch is unlike any other abtme.nyc theme - it layers three distinct hue families into a single page. The background is a deep navy (hue 226, 10 % lightness, 48 % saturation), grounding the page in a dark, dramatic base. Link cards explode with a vivid warm orange (hue 13.5, 53 % lightness, 67 % saturation), and secondary surfaces shift to a rich amber-orange (hue 33, 48 % lightness, 95 % saturation). The contrast between the dark navy and bright orange is intentionally high-energy.',
       },
       {
         heading: "What's in the Orange Punch palette",
@@ -494,14 +494,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Pushing Orange Punch further in the editor',
-        body: "Load Orange Punch in the Linky editor and you have the most expressive starting palette in Linky's library. You can dial back the saturation for a more muted take, or shift the orange towards a deeper burnt-sienna to soften the contrast. The mint labels can be swapped for cream or white if you prefer a simpler text treatment. Because the three hue families are all independently adjustable, you can take this palette in almost any bold direction without starting from scratch.",
+        body: "Load Orange Punch in the abtme.nyc editor and you have the most expressive starting palette in abtme.nyc's library. You can dial back the saturation for a more muted take, or shift the orange towards a deeper burnt-sienna to soften the contrast. The mint labels can be swapped for cream or white if you prefer a simpler text treatment. Because the three hue families are all independently adjustable, you can take this palette in almost any bold direction without starting from scratch.",
       },
     ],
     faqs: [
       {
         question: 'Is the Orange Punch template free?',
         answer:
-          'Yes. Orange Punch is included on all Linky plans, including the free tier. Bold themes are available to every user.',
+          'Yes. Orange Punch is included on all abtme.nyc plans, including the free tier. Bold themes are available to every user.',
       },
       {
         question:
@@ -547,14 +547,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Customising Ocean in the editor',
-        body: 'Select Ocean in the Linky editor and your page takes on its deep-water atmosphere instantly. From there you can shift the hue cooler towards teal for a tropical feel, or warmer towards indigo for something moodier. Lightening the base a few points creates a softer twilight look, while increasing the border lightness gives cards a sharper, more technical outline. All seven roles are independently editable, so you can fine-tune the depth without losing the structure.',
+        body: 'Select Ocean in the abtme.nyc editor and your page takes on its deep-water atmosphere instantly. From there you can shift the hue cooler towards teal for a tropical feel, or warmer towards indigo for something moodier. Lightening the base a few points creates a softer twilight look, while increasing the border lightness gives cards a sharper, more technical outline. All seven roles are independently editable, so you can fine-tune the depth without losing the structure.',
       },
     ],
     faqs: [
       {
         question: 'Is the Ocean template free?',
         answer:
-          'Yes. Ocean is available on every Linky plan, including the free tier. All themed templates are included at no extra cost.',
+          'Yes. Ocean is available on every abtme.nyc plan, including the free tier. All themed templates are included at no extra cost.',
       },
       {
         question: 'Can I make Ocean lighter or shift it towards teal?',
@@ -598,14 +598,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Personalising Blush in the editor',
-        body: 'Open the Linky editor with Blush selected and you have a ready-made soft-pink foundation. Shift the hue a few degrees towards 330 for a cooler, more magenta pink, or towards 10-15 for a peachy coral take. Lowering the base saturation produces a dusty, muted rose that reads more editorial, while darkening the berry labels further increases contrast for maximum readability.',
+        body: 'Open the abtme.nyc editor with Blush selected and you have a ready-made soft-pink foundation. Shift the hue a few degrees towards 330 for a cooler, more magenta pink, or towards 10-15 for a peachy coral take. Lowering the base saturation produces a dusty, muted rose that reads more editorial, while darkening the berry labels further increases contrast for maximum readability.',
       },
     ],
     faqs: [
       {
         question: 'Is the Blush template free?',
         answer:
-          'Yes. Blush is available to all Linky users at no cost, including those on the free plan.',
+          'Yes. Blush is available to all abtme.nyc users at no cost, including those on the free plan.',
       },
       {
         question: 'Can I make the pink more muted or more vivid?',
@@ -649,14 +649,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Adjusting Sandstone in the editor',
-        body: 'Load Sandstone in the Linky editor and you can push the palette in several directions while keeping its calm character. Nudging the base hue towards 45-50 produces a yellower wheat tone; moving towards 20 gives a pinker, terracotta-adjacent sand. Reducing saturation across the board lands you in greige territory for a more architectural look. The espresso labels can also be warmed towards chestnut or cooled towards charcoal.',
+        body: 'Load Sandstone in the abtme.nyc editor and you can push the palette in several directions while keeping its calm character. Nudging the base hue towards 45-50 produces a yellower wheat tone; moving towards 20 gives a pinker, terracotta-adjacent sand. Reducing saturation across the board lands you in greige territory for a more architectural look. The espresso labels can also be warmed towards chestnut or cooled towards charcoal.',
       },
     ],
     faqs: [
       {
         question: 'Is the Sandstone template free?',
         answer:
-          'Yes. Sandstone is included in all Linky plans, including free accounts. There is no extra charge for themed templates.',
+          'Yes. Sandstone is included in all abtme.nyc plans, including free accounts. There is no extra charge for themed templates.',
       },
       {
         question: 'Can I make Sandstone cooler or more grey?',
@@ -700,14 +700,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Tailoring Slate in the editor',
-        body: 'Open Slate in the Linky editor and you have a corporate-grade foundation that accepts a brand colour gracefully. Try swapping the border or secondary surface for your brand hue at low saturation to add identity without losing restraint. Darkening the base a few points creates a subtle contrast boost for card edges, and the slate-navy labels can be shifted to true black if you prefer maximum formality.',
+        body: 'Open Slate in the abtme.nyc editor and you have a corporate-grade foundation that accepts a brand colour gracefully. Try swapping the border or secondary surface for your brand hue at low saturation to add identity without losing restraint. Darkening the base a few points creates a subtle contrast boost for card edges, and the slate-navy labels can be shifted to true black if you prefer maximum formality.',
       },
     ],
     faqs: [
       {
         question: 'Is the Slate template free?',
         answer:
-          'Yes. Slate is available on every Linky plan, including the free tier.',
+          'Yes. Slate is available on every abtme.nyc plan, including the free tier.',
       },
       {
         question: 'Can I add my company brand colour to Slate?',
@@ -751,14 +751,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Re-wiring Neon in the editor',
-        body: 'The genius of a single-accent theme is how easy it is to re-colour. Load Neon in the Linky editor and shift the accent hue to 180 for cyan, 300 for magenta, or 55 for electric yellow - every other role stays put and the look holds. You can also soften the effect by dropping the accent saturation, or raise the card lightness slightly if you want more separation from the page background.',
+        body: 'The genius of a single-accent theme is how easy it is to re-colour. Load Neon in the abtme.nyc editor and shift the accent hue to 180 for cyan, 300 for magenta, or 55 for electric yellow - every other role stays put and the look holds. You can also soften the effect by dropping the accent saturation, or raise the card lightness slightly if you want more separation from the page background.',
       },
     ],
     faqs: [
       {
         question: 'Is the Neon template free?',
         answer:
-          'Yes. Neon is included on all Linky plans, including the free tier.',
+          'Yes. Neon is included on all abtme.nyc plans, including the free tier.',
       },
       {
         question: 'Can I change the lime green to a different neon colour?',
@@ -802,14 +802,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Brewing your own take in the editor',
-        body: 'Load Mocha in the Linky editor and adjust to taste. Lightening the base towards 30-35 % produces a milk-chocolate tone; pushing the hue towards 15 adds a redder, mahogany cast; cooling towards 35-40 with lower saturation lands on taupe. The cream labels can be warmed further towards gold for a more vintage flavour, or swapped to pure white for a crisper modern contrast.',
+        body: 'Load Mocha in the abtme.nyc editor and adjust to taste. Lightening the base towards 30-35 % produces a milk-chocolate tone; pushing the hue towards 15 adds a redder, mahogany cast; cooling towards 35-40 with lower saturation lands on taupe. The cream labels can be warmed further towards gold for a more vintage flavour, or swapped to pure white for a crisper modern contrast.',
       },
     ],
     faqs: [
       {
         question: 'Is the Mocha template free?',
         answer:
-          'Yes. Mocha is available on every Linky plan, including the free tier.',
+          'Yes. Mocha is available on every abtme.nyc plan, including the free tier.',
       },
       {
         question: 'Can I lighten Mocha for a milk-chocolate or caramel look?',
@@ -853,14 +853,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Adjusting Sunbeam in the editor',
-        body: 'Load Sunbeam in the Linky editor and tune the warmth to taste. Shifting the base hue towards 40 produces a richer marigold; towards 55-60 lands on a fresher lemon. Dropping the saturation moves the palette into elegant cream-and-gold territory that reads almost neutral. The golden-brown labels can be darkened to near-black for maximum contrast, or warmed further for a vintage, sun-faded feel.',
+        body: 'Load Sunbeam in the abtme.nyc editor and tune the warmth to taste. Shifting the base hue towards 40 produces a richer marigold; towards 55-60 lands on a fresher lemon. Dropping the saturation moves the palette into elegant cream-and-gold territory that reads almost neutral. The golden-brown labels can be darkened to near-black for maximum contrast, or warmed further for a vintage, sun-faded feel.',
       },
     ],
     faqs: [
       {
         question: 'Is the Sunbeam template free?',
         answer:
-          'Yes. Sunbeam is available on every Linky plan, including the free tier.',
+          'Yes. Sunbeam is available on every abtme.nyc plan, including the free tier.',
       },
       {
         question: 'Is yellow hard to read? How does Sunbeam handle contrast?',
@@ -904,14 +904,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Customising Cherry in the editor',
-        body: 'Open Cherry in the Linky editor and adjust the temperature of the red to suit your brand. Shifting the hue towards 10-15 warms it into a brick or rust red; moving towards 345 cools it towards raspberry. Lightening the base raises the energy towards a classic sports red, while darkening it further approaches a dramatic oxblood. The rose secondary label can also be swapped to white for a starker, more graphic look.',
+        body: 'Open Cherry in the abtme.nyc editor and adjust the temperature of the red to suit your brand. Shifting the hue towards 10-15 warms it into a brick or rust red; moving towards 345 cools it towards raspberry. Lightening the base raises the energy towards a classic sports red, while darkening it further approaches a dramatic oxblood. The rose secondary label can also be swapped to white for a starker, more graphic look.',
       },
     ],
     faqs: [
       {
         question: 'Is the Cherry template free?',
         answer:
-          'Yes. Cherry is included on all Linky plans, including the free tier.',
+          'Yes. Cherry is included on all abtme.nyc plans, including the free tier.',
       },
       {
         question: 'Is a red page too aggressive for my brand?',
@@ -955,14 +955,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Tuning Sage in the editor',
-        body: 'Load Sage in the Linky editor and adjust the green to match your exact brand. Shifting the hue towards 90 warms it into olive territory; towards 150-160 cools it towards eucalyptus and seafoam. Raising the saturation a few points makes the page noticeably more verdant, while lowering it approaches a green-tinted greige. The moss labels can be darkened to near-black for a crisper read.',
+        body: 'Load Sage in the abtme.nyc editor and adjust the green to match your exact brand. Shifting the hue towards 90 warms it into olive territory; towards 150-160 cools it towards eucalyptus and seafoam. Raising the saturation a few points makes the page noticeably more verdant, while lowering it approaches a green-tinted greige. The moss labels can be darkened to near-black for a crisper read.',
       },
     ],
     faqs: [
       {
         question: 'Is the Sage template free?',
         answer:
-          'Yes. Sage is available to all Linky users at no cost, including those on the free plan.',
+          'Yes. Sage is available to all abtme.nyc users at no cost, including those on the free plan.',
       },
       {
         question: 'How is Sage different from the Forest template?',
@@ -1006,14 +1006,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Shaping Sky in the editor',
-        body: 'Open Sky in the Linky editor and tilt the palette to your liking. Shifting the hue towards 190 freshens it into an aqua morning; towards 220 deepens it towards periwinkle. Lowering the base saturation produces a misty, Scandinavian softness, while raising the navy labels’ lightness gives the page a gentler, more pastel read. The structure holds up under all of these moves.',
+        body: 'Open Sky in the abtme.nyc editor and tilt the palette to your liking. Shifting the hue towards 190 freshens it into an aqua morning; towards 220 deepens it towards periwinkle. Lowering the base saturation produces a misty, Scandinavian softness, while raising the navy labels’ lightness gives the page a gentler, more pastel read. The structure holds up under all of these moves.',
       },
     ],
     faqs: [
       {
         question: 'Is the Sky template free?',
         answer:
-          'Yes. Sky is included on every Linky plan, including the free tier.',
+          'Yes. Sky is included on every abtme.nyc plan, including the free tier.',
       },
       {
         question: 'How is Sky different from the Ocean template?',
@@ -1057,14 +1057,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Adjusting Lagoon in the editor',
-        body: 'Load Lagoon in the Linky editor and slide along the blue-green spectrum to taste. Shifting the hue towards 170 makes the page greener and more tropical; towards 200 cools it into a steely blue. Raising the base lightness a few points lifts the mood towards daylight shallows, while pushing the aqua secondary label brighter increases the bioluminescent contrast. All seven roles adjust independently.',
+        body: 'Load Lagoon in the abtme.nyc editor and slide along the blue-green spectrum to taste. Shifting the hue towards 170 makes the page greener and more tropical; towards 200 cools it into a steely blue. Raising the base lightness a few points lifts the mood towards daylight shallows, while pushing the aqua secondary label brighter increases the bioluminescent contrast. All seven roles adjust independently.',
       },
     ],
     faqs: [
       {
         question: 'Is the Lagoon template free?',
         answer:
-          'Yes. Lagoon is available on all Linky plans, including the free tier.',
+          'Yes. Lagoon is available on all abtme.nyc plans, including the free tier.',
       },
       {
         question: 'How does Lagoon differ from the Ocean template?',
@@ -1108,14 +1108,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Decanting Mulberry in the editor',
-        body: 'Open Mulberry in the Linky editor and adjust the vintage. Shifting the hue towards 350-355 warms it towards a redder claret; towards 325 cools it into plum and aubergine territory. Raising the saturation deepens the jewel-tone richness, while lowering it produces a faded, antique rose-brown. The dusty rose secondary label can be brightened for more contrast or muted further for an even quieter page.',
+        body: 'Open Mulberry in the abtme.nyc editor and adjust the vintage. Shifting the hue towards 350-355 warms it towards a redder claret; towards 325 cools it into plum and aubergine territory. Raising the saturation deepens the jewel-tone richness, while lowering it produces a faded, antique rose-brown. The dusty rose secondary label can be brightened for more contrast or muted further for an even quieter page.',
       },
     ],
     faqs: [
       {
         question: 'Is the Mulberry template free?',
         answer:
-          'Yes. Mulberry is included on every Linky plan, including the free tier.',
+          'Yes. Mulberry is included on every abtme.nyc plan, including the free tier.',
       },
       {
         question: 'How does Mulberry compare with the Cherry template?',
@@ -1159,14 +1159,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Ripening Peach in the editor',
-        body: 'Load Peach in the Linky editor and slide along the warm spectrum. Shifting the hue towards 10-15 deepens it towards coral and salmon; towards 30-35 moves it into apricot and soft amber. Lowering the saturation lands on a barely-there nude tone that reads almost neutral, while darkening the terracotta labels increases contrast for a crisper finish.',
+        body: 'Load Peach in the abtme.nyc editor and slide along the warm spectrum. Shifting the hue towards 10-15 deepens it towards coral and salmon; towards 30-35 moves it into apricot and soft amber. Lowering the saturation lands on a barely-there nude tone that reads almost neutral, while darkening the terracotta labels increases contrast for a crisper finish.',
       },
     ],
     faqs: [
       {
         question: 'Is the Peach template free?',
         answer:
-          'Yes. Peach is available to all Linky users at no cost, including those on the free plan.',
+          'Yes. Peach is available to all abtme.nyc users at no cost, including those on the free plan.',
       },
       {
         question: 'How is Peach different from the Blush template?',
@@ -1198,7 +1198,7 @@ const TEMPLATES: TemplateContent[] = [
     sections: [
       {
         heading: 'Dark mode with dimension',
-        body: 'Where Midnight commits to pure black, Graphite works in charcoal. The page base sits at 12 % lightness with a barely-there cool cast (hue 220 at just 6 % saturation), and - uniquely among Linky’s dark themes - link cards rise to 17 % lightness, sitting visibly above the page like elevated surfaces in a modern app interface. A soft grey border at 26 % lightness completes the layered effect.',
+        body: 'Where Midnight commits to pure black, Graphite works in charcoal. The page base sits at 12 % lightness with a barely-there cool cast (hue 220 at just 6 % saturation), and - uniquely among abtme.nyc’s dark themes - link cards rise to 17 % lightness, sitting visibly above the page like elevated surfaces in a modern app interface. A soft grey border at 26 % lightness completes the layered effect.',
       },
       {
         heading: "What's in the Graphite palette",
@@ -1210,14 +1210,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Sharpening Graphite in the editor',
-        body: 'Open Graphite in the Linky editor and tune the character of the grey. Warming the hue towards 30-40 with a touch more saturation produces a taupe-charcoal that pairs beautifully with film photography; pushing saturation up at the existing hue deepens the blue-grey, approaching a dark slate. Lightening the cards further increases the elevation effect, while matching them to the base flattens the page towards Midnight’s aesthetic.',
+        body: 'Open Graphite in the abtme.nyc editor and tune the character of the grey. Warming the hue towards 30-40 with a touch more saturation produces a taupe-charcoal that pairs beautifully with film photography; pushing saturation up at the existing hue deepens the blue-grey, approaching a dark slate. Lightening the cards further increases the elevation effect, while matching them to the base flattens the page towards Midnight’s aesthetic.',
       },
     ],
     faqs: [
       {
         question: 'Is the Graphite template free?',
         answer:
-          'Yes. Graphite is included on all Linky plans, including the free tier.',
+          'Yes. Graphite is included on all abtme.nyc plans, including the free tier.',
       },
       {
         question: 'How does Graphite differ from the Midnight template?',
@@ -1261,14 +1261,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Remixing Vapor in the editor',
-        body: 'Load Vapor in the Linky editor and remix the era to taste. Shifting the card hue towards 330-340 moves the magenta towards hot pink; towards 300 lands on a purpler orchid. Swapping the cyan accent for a sunset orange creates a Miami-sunset variant, while darkening the cards towards the base produces a moodier, outrun-at-midnight feel. Three independent hue families give you a huge remix space.',
+        body: 'Load Vapor in the abtme.nyc editor and remix the era to taste. Shifting the card hue towards 330-340 moves the magenta towards hot pink; towards 300 lands on a purpler orchid. Swapping the cyan accent for a sunset orange creates a Miami-sunset variant, while darkening the cards towards the base produces a moodier, outrun-at-midnight feel. Three independent hue families give you a huge remix space.',
       },
     ],
     faqs: [
       {
         question: 'Is the Vapor template free?',
         answer:
-          'Yes. Vapor is available on every Linky plan, including the free tier.',
+          'Yes. Vapor is available on every abtme.nyc plan, including the free tier.',
       },
       {
         question: 'Is Vapor too loud for everyday use?',
@@ -1313,14 +1313,14 @@ const TEMPLATES: TemplateContent[] = [
       },
       {
         heading: 'Setting Paper in the editor',
-        body: 'Load Paper in the Linky editor and the page snaps into its print-like grid immediately. From there, the smallest moves have the biggest effect: softening the border to a mid-grey relaxes the brutalism towards quiet minimalism; introducing a single colour to the border role creates a striking outlined-accent look; and warming the white base a few points towards cream shifts the reference from laser print to book paper.',
+        body: 'Load Paper in the abtme.nyc editor and the page snaps into its print-like grid immediately. From there, the smallest moves have the biggest effect: softening the border to a mid-grey relaxes the brutalism towards quiet minimalism; introducing a single colour to the border role creates a striking outlined-accent look; and warming the white base a few points towards cream shifts the reference from laser print to book paper.',
       },
     ],
     faqs: [
       {
         question: 'Is the Paper template free?',
         answer:
-          'Yes. Paper is available on all Linky plans, including the free tier.',
+          'Yes. Paper is available on all abtme.nyc plans, including the free tier.',
       },
       {
         question: 'How is Paper different from the Classic template?',

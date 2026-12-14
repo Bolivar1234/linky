@@ -73,14 +73,14 @@ export default async function PageLayout(props: {
 
             <div className="w-full py-3 flex items-center justify-center">
               <Link
-                href={`https://lin.ky/?utm_source=page_footer&utm_campaign=${page.slug}`}
+                href={`https://abtme.nyc/?utm_source=page_footer&utm_campaign=${page.slug}`}
                 className="flex flex-col text-center justify-center"
               >
                 <span className="uppercase text-[0.6rem] tracking-tight font-medium text-sys-title-secondary">
                   Made with{' '}
                 </span>
                 <span className="font-bold text-lg -mt-1 text-sys-title-primary">
-                  linky
+                  abtme.nyc
                 </span>
               </Link>
             </div>

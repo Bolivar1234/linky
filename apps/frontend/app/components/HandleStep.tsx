@@ -44,7 +44,7 @@ export function HandleStep({ availability, error }: HandleStepProps) {
         )}
       >
         <span className="pl-4 text-lg font-medium text-slate-400 select-none dark:text-slate-500">
-          lin.ky/
+          abtme.nyc/
         </span>
         <input
           id="pageSlug"

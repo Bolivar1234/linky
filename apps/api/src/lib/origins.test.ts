@@ -123,6 +123,8 @@ describe('trusted origin resolution', () => {
 
     expect(isTrustedOrigin('https://lin.ky')).toBe(true);
     expect(isTrustedOrigin('https://admin.lin.ky')).toBe(true);
+    expect(isTrustedOrigin('https://abtme.nyc')).toBe(true);
+    expect(isTrustedOrigin('https://admin.abtme.nyc')).toBe(true);
   });
 
   it('does not trust localhost when the app runs on a real domain', async () => {

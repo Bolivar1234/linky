@@ -43,7 +43,7 @@ export function PremiumOnboardingDialog() {
             />
           </svg>
           <DialogTitle className="text-center font-bold text-2xl mb-1">
-            Welcome to Linky Premium!
+            Welcome to abtme.nyc Premium!
           </DialogTitle>
           <span className="text-center text-slate-600">
             Your account has been upgraded.
@@ -96,7 +96,7 @@ export function TeamOnboardingDialog() {
             />
           </svg>
           <DialogTitle className="text-center font-bold text-2xl mb-1">
-            Welcome to Linky for Teams!
+            Welcome to abtme.nyc for Teams!
           </DialogTitle>
           <span className="text-center text-slate-600">
             Your account has been upgraded.

@@ -87,7 +87,7 @@ export function PagePreview({ pageSlug, themeId }: PagePreviewProps) {
       </div>
 
       <div className="relative max-w-full truncate rounded-full bg-white px-3.5 py-1.5 font-mono text-sm shadow-xs ring-1 ring-slate-900/10 dark:bg-slate-950 dark:ring-white/10">
-        <span className="text-slate-400 dark:text-slate-500">lin.ky/</span>
+        <span className="text-slate-400 dark:text-slate-500">abtme.nyc/</span>
         <span className="font-semibold text-slate-900 dark:text-white">
           {pageSlug || 'your_name'}
         </span>
