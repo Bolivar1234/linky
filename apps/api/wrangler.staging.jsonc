@@ -35,8 +35,8 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      // Placeholder: Duet creates the Hyperdrive config once the staging Postgres exists.
-      "id": "00000000000000000000000000000000"
+      // Hyperdrive config linky-staging (linky-db.qwntik.com via Cloudflare Access).
+      "id": "fbcfa982c05d4d16b6d6a9d9b91e33d8"
     }
   ],
   // Native rate limit bindings; namespace ids must be unique per Cloudflare account.
