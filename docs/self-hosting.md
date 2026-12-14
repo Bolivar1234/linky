@@ -158,6 +158,9 @@ When any of the three variables is unset the API returns
 `501 NOT_CONFIGURED` from `/pages/:pageId/domain` and the settings card says
 custom domains are not enabled.
 
+Deploying this fork as abtme.nyc (env var list, Cloudflare setup and the
+customer flow) is covered in [abt-deploy.md](./abt-deploy.md).
+
 ## Security Considerations
 
 1. Always use HTTPS in production

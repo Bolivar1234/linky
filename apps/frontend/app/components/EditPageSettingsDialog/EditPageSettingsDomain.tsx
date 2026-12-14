@@ -1,6 +1,7 @@
 'use client';
 
 import { useUpgradeDialog } from '@/app/components/UpgradeDialog';
+import { ROOT_DOMAIN } from '@/lib/root-domain';
 import { captureException } from '@sentry/nextjs';
 import { InternalApi, internalApiFetcher } from '@trylinky/common';
 import { useToast } from '@trylinky/ui';
@@ -239,7 +240,7 @@ export function EditPageSettingsDomain({ pageId }: { pageId: string }) {
 
             {domain.status === 'PAUSED' && (
               <Catalyst.Text>
-                Paused on Free. Visitors are sent to the lin.ky link.{' '}
+                Paused on Free. Visitors are sent to the {ROOT_DOMAIN} link.{' '}
                 <button
                   type="button"
                   className="underline"
