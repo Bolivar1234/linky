@@ -40,6 +40,12 @@ AWS_SECRET_ACCESS_KEY=
 AWS_REGION=
 REACTIONS_TABLE_NAME=
 
+# Cloudflare for SaaS Custom Hostnames - custom domains (all three required;
+# when any is unset the /pages/:pageId/domain routes return 501 NOT_CONFIGURED)
+CLOUDFLARE_API_TOKEN=
+CLOUDFLARE_ZONE_ID=
+CLOUDFLARE_FALLBACK_ORIGIN=
+
 # Sentry, PostHog, Slack, Tinybird
 SENTRY_DSN=
 POSTHOG_API_KEY=

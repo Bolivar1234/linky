@@ -276,6 +276,12 @@ export const page = pgTable(
     themeId: text('themeId'),
     backgroundImage: text('backgroundImage'),
     customDomain: text('customDomain'),
+    // Cloudflare for SaaS custom hostname behind customDomain. Non-null iff
+    // customDomain is non-null.
+    customDomainCloudflareId: text('customDomainCloudflareId'),
+    customDomainStatus: text('customDomainStatus'), // PENDING | ACTIVE | ERROR
+    customDomainInfo: jsonb('customDomainInfo'),
+    customDomainCheckedAt: ts('customDomainCheckedAt'),
     verifiedAt: ts('verifiedAt'),
     isFeatured: boolean('isFeatured').notNull().default(false),
     organizationId: text('organizationId'),
