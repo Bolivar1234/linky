@@ -1,5 +1,6 @@
 'use client';
 
+import styles from './station.module.css';
 import { PageSwitcher } from '@/app/components/PageSwitcher';
 import { TeamSwitcher } from '@/app/components/TeamSwitcher';
 import { UserWidget } from '@/app/components/UserWidget';
@@ -34,17 +35,18 @@ export function EditorNavbar({ slug }: { slug: string }) {
   const onBlocks = pathname === `/e/${slug}`;
 
   return (
-    <Catalyst.Navbar>
+    <Catalyst.Navbar className={styles.station} aria-label="Page editor">
       <Catalyst.NavbarSection>
         {orgs && orgs.length > 1 && <TeamSwitcher usersOrganizations={orgs} />}
         <PageSwitcher teamPages={teamPages} />
       </Catalyst.NavbarSection>
-      <Catalyst.NavbarDivider className="max-lg:hidden" />
-      <Catalyst.NavbarSection className="max-lg:hidden">
+      <Catalyst.NavbarDivider className="max-lg:hidden bg-white/40!" />
+      <Catalyst.NavbarSection className={`max-lg:hidden ${styles.stops}`}>
         {tabs(slug).map((t) => (
           <Catalyst.NavbarItem
             key={t.href}
             href={t.href}
+            aria-current={pathname === t.href ? 'page' : undefined}
             current={pathname === t.href}
           >
             {t.label}
@@ -64,12 +66,12 @@ function ScreenSizeSwitcher({ className }: { className?: string }) {
   const { editLayoutMode, setEditLayoutMode } = useEditModeContext();
   const base =
     'inline-flex items-center justify-center rounded-md p-1.5 transition-colors';
-  const active = 'bg-white text-zinc-950 shadow-sm';
-  const inactive = 'text-zinc-500 hover:text-zinc-950';
+  const active = 'bg-[#ffcb05] text-[#151515]';
+  const inactive = 'text-white hover:bg-white/15';
   return (
     <span
       id="tour-screen-size-switcher"
-      className={`inline-flex items-center gap-0.5 rounded-lg bg-zinc-100 p-0.5${className ? ` ${className}` : ''}`}
+      className={`inline-flex items-center gap-0.5 rounded-lg bg-white/10 p-0.5${className ? ` ${className}` : ''}`}
     >
       <button
         type="button"

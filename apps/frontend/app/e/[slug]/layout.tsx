@@ -1,3 +1,4 @@
+import styles from './station.module.css';
 import { RenderPageTheme } from '@/app/[domain]/[slug]/render-page-theme';
 import { FreeDowngradeDialog } from '@/app/components/FreeDowngradeDialog';
 import { LinkyProviders } from '@/app/components/LinkyProviders';
@@ -85,12 +86,14 @@ export default async function EditorLayout(props: {
           <RenderPageTheme pageId={page.id} />
           <FreeDowngradeDialog />
           <TrialBanner />
-          <Catalyst.StackedLayout
-            navbar={<EditorNavbar slug={slug} />}
-            sidebar={<EditorMobileSidebar slug={slug} />}
-          >
-            {props.children}
-          </Catalyst.StackedLayout>
+          <div className={styles.shell}>
+            <Catalyst.StackedLayout
+              navbar={<EditorNavbar slug={slug} />}
+              sidebar={<EditorMobileSidebar slug={slug} />}
+            >
+              {props.children}
+            </Catalyst.StackedLayout>
+          </div>
         </EditModeContextProvider>
       </UpgradeDialogProvider>
     </LinkyProviders>

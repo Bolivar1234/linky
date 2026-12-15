@@ -626,7 +626,7 @@ const NICHES: NicheContent[] = [
       },
       {
         heading: 'Writers building an audience before a book launch',
-        body: "The pre-launch phase is when a abtme.nyc page earns its keep for writers. Use it to collect email addresses from readers who discover you months before your book or newsletter is ready. Set the Waitlist Email block to a waiting list state with copy like 'Be the first to know when the book drops' and build that list throughout the writing process. When publication day arrives, you have a warm audience to activate. After launch, swap the Waitlist Email block for a Link Box pointing to the pre-order or purchase page, and use a Content block above it to share an excerpt or the opening line - something that gives a browser a taste of the writing rather than just a buy button.",
+        body: "The pre-launch phase is when an abtme.nyc page earns its keep for writers. Use it to collect email addresses from readers who discover you months before your book or newsletter is ready. Set the Waitlist Email block to a waiting list state with copy like 'Be the first to know when the book drops' and build that list throughout the writing process. When publication day arrives, you have a warm audience to activate. After launch, swap the Waitlist Email block for a Link Box pointing to the pre-order or purchase page, and use a Content block above it to share an excerpt or the opening line - something that gives a browser a taste of the writing rather than just a buy button.",
       },
       {
         heading: 'Themes that suit writers and literary brands',

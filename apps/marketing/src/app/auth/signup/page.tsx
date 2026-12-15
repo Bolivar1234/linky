@@ -1,8 +1,7 @@
 'use client';
 
 import { useIsLoggedIn } from '@/hooks/use-is-logged-in';
-import { LoginForm } from '@trylinky/common';
-import Image from 'next/image';
+import { LoginForm, LoginTicket } from '@trylinky/common';
 import { redirect } from 'next/navigation';
 
 export default function SignupPage() {
@@ -13,34 +12,8 @@ export default function SignupPage() {
   }
 
   return (
-    <section className="bg-muted min-h-screen py-16">
-      <div className="mx-auto max-w-2xl px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <Image
-            width={40}
-            height={40}
-            src="/i/assets/logo.png"
-            alt="abtme.nyc"
-            className="mx-auto h-10 w-auto rounded-md mb-4"
-          />
-
-          <p className="mt-2 text-4xl font-bold tracking-tight text-slate-900">
-            Let&apos;s get started!
-          </p>
-        </div>
-
-        <div className="flex flex-col items-center w-full max-w-lg mx-auto">
-          <div className="mt-4 w-full flex-1 rounded-lg border bg-white px-8 py-8 shadow-xs dark:bg-zinc-950 text-center">
-            <LoginForm />
-          </div>
-          <p className="mt-6 text-sm text-zinc-500">
-            Already have an account?{' '}
-            <a href="/login" className="font-medium text-zinc-900 underline">
-              Sign in
-            </a>
-          </p>
-        </div>
-      </div>
-    </section>
+    <LoginTicket mode="signup">
+      <LoginForm />
+    </LoginTicket>
   );
 }

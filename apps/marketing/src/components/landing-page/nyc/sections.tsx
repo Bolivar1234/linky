@@ -14,190 +14,84 @@ import {
 import { Bullet, LINE, SignStrip, Skyline, TAXI } from './primitives';
 import { MarketingContainer } from '@/components/marketing-container';
 import { ArrowRightIcon } from '@heroicons/react/20/solid';
-import { BRAND_DOMAIN, LoginWidget } from '@trylinky/common';
+import { BRAND_DOMAIN } from '@trylinky/common';
 import { Button, cn } from '@trylinky/ui';
+import Image from 'next/image';
 
 /* ------------------------------------------------------------------ */
 /* Claim box                                                           */
 /* ------------------------------------------------------------------ */
 
-export function ClaimBox({ dark = false }: { dark?: boolean }) {
+export function ClaimBox() {
   return (
-    <div
-      className={cn(
-        'flex items-center gap-2 rounded-full p-2 pl-5 shadow-sm ring-1',
-        dark ? 'bg-white ring-white/20' : 'bg-white ring-zinc-950/10'
-      )}
+    <Button
+      asChild
+      size="xl"
+      className="group rounded-none border-2 border-[#151515] bg-[#ffcb05] px-6 py-4 text-lg font-bold text-black shadow-[5px_5px_0_#151515] transition-transform hover:-translate-y-1 hover:bg-[#ffdb4d]"
     >
-      <span className="font-nyc font-bold text-zinc-400">{BRAND_DOMAIN}/</span>
-      <input
-        type="text"
-        placeholder="yourname"
-        aria-label="Choose your username"
-        className="font-nyc min-w-0 flex-1 border-0 bg-transparent px-0 font-bold text-zinc-950 placeholder:text-zinc-300 focus:outline-none focus:ring-0"
-      />
-      <LoginWidget
-        isSignup
-        trigger={
-          <Button
-            size="xl"
-            className="font-nyc group shrink-0 rounded-full bg-[#FF6319] py-2 pl-4 pr-3 font-bold text-white hover:bg-[#E5530C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6319]"
-          >
-            Claim it
-            <ArrowRightIcon className="ml-1.5 size-4 transition-transform group-hover:translate-x-0.5" />
-          </Button>
-        }
-      />
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Hero                                                                */
-/* ------------------------------------------------------------------ */
-
-function SamplePhone() {
-  return (
-    <div className="mx-auto w-[260px] rounded-[2.6rem] bg-zinc-800 p-2.5 shadow-2xl shadow-black/60 ring-1 ring-white/10 md:w-[290px]">
-      <div className="relative h-[540px] overflow-hidden rounded-[2.1rem] bg-[#F4F1EA] md:h-[580px]">
-        <div className="absolute left-1/2 top-2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-zinc-950" />
-        <div className="px-3.5 pb-4 pt-10">
-          <div className="flex flex-col items-center text-center">
-            <div
-              className="font-nyc flex size-14 items-center justify-center rounded-full text-lg font-bold text-white ring-4 ring-white"
-              style={{
-                background: 'linear-gradient(135deg,#B9784B,#5F7F73)',
-              }}
-            >
-              MO
-            </div>
-            <p className="font-nyc mt-2 text-sm font-bold text-zinc-950">
-              Maya Ortiz
-            </p>
-            <p className="text-[10px] text-zinc-500">
-              Ceramicist · Greenpoint, Brooklyn
-            </p>
-            <p className="font-nyc mt-1 text-[9px] font-bold text-zinc-400">
-              {BRAND_DOMAIN}/mayamakes
-            </p>
-          </div>
-
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <div className="col-span-2">
-              <AboutMock compact />
-            </div>
-            <PortfolioMock compact />
-            <InstagramMock compact />
-            <div className="col-span-2">
-              <SpotifyMock compact />
-            </div>
-            <div className="col-span-2">
-              <LinkMock compact />
-            </div>
-            <MapMock compact place="Greenpoint, BK" />
-            <WallOfLoveMock compact quote="Best mug I own." />
-          </div>
-        </div>
-      </div>
-    </div>
+      <a href="/i/auth/signup">
+        Get your free page <ArrowRightIcon className="ml-4 size-6" />
+      </a>
+    </Button>
   );
 }
 
 export function NycHero() {
   return (
-    <section
-      data-hero-dark
-      className="relative isolate overflow-hidden bg-zinc-950 pt-32 text-white md:pt-40"
-    >
-      {/* Street-grid texture */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07]"
-        style={{
-          backgroundImage:
-            'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-        }}
-      />
-      <MarketingContainer>
-        <div className="grid items-center gap-14 md:grid-cols-[1.15fr_1fr]">
-          <div className="relative z-10">
-            <SignStrip className="bg-zinc-900">
-              <Bullet color={LINE.orange} className="size-5 text-[11px]">
-                a
+    <section className="font-nyc overflow-hidden bg-[#faf6e9] pt-16 text-[#151515]">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-10 md:grid-cols-[1.05fr_1fr] md:py-20">
+        <div>
+          <p className="mb-6 flex items-center gap-1 font-bold">
+            <span aria-hidden="true" className="flex gap-1">
+              <Bullet color={LINE.yellow} dark>
+                N
               </Bullet>
-              Link in bio · Made in New York
-            </SignStrip>
-
-            <h1 className="font-nyc mt-6 text-5xl font-bold leading-[0.95] tracking-tight text-balance md:text-7xl">
-              All about you.
-              <br />
-              <span style={{ color: TAXI }}>On a New York address.</span>
-            </h1>
-
-            <p className="mt-6 max-w-[46ch] text-lg text-zinc-300 text-pretty md:text-xl">
-              {BRAND_DOMAIN} is the link-in-bio for New Yorkers. Stack blocks
-              for your work, your Instagram, your Spotify and your shop into one
-              page. Your own corner of the internet, no website needed.
-            </p>
-
-            <div className="mt-8 max-w-md">
-              <ClaimBox dark />
-              <p className="mt-3 text-sm text-zinc-400">
-                Free to start · No credit card · Bring your own .nyc domain
-              </p>
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center gap-1.5">
-              {(
-                [
-                  ['A', LINE.blue],
-                  ['B', LINE.orange],
-                  ['G', LINE.lime],
-                  ['J', LINE.brown],
-                  ['L', LINE.gray],
-                  ['N', LINE.yellow],
-                  ['1', LINE.red],
-                  ['4', LINE.green],
-                  ['7', LINE.purple],
-                ] as const
-              ).map(([l, c]) => (
-                <Bullet
-                  key={l}
-                  color={c}
-                  dark={c === LINE.yellow}
-                  className="size-6 text-xs"
-                >
-                  {l}
-                </Bullet>
-              ))}
-              <span className="ml-2 text-sm text-zinc-400">
-                Every borough. Every hustle.
-              </span>
-            </div>
-          </div>
-
-          <div className="relative z-10 pb-10 md:pb-0">
-            <div className="absolute -left-10 top-16 hidden w-56 -rotate-6 lg:block">
-              <SpotifyMock
-                song="Empire State of Mind"
-                artist="JAY-Z, Alicia Keys"
-              />
-            </div>
-            <div className="absolute -right-8 bottom-24 hidden w-52 rotate-6 lg:block">
-              <WallOfLoveMock />
-            </div>
-            <SamplePhone />
-          </div>
+              <Bullet color={LINE.orange}>Y</Bullet>
+              <Bullet color={LINE.blue}>C</Bullet>
+            </span>
+            <span className="ml-2 text-sm tracking-tight">
+              Link in bio for New Yorkers
+            </span>
+          </p>
+          <h1 className="text-[clamp(3.4rem,16vw,6.5rem)] font-black leading-[.87] tracking-[-.075em] md:text-[clamp(4rem,8.5vw,7.8rem)]">
+            Your own
+            <br /> corner of
+            <br />
+            <span className="text-[#0049b8]">New York.</span>
+          </h1>
+          <p className="my-7 max-w-sm text-lg leading-snug tracking-tight md:text-xl">
+            Your next show, your booking link, your side hustle. Put it all on
+            one page at <strong>abtme.nyc/you</strong>.
+          </p>
+          <ClaimBox />
         </div>
-      </MarketingContainer>
-
-      <Skyline className="mt-10 block h-28 w-full md:-mt-16 md:h-40" />
+        <figure className="relative mx-auto w-[94%] max-w-lg rotate-2 border-2 border-black bg-white p-2 shadow-[8px_8px_0_#151515]">
+          <Image
+            sizes="(max-width: 767px) 90vw, 512px"
+            priority
+            src="/i/assets/nyc-taxi.png"
+            width={1254}
+            height={1254}
+            alt="A yellow cab passes a produce stand beneath fire escapes and a water tower"
+            className="aspect-square w-full object-cover"
+          />
+          <figcaption className="flex items-center justify-between px-1 pt-2 font-mono text-xs font-bold uppercase">
+            <span>Lower East Side, NY</span>
+            <span>35mm / 01</span>
+          </figcaption>
+          <div
+            aria-hidden="true"
+            className="absolute -right-3 -top-5 flex size-24 rotate-[-12deg] items-center justify-center rounded-full border-2 border-black bg-[#ffcb05] text-center text-xl font-black leading-[.9] tracking-tight shadow-[3px_3px_0_black] md:size-28 md:text-2xl"
+          >
+            MADE
+            <br /> IN NYC
+          </div>
+        </figure>
+      </div>
     </section>
   );
 }
 
-/* ------------------------------------------------------------------ */
 /* Borough band                                                        */
 /* ------------------------------------------------------------------ */
 
@@ -638,7 +532,7 @@ export function NycCta() {
             Claim your page and have it live in minutes. Free, no credit card.
           </p>
           <div className="mx-auto mt-9 max-w-xl text-left">
-            <ClaimBox dark />
+            <ClaimBox />
           </div>
         </div>
       </MarketingContainer>

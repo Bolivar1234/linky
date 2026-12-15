@@ -9,7 +9,8 @@ export const apiServerFetch = async (
     'Content-Type': 'application/json',
   };
 
-  return fetch(`https://api.lin.ky${path}`, {
+  const origin = process.env.NEXT_PUBLIC_API_URL || 'https://api.abtme.nyc';
+  return fetch(`${origin.replace(/\/$/, '')}${path}`, {
     headers,
     body: requestOptions.body,
     ...requestOptions,

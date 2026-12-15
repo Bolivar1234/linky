@@ -1,5 +1,6 @@
 'use client';
 
+import styles from './station.module.css';
 import { PageSwitcher } from '@/app/components/PageSwitcher';
 import { TeamSwitcher } from '@/app/components/TeamSwitcher';
 import { UserWidget } from '@/app/components/UserWidget';
@@ -28,17 +29,21 @@ export function EditorMobileSidebar({ slug }: { slug: string }) {
   );
 
   return (
-    <Catalyst.Sidebar>
+    <Catalyst.Sidebar className={styles.drawer}>
       <Catalyst.SidebarHeader>
         {orgs && orgs.length > 1 && <TeamSwitcher usersOrganizations={orgs} />}
         <PageSwitcher teamPages={teamPages} />
       </Catalyst.SidebarHeader>
-      <Catalyst.SidebarBody>
+      <Catalyst.SidebarBody className={styles.stops + ' bg-[#151515]'}>
+        <div className="mb-4 border-t-4 border-white pt-2 text-2xl font-black tracking-tighter text-white">
+          abtme<span className="text-[#ffcb05]">.nyc</span>
+        </div>
         <Catalyst.SidebarSection>
           {tabs(slug).map((t) => (
             <Catalyst.SidebarItem
               key={t.href}
               href={t.href}
+              aria-current={pathname === t.href ? 'page' : undefined}
               current={pathname === t.href}
             >
               <Catalyst.SidebarLabel>{t.label}</Catalyst.SidebarLabel>
