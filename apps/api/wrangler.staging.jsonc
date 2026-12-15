@@ -15,14 +15,15 @@
   "limits": { "cpu_ms": 30000 },
   "vars": {
     "APP_ENV": "staging",
-    "APP_FRONTEND_URL": "https://linky.qwntik.com",
-    // Custom domain on qwntik.com so better-auth cookies (domain .linky.qwntik.com) work with the frontend.
-    "API_BASE_URL": "https://api.linky.qwntik.com",
-    "NEXT_PUBLIC_BASE_URL": "https://linky.qwntik.com",
+    "APP_FRONTEND_URL": "https://abtme.nyc",
+    // Custom domain on abtme.nyc so better-auth cookies (domain .abtme.nyc) work with the frontend.
+    "API_BASE_URL": "https://api.abtme.nyc",
+    "NEXT_PUBLIC_BASE_URL": "https://abtme.nyc",
     // PAYWALL_ENFORCED intentionally unset: pages are free during the promo.
     "AWS_REGION": "auto",
     // Must match the frontend build so cookies, cache tags and host routing agree.
-    "NEXT_PUBLIC_ROOT_DOMAIN": "linky.qwntik.com",
+    "NEXT_PUBLIC_ROOT_DOMAIN": "abtme.nyc",
+    "TRUSTED_ORIGINS": "https://abtme.nyc,https://www.abtme.nyc,https://linky.qwntik.com",
     // Cloudflare R2 endpoint for the account (uploads).
     "S3_ENDPOINT": "https://0d3dbdaabba2df5e3156bc7d16bbf1a6.r2.cloudflarestorage.com",
     // R2 bucket names cannot contain dots, so the default glow bucket name is not used.
