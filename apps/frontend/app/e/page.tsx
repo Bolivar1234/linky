@@ -1,5 +1,5 @@
+import { apiServerFetch } from '@/app/lib/api-server';
 import { getSession } from '@/app/lib/auth';
-import prisma from '@/lib/prisma';
 import { resolveEditorEntry } from '@trylinky/common/editor';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -29,18 +29,11 @@ export default async function EditorIndex({
   });
   const { user, session: s } = session?.data ?? {};
 
-  const pages =
-    user && s?.activeOrganizationId
-      ? await prisma.page.findMany({
-          where: {
-            organizationId: s.activeOrganizationId,
-            deletedAt: null,
-          },
-          orderBy: { createdAt: 'asc' },
-          select: { slug: true },
-          take: 1,
-        })
-      : [];
+  // Ask the API for the team's pages rather than querying Postgres from the
+  // frontend: every sign-in lands here, so it must not depend on the
+  // frontend having its own database connection.
+  const pageSlugs =
+    user && s?.activeOrganizationId ? await fetchTeamPageSlugs() : [];
 
   // A brand-new account has no page yet: send it to page creation rather
   // than an editor with nothing to load.
@@ -48,8 +41,33 @@ export default async function EditorIndex({
     resolveEditorEntry({
       isSignedIn: !!user,
       activeOrganizationId: s?.activeOrganizationId,
-      pageSlugs: pages.map((p) => p.slug),
+      pageSlugs,
       query: qs,
     })
   );
+}
+
+/**
+ * Slugs of the active team's pages, oldest first, so `/e` opens the team's
+ * first page. An error or unexpected body counts as no pages: page creation
+ * is a safe place to land.
+ */
+async function fetchTeamPageSlugs(): Promise<string[]> {
+  try {
+    const res = await apiServerFetch('/pages/me', { cache: 'no-store' });
+    if (!res.ok) {
+      return [];
+    }
+    const body: unknown = await res.json();
+    if (!Array.isArray(body)) {
+      return [];
+    }
+    // `/pages/me` lists the newest page first.
+    return body
+      .map((p) => (p as { slug?: unknown })?.slug)
+      .filter((slug): slug is string => typeof slug === 'string' && !!slug)
+      .reverse();
+  } catch {
+    return [];
+  }
 }
