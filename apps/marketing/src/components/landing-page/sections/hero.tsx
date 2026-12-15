@@ -109,7 +109,10 @@ export default function Hero() {
               />
             </div>
             <p className="mt-3 text-sm text-zinc-400">
-              Free forever. No credit card.
+              Free forever. No credit card. Already have an account?{' '}
+              <a href="/login" className="font-medium text-zinc-600 underline">
+                Sign in
+              </a>
             </p>
           </div>
 

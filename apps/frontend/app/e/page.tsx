@@ -1,5 +1,6 @@
 import { getSession } from '@/app/lib/auth';
 import prisma from '@/lib/prisma';
+import { resolveEditorEntry } from '@trylinky/common/editor';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -28,25 +29,27 @@ export default async function EditorIndex({
   });
   const { user, session: s } = session?.data ?? {};
 
-  // Match the shell's auth gate: login is surfaced from the root domain with a
-  // `redirectTo` return path (NOT a standalone /i/auth/login route).
-  if (!user || !s?.activeOrganizationId) {
-    redirect('/?redirectTo=/e');
-  }
+  const pages =
+    user && s?.activeOrganizationId
+      ? await prisma.page.findMany({
+          where: {
+            organizationId: s.activeOrganizationId,
+            deletedAt: null,
+          },
+          orderBy: { createdAt: 'asc' },
+          select: { slug: true },
+          take: 1,
+        })
+      : [];
 
-  const pages = await prisma.page.findMany({
-    where: {
-      organizationId: s.activeOrganizationId,
-      deletedAt: null,
-    },
-    orderBy: { createdAt: 'asc' },
-    select: { slug: true },
-    take: 1,
-  });
-
-  if (!pages.length) {
-    redirect('/new?freshOnboarding=true');
-  }
-
-  redirect(`/e/${pages[0].slug}${qs ? `?${qs}` : ''}`);
+  // A brand-new account has no page yet: send it to page creation rather
+  // than an editor with nothing to load.
+  redirect(
+    resolveEditorEntry({
+      isSignedIn: !!user,
+      activeOrganizationId: s?.activeOrganizationId,
+      pageSlugs: pages.map((p) => p.slug),
+      query: qs,
+    })
+  );
 }

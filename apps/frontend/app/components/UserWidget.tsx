@@ -5,6 +5,7 @@ import { auth, useSession } from '@/app/lib/auth';
 import { EditTeamSettingsDialog } from '@/components/EditTeamSettingsDialog/EditTeamSettingsDialog';
 import { NewPageDialog } from '@/components/NewPageDialog';
 import { internalApiFetcher } from '@trylinky/common';
+import { getTeamDisplayName } from '@trylinky/common/teams';
 import { Organization } from '@trylinky/prisma';
 import {
   DropdownMenu,
@@ -63,6 +64,11 @@ export function UserWidget({ usersOrganizations }: Props) {
     return null;
   }
 
+  const currentTeam = usersOrganizations?.find(
+    (org) => org.id === session?.session?.activeOrganizationId
+  );
+  const displayName = user.name?.trim() || user.email;
+
   const handleCloseManageBillingDialog = () => {
     setShowManageBillingDialog(false);
     router.replace(window.location.pathname);
@@ -80,10 +86,10 @@ export function UserWidget({ usersOrganizations }: Props) {
           <Button variant="ghost" className="h-10 w-10 rounded-full">
             <Avatar className="h-8 w-8">
               {user.image && (
-                <AvatarImage src={user.image} alt={user.name ?? ''} />
+                <AvatarImage src={user.image} alt={displayName ?? ''} />
               )}
               <AvatarFallback>
-                {user.name?.slice(0, 1).toUpperCase()}
+                {displayName?.slice(0, 1).toUpperCase()}
               </AvatarFallback>
             </Avatar>
           </Button>
@@ -91,10 +97,17 @@ export function UserWidget({ usersOrganizations }: Props) {
         <DropdownMenuContent className="w-56" align="start" forceMount>
           <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col space-y-1">
-              <p className="text-sm font-medium leading-none">{user.name}</p>
-              <p className="text-xs leading-none text-muted-foreground">
-                {user.email}
-              </p>
+              <p className="text-sm font-medium leading-none">{displayName}</p>
+              {user.name?.trim() && (
+                <p className="text-xs leading-none text-muted-foreground">
+                  {user.email}
+                </p>
+              )}
+              {currentTeam && (
+                <p className="text-xs leading-none text-muted-foreground">
+                  Team: {getTeamDisplayName(currentTeam, user)}
+                </p>
+              )}
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />

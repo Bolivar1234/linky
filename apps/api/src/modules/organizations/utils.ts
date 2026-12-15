@@ -1,5 +1,6 @@
 import db from '@/lib/db';
 import { userIsMemberOfOrg } from '@/lib/db-predicates';
+import { defaultTeamName } from '@trylinky/common/teams';
 import { member, organization, user } from '@trylinky/db/schema';
 import { count, eq } from 'drizzle-orm';
 
@@ -115,12 +116,20 @@ export async function createNewOrganization({
   const randomNumber = Math.floor(Math.random() * 1000000);
   const newOrgSlug = `${type}-${randomNumber}`;
 
+  const owner =
+    type === 'personal'
+      ? await db.query.user.findFirst({
+          where: (u, { eq }) => eq(u.id, ownerId),
+          columns: { name: true, email: true },
+        })
+      : undefined;
+
   // Organization and its owner membership land together or not at all.
   return db.transaction(async (tx) => {
     const [org] = await tx
       .insert(organization)
       .values({
-        name: type === 'personal' ? 'Personal' : 'My Team',
+        name: defaultTeamName({ type, owner }),
         slug: newOrgSlug,
         isPersonal: type === 'personal',
       })
