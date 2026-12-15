@@ -5,7 +5,6 @@ import iconInstagram from '@/assets/landing-page/integration-icons/icon-instagra
 import iconSpotify from '@/assets/landing-page/integration-icons/icon-spotify.png';
 import iconThreads from '@/assets/landing-page/integration-icons/icon-threads.png';
 import iconTiktok from '@/assets/landing-page/integration-icons/icon-tiktok.png';
-import { BrandMark, BrandWordmark } from '@/components/brand-mark';
 import { useIsLoggedIn } from '@/hooks/use-is-logged-in';
 import { Dialog } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
@@ -27,8 +26,7 @@ import {
 } from '@trylinky/ui';
 import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const NAV_LINKS = [
   { href: '/i/pricing', label: 'Pricing' },
@@ -51,57 +49,38 @@ const RESOURCES = [
 
 export default function MarketingNavigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [heroDark, setHeroDark] = useState(false);
   const isLoggedIn = useIsLoggedIn();
-  const pathname = usePathname();
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Detect whether the current page's hero is dark (re-check on navigation).
-  useEffect(() => {
-    setHeroDark(!!document.querySelector('[data-hero-dark]'));
-  }, [pathname]);
-
-  // Light-coloured nav content (over a dark hero, before scrolling).
-  const light = !scrolled && heroDark;
-
-  const linkClass = cn(
-    'rounded-full px-3 py-2 text-sm font-medium transition-colors',
-    light
-      ? 'text-white/80 hover:bg-white/10 hover:text-white'
-      : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
+  const linkClass =
+    'px-3 py-2 text-sm font-bold transition-colors hover:text-[#ffcb05]';
+  const ctaClass =
+    'rounded-sm bg-[#ffcb05] px-3 font-bold text-[#151515] hover:bg-white sm:px-5';
+  const home = (
+    <Link
+      href="/"
+      aria-label="abtme.nyc homepage"
+      className="text-2xl font-black leading-none tracking-[-0.065em] text-white sm:text-3xl"
+    >
+      abtme.nyc
+    </Link>
+  );
+  const action = isLoggedIn ? (
+    <Button asChild className={ctaClass}>
+      <a href="/edit">Dashboard →</a>
+    </Button>
+  ) : (
+    <LoginWidget
+      isSignup
+      trigger={<Button className={ctaClass}>Get started</Button>}
+    />
   );
 
   return (
-    <header
-      className={cn(
-        'fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300',
-        scrolled
-          ? 'border-zinc-950/5 bg-white/80 backdrop-blur-md'
-          : 'border-transparent bg-transparent'
-      )}
-    >
-      <nav className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-6 px-4">
+    <header className="fixed inset-x-0 top-0 z-50 border-b-2 border-white bg-[#151515] text-white">
+      <nav className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4">
         {/* Left: logo + primary links */}
         <div className="flex items-center gap-7">
-          <Link
-            href="/"
-            aria-label="Homepage"
-            className={cn(
-              'flex items-center gap-2 transition-colors',
-              light ? 'text-white' : 'text-zinc-900'
-            )}
-          >
-            <BrandMark size={22} />
-            <BrandWordmark className="text-base" dark={light} />
-          </Link>
-          <div className="hidden items-center gap-1 md:flex">
+          {home}
+          <div className="hidden items-center gap-1 lg:flex">
             {NAV_LINKS.map((link) => (
               <Link key={link.href} href={link.href} className={linkClass}>
                 {link.label}
@@ -118,7 +97,7 @@ export default function MarketingNavigation() {
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="start"
-                className="w-60 rounded-2xl p-2"
+                className="w-60 rounded-sm p-2"
               >
                 {INTEGRATIONS.map((i) => (
                   <DropdownMenuItem key={i.href} asChild className="rounded-lg">
@@ -158,7 +137,7 @@ export default function MarketingNavigation() {
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="start"
-                className="w-52 rounded-2xl p-2"
+                className="w-52 rounded-sm p-2"
               >
                 {RESOURCES.map(({ href, Icon, title }) => (
                   <DropdownMenuItem key={href} asChild className="rounded-lg">
@@ -177,58 +156,15 @@ export default function MarketingNavigation() {
 
         {/* Right: auth actions */}
         <div className="flex items-center gap-2">
-          {isLoggedIn ? (
-            <Button
-              asChild
-              variant="ghost"
-              className={cn(
-                'hidden rounded-full sm:flex',
-                light
-                  ? 'text-white hover:bg-white/10'
-                  : 'text-zinc-700 hover:bg-zinc-100'
-              )}
-            >
-              <a href="/edit">Dashboard →</a>
-            </Button>
-          ) : (
-            <div className="hidden items-center gap-2 sm:flex">
-              <Button
-                asChild
-                variant="ghost"
-                className={cn(
-                  'rounded-full',
-                  light
-                    ? 'text-white hover:bg-white/10'
-                    : 'text-zinc-700 hover:bg-zinc-100'
-                )}
-              >
-                {/* Plain <a>: /login lives in the frontend app, outside this
-                    app's /i basePath. */}
-                <a href="/login">Log in</a>
-              </Button>
-              <LoginWidget
-                isSignup
-                trigger={
-                  <Button
-                    className={cn(
-                      'rounded-full font-semibold',
-                      light
-                        ? 'bg-white text-zinc-900 hover:bg-zinc-100'
-                        : 'bg-zinc-900 text-white hover:bg-zinc-800'
-                    )}
-                  >
-                    Get started
-                  </Button>
-                }
-              />
-            </div>
+          {!isLoggedIn && (
+            <a className={cn(linkClass, 'hidden sm:block')} href="/login">
+              Log in
+            </a>
           )}
+          {action}
           <button
             type="button"
-            className={cn(
-              '-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 md:hidden',
-              light ? 'text-white' : 'text-zinc-700'
-            )}
+            className="-mr-2 inline-flex items-center justify-center p-2.5 lg:hidden"
             onClick={() => setMobileMenuOpen(true)}
           >
             <span className="sr-only">Open main menu</span>
@@ -239,32 +175,18 @@ export default function MarketingNavigation() {
 
       <Dialog
         as="div"
-        className="md:hidden"
+        className="lg:hidden"
         open={mobileMenuOpen}
         onClose={setMobileMenuOpen}
       >
-        <div className="fixed inset-0 z-50" />
-        <Dialog.Panel className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white px-4 py-4 sm:max-w-sm sm:ring-1 sm:ring-zinc-950/10">
-          <div className="flex items-center gap-x-3">
-            <Link
-              href="/"
-              aria-label="Homepage"
-              className="-m-1.5 flex flex-1 items-center gap-2 p-1.5 text-zinc-900"
-            >
-              <BrandMark size={22} />
-              <BrandWordmark className="text-base" />
-            </Link>
-            <LoginWidget
-              isSignup
-              trigger={
-                <Button className="rounded-full bg-zinc-900 font-semibold text-white hover:bg-zinc-800">
-                  Get started
-                </Button>
-              }
-            />
+        <div className="fixed inset-0 z-50 bg-black/50" />
+        <Dialog.Panel className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-[#151515] px-4 py-3 text-white sm:max-w-sm">
+          <div className="flex items-center gap-x-2">
+            {home}
+            <div className="ml-auto">{action}</div>
             <button
               type="button"
-              className="-m-2.5 rounded-md p-2.5 text-zinc-700"
+              className="-mr-2 p-2.5"
               onClick={() => setMobileMenuOpen(false)}
             >
               <span className="sr-only">Close menu</span>
@@ -272,7 +194,7 @@ export default function MarketingNavigation() {
             </button>
           </div>
           <div className="mt-6 flow-root">
-            <div className="-my-6 divide-y divide-zinc-950/5">
+            <div className="-my-6 divide-y divide-white">
               <div className="space-y-1 py-6">
                 {[
                   ...NAV_LINKS,
@@ -285,7 +207,7 @@ export default function MarketingNavigation() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="-mx-3 block rounded-lg px-3 py-2.5 text-base font-medium text-zinc-900 hover:bg-zinc-50"
+                    className="block border-t-2 border-white py-3 text-2xl font-bold tracking-tight hover:text-[#ffcb05]"
                   >
                     {link.label}
                   </Link>
@@ -295,7 +217,7 @@ export default function MarketingNavigation() {
                 <div className="py-6">
                   <a
                     href="/login"
-                    className="-mx-3 block rounded-lg px-3 py-2.5 text-base font-medium text-zinc-900 hover:bg-zinc-50"
+                    className="block border-t-2 border-white py-3 text-2xl font-bold tracking-tight hover:text-[#ffcb05]"
                   >
                     Log in
                   </a>
