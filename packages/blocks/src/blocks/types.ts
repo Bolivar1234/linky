@@ -5,6 +5,7 @@ export type Blocks =
   | 'image'
   | 'github-commits-this-month'
   | 'spotify-playing-now'
+  | 'embed'
   | 'spotify-embed'
   | 'instagram-latest-post'
   | 'instagram-follower-count'

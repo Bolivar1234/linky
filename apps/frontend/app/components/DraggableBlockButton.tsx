@@ -91,6 +91,12 @@ export const config: Record<
       h: 4,
     },
   },
+  embed: {
+    title: 'Embed',
+    label: 'Embed a wall of love or another website',
+    icon: blockLinkBoxIcon,
+    drag: { w: 12, h: 8 },
+  },
   'spotify-embed': {
     title: 'Spotify Embed',
     label: 'Embed a Spotify playlist or song',
