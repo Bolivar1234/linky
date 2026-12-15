@@ -1,4 +1,5 @@
 import { buildPageMetadata } from '@/lib/seo-metadata';
+import { BRAND_SUPPORT_EMAIL } from '@trylinky/common';
 
 export const metadata = buildPageMetadata({
   title: 'Privacy Policy - abtme.nyc',
@@ -25,7 +26,8 @@ export default function LegalPrivacyPage() {
             Welcome to abtme.nyc. We are committed to protecting your personal
             information and your right to privacy. If you have any questions or
             concerns about this privacy policy, or our practices with regards to
-            your personal information, please contact us at hello@qwntik.com.
+            your personal information, please contact us at{' '}
+            {BRAND_SUPPORT_EMAIL}.
           </p>
           <p>
             When you visit our web app abtme.nyc and use our services, you trust
@@ -104,8 +106,8 @@ export default function LegalPrivacyPage() {
           <h2 className="font-srf">9. Deleting your data</h2>
           <p>
             You can request your account and all data to be deleted by
-            contacting us at hello@qwntik.com. Please include your email address
-            that you used to register for the Web App.
+            contacting us at {BRAND_SUPPORT_EMAIL}. Please include your email
+            address that you used to register for the Web App.
           </p>
           <h2 className="font-srf">10. Changes to This Privacy Policy</h2>
           <p>
@@ -115,7 +117,7 @@ export default function LegalPrivacyPage() {
           <h2 className="font-srf">11. Contact Us</h2>
           <p>
             If you have any questions or suggestions about our Privacy Policy,
-            do not hesitate to contact us at hello@qwntik.com
+            do not hesitate to contact us at {BRAND_SUPPORT_EMAIL}
           </p>
         </div>
       </div>
