@@ -15,7 +15,7 @@ import * as React from 'react';
 const WelcomeEmail = () => (
   <Html>
     <Head />
-    <Preview>Welcome to abtme.nyc - The delightfully rich link-in-bio</Preview>
+    <Preview>Welcome to abtme.nyc - The link-in-bio for New Yorkers</Preview>
     <Tailwind>
       <Body style={styles.main}>
         <Container style={styles.container}>

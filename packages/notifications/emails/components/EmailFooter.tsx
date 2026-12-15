@@ -40,10 +40,10 @@ export const EmailFooter = () => {
           </Row>
         )}
 
-        <Text style={copyright}>abtme.nyc 2025</Text>
-        <Text style={footerText}>
-          123 City Road, London, United Kingdom, EC1V 2NX
+        <Text style={copyright}>
+          © {new Date().getFullYear()} abtme.nyc · Made in New York City
         </Text>
+        <Text style={footerText}>Questions? Write to hello@abtme.nyc.</Text>
       </Section>
     </>
   );
