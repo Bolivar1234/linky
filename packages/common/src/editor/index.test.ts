@@ -33,7 +33,7 @@ describe('resolveEditorEntry', () => {
     ).toBe('/e/vale?showBilling=true');
   });
 
-  it('sends a signed-out user, or one with no organization, to sign in', () => {
+  it('sends a signed-out user to sign in, and a signed-in one with no organization to page creation', () => {
     expect(
       resolveEditorEntry({
         isSignedIn: false,
@@ -47,7 +47,7 @@ describe('resolveEditorEntry', () => {
         activeOrganizationId: null,
         pageSlugs: ['vale'],
       })
-    ).toBe('/login?redirectTo=/e');
+    ).toBe('/new?freshOnboarding=true');
   });
 });
 

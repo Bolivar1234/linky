@@ -14,11 +14,15 @@ export function resolveEditorEntry({
   pageSlugs: ReadonlyArray<string | null | undefined>;
   query?: string;
 }): string {
-  if (!isSignedIn || !activeOrganizationId) {
+  if (!isSignedIn) {
     return '/login?redirectTo=/e';
   }
 
-  const slug = pageSlugs.find((s): s is string => !!s);
+  // Signed in but no active organization yet: nothing to edit, so go to page
+  // creation rather than back to the landing page (a dead end when signed in).
+  const slug = activeOrganizationId
+    ? pageSlugs.find((s): s is string => !!s)
+    : undefined;
   if (!slug) {
     return '/new?freshOnboarding=true';
   }
