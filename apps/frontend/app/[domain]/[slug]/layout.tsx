@@ -81,7 +81,7 @@ export default async function PageLayout(props: {
                   Made with{' '}
                 </span>
                 <span className="font-bold text-lg -mt-1 text-sys-title-primary">
-                  linky
+                  abtme.nyc
                 </span>
               </Link>
             </div>

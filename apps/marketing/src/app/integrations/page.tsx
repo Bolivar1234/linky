@@ -10,9 +10,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 export const metadata = buildPseoMetadata({
-  title: 'Link in bio integrations | Linky',
+  title: 'Link in bio integrations | abtme.nyc',
   description:
-    'Connect Spotify, Instagram, TikTok, Threads, and GitHub to your Linky link-in-bio page. See every integration and what it adds.',
+    'Connect Spotify, Instagram, TikTok, Threads, and GitHub to your abtme.nyc link-in-bio page. See every integration and what it adds.',
   path: '/i/integrations',
 });
 
@@ -22,7 +22,7 @@ export default function IntegrationsHub() {
       <MinimalHubHero
         eyebrow="Integrations"
         h1="Integrations"
-        answer="Everything you can connect to your Linky page. Linky integrates with your favourite platforms to keep your link-in-bio fresh and dynamic - automatically."
+        answer="Everything you can connect to your abtme.nyc page. abtme.nyc integrates with your favourite platforms to keep your link-in-bio fresh and dynamic - automatically."
       >
         <div className="mt-10 flex items-center gap-4">
           {integrations.map((i) =>

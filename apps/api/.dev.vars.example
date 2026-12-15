@@ -34,7 +34,7 @@ PAYWALL_ENFORCED=true
 RESEND_API_KEY=
 RESEND_AUDIENCE_ID=
 # Optional. Overrides the sender of every outgoing email, e.g.
-# EMAIL_FROM=Linky <hello@example.com>. Unset keeps the original lin.ky senders.
+# EMAIL_FROM=abtme.nyc <hello@example.com>. Unset sends as abtme.nyc <team@notifications.abtme.nyc>.
 EMAIL_FROM=
 
 # AWS - asset uploads (S3, or any S3-compatible store such as Cloudflare R2)

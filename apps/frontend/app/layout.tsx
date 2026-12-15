@@ -17,9 +17,9 @@ const seasonFont = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Linky - A delightfully rich link-in-bio.',
+  title: 'abtme.nyc - About me, made in New York.',
   description:
-    'Create your own dynamic link in bio page effortlessly with Linky, the personal page builder designed to help you stand out and connect with your audience.',
+    "abtme.nyc is the link-in-bio for New Yorkers. Build your page from blocks - your portfolio, Instagram, Spotify and more - on a .nyc address that says you're from here.",
   metadataBase: new URL(ROOT_URL),
   openGraph: {
     images: [
@@ -29,15 +29,13 @@ export const metadata: Metadata = {
     ],
     type: 'website',
     url: ROOT_URL,
-    title: 'Linky',
+    title: 'abtme.nyc',
     description:
-      'Create your own dynamic link in bio page effortlessly with Linky, the personal page builder designed to help you stand out and connect with your audience.',
-    siteName: 'Linky',
+      "abtme.nyc is the link-in-bio for New Yorkers. Build your page from blocks - your portfolio, Instagram, Spotify and more - on a .nyc address that says you're from here.",
+    siteName: 'abtme.nyc',
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@trylinky',
-    creator: '@trylinky',
     images: `${ROOT_URL}/assets/og.png`,
   },
   verification: {

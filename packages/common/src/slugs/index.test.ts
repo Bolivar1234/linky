@@ -30,6 +30,10 @@ describe('isReservedSlug', () => {
     expect(isReservedSlug('linky')).toBe(true);
   });
 
+  it('reserves the abtme brand handle', () => {
+    expect(isReservedSlug('abtme')).toBe(true);
+  });
+
   it('is case insensitive', () => {
     expect(isReservedSlug('GLOW')).toBe(true);
     expect(isReservedSlug('Linky')).toBe(true);

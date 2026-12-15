@@ -33,7 +33,7 @@ export async function generateMetadata(props: {
   const c = getNiche(niche);
   if (!c) return {};
   return buildPseoMetadata({
-    title: `${c.h1} | Linky`,
+    title: `${c.h1} | abtme.nyc`,
     description: c.metaDescription ?? c.answer,
     path: `/i/for/${c.slug}`,
   });
@@ -71,9 +71,9 @@ export default async function NichePage(props: {
         secondaryHref={hasBlocks ? '#blocks' : '/i/templates'}
         secondaryLabel={hasBlocks ? 'See the blocks' : 'Browse templates'}
         breadcrumbs={[
-          { name: 'Home', url: 'https://lin.ky' },
-          { name: 'Use cases', url: 'https://lin.ky/i/for' },
-          { name: c.name, url: `https://lin.ky/i/for/${c.slug}` },
+          { name: 'Home', url: 'https://abtme.nyc' },
+          { name: 'Use cases', url: 'https://abtme.nyc/i/for' },
+          { name: c.name, url: `https://abtme.nyc/i/for/${c.slug}` },
         ]}
         phoneVisual={
           heroPalette ? (
@@ -138,7 +138,7 @@ export default async function NichePage(props: {
                     </div>
                   </div>
                   <p className="mt-3 text-sm leading-relaxed text-zinc-500">
-                    Connect {slug} to show live data on your Linky page.
+                    Connect {slug} to show live data on your abtme.nyc page.
                   </p>
                 </Link>
               ))}

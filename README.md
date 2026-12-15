@@ -1,11 +1,11 @@
-<a href="https://lin.ky">
-  <img alt="Linky - The open-source dynamic personal page builder" src=".github/cover.png">
+<a href="https://abtme.nyc">
+  <img alt="abtme.nyc - About me, for New Yorkers" src=".github/cover.png">
 </a>
 
-<h3 align="center">Linky</h3>
+<h3 align="center">abtme.nyc</h3>
 
 <p align="center">
-    An open-source dynamic personal page builder.
+    About me, for New Yorkers. An open-source link-in-bio page builder.
     <br />
     <br />
     <a href="#hello"><strong>Introduction</strong></a> ·
@@ -18,7 +18,7 @@
 
 ## Hello
 
-Linky is an open-source dynamic personal page builder.
+abtme.nyc is an open-source link-in-bio page builder for New Yorkers: one page at `abtme.nyc/yourname`, built from blocks.
 
 https://github.com/user-attachments/assets/d2c04b21-eb96-459b-8751-0c2bcb904da8
 
@@ -34,7 +34,7 @@ https://github.com/user-attachments/assets/d2c04b21-eb96-459b-8751-0c2bcb904da8
 
 ## Self-Hosting
 
-You can self-host Linky if you would like to run it yourself.
+You can self-host abtme.nyc if you would like to run it yourself.
 
 - [Local Development](./docs/local-development.md)
 - [Self-hosting](./docs/self-hosting.md)

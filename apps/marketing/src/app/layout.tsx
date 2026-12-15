@@ -19,25 +19,23 @@ const seasonFont = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Linky - A delightfully rich link-in-bio.',
+  title: 'abtme.nyc - About me, made in New York.',
   description: SITE_DESCRIPTION,
-  metadataBase: new URL('https://lin.ky'),
+  metadataBase: new URL('https://abtme.nyc'),
   openGraph: {
     images: [
       {
-        url: 'https://lin.ky/assets/og.png',
+        url: 'https://abtme.nyc/assets/og.png',
       },
     ],
     type: 'website',
-    title: 'Linky',
+    title: 'abtme.nyc',
     description: SITE_DESCRIPTION,
-    siteName: 'Linky',
+    siteName: 'abtme.nyc',
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@trylinky',
-    creator: '@trylinky',
-    images: 'https://lin.ky/assets/og.png',
+    images: 'https://abtme.nyc/assets/og.png',
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
@@ -64,16 +62,12 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: serializeJsonLd(
               buildOrganizationSchema({
-                name: 'Linky',
-                url: 'https://lin.ky',
-                logo: 'https://lin.ky/assets/logo.png',
+                name: 'abtme.nyc',
+                url: 'https://abtme.nyc',
+                logo: 'https://abtme.nyc/assets/logo.png',
                 description:
-                  'Linky is an open-source link-in-bio builder with live content blocks, custom themes and custom domains.',
-                sameAs: [
-                  'https://x.com/trylinky',
-                  'https://github.com/trylinky/linky',
-                  'https://www.instagram.com/trylinky',
-                ],
+                  'abtme.nyc is a link-in-bio and one-page website builder for New Yorkers: live content blocks, custom themes and your own .nyc domain.',
+                sameAs: ['https://github.com/Bolivar1234/linky'],
               })
             ),
           }}
@@ -82,7 +76,10 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: serializeJsonLd(
-              buildWebSiteSchema({ name: 'Linky', url: 'https://lin.ky' })
+              buildWebSiteSchema({
+                name: 'abtme.nyc',
+                url: 'https://abtme.nyc',
+              })
             ),
           }}
         />

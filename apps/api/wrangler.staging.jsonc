@@ -31,7 +31,7 @@
     // Public base for uploaded assets (R2 custom domain).
     "ASSETS_PUBLIC_URL": "https://assets.linky.qwntik.com",
     // Resend sender; the default lin.ky sender is refused for this account.
-    "EMAIL_FROM": "Linky <hello@qwntik.com>"
+    "EMAIL_FROM": "abtme.nyc <hello@qwntik.com>"
   },
   "hyperdrive": [
     {

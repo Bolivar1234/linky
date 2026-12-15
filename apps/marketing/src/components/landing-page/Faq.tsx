@@ -10,37 +10,37 @@ import {
 
 const landingPageQuestions = [
   {
-    question: 'What is Linky?',
+    question: 'What is abtme.nyc?',
     answer:
-      'Linky is an open-source link-in-bio builder. You get one link, like lin.ky/yourname, for your Instagram, TikTok or YouTube bio. It opens a page built from blocks: links, plus live content such as what you are playing on Spotify and your latest Instagram and TikTok posts. It is free to start, and Premium ($4 per month) adds custom domains, analytics and unlimited blocks.',
+      'abtme.nyc (say it "about me") is a link-in-bio and one-page website for New Yorkers. You get one link, like abtme.nyc/yourname, for your Instagram, TikTok or YouTube bio. It opens a page you build from blocks: your portfolio, your links, a map to your shop, and live content such as what you\'re playing on Spotify and your latest Instagram and TikTok posts.',
   },
   {
-    question: 'What does link in bio mean?',
+    question: 'Why a .nyc link instead of a generic one?',
     answer:
-      "A link in bio is a single link that you can use to house all of the links that you want to share with your audience. Whether you're a creator sharing links to your social media profiles, or a business sharing links to your products and services, a link in bio is a great way to share all your content in one place.",
+      "A generic link-in-bio page carries someone else's name in the address and on the page. A .nyc address tells people you're from here before they even tap, which builds local trust for creators, artists, stylists, bakeries, freelancers and small businesses. Your page reads like your own storefront, not an ad for a tech company.",
   },
   {
-    question: 'Why do I need Linky?',
+    question: "I don't have a website. Is this enough?",
     answer:
-      'Linky is a singular link solution designed to bridge your audience to every aspect of your digital presence-encompassing who you are, what you do, and what matters to you. It simplifies the sharing process by consolidating multiple links into one, ensuring that your followers, visitors, and customers can effortlessly access all they need in a single location.',
+      "For a lot of New Yorkers, yes. Think of it like your old MySpace profile, grown up: stack blocks for your work, your socials, your music, your hours and your location, then pick a theme. It's one page that does the job of a simple website, and you can change it from your phone in seconds.",
   },
   {
     question: 'Is it free?',
     answer:
-      'Yes. Every account starts with 14 days of Premium, no card needed. After that your page stays live on the Free plan with one page and up to five blocks. Premium is $4 per month and adds unlimited pages and blocks, analytics, private pages, a verified badge and custom domains.',
+      'Yes. Every account starts with 14 days of Premium, no card needed. After that your page stays live on the Free plan with one page and up to five blocks. Premium adds unlimited pages and blocks, analytics, private pages, a verified badge and custom domains.',
   },
   {
-    question: 'Can I use my own domain?',
+    question: 'Can I use my own .nyc domain?',
     answer:
-      'Yes. Custom domains are included in Premium ($4 per month) and Team. Email team@lin.ky with your page and domain and we will connect it for you, and your lin.ky link will redirect to it.',
+      'Yes. Premium and Team plans can connect your own domain, like yourname.nyc, so your page lives at your own address with no abtme.nyc in the link. Email hello@abtme.nyc with your page and domain and we will connect it for you.',
   },
 ];
 
 const pricingQuestions = [
   {
-    question: 'What is Linky?',
+    question: 'What is abtme.nyc?',
     answer:
-      'Linky is an open-source link-in-bio builder. You get one link, like lin.ky/yourname, for your Instagram, TikTok or YouTube bio. It opens a page built from blocks: links, plus live content such as what you are playing on Spotify and your latest Instagram and TikTok posts. It is free to start, and Premium ($4 per month) adds custom domains, analytics and unlimited blocks.',
+      'abtme.nyc is an open-source link-in-bio builder. You get one link, like abtme.nyc/yourname, for your Instagram, TikTok or YouTube bio. It opens a page built from blocks: links, plus live content such as what you are playing on Spotify and your latest Instagram and TikTok posts. It is free to start, and Premium ($4 per month) adds custom domains, analytics and unlimited blocks.',
   },
   {
     question: 'Do you offer yearly pricing?',
@@ -48,9 +48,9 @@ const pricingQuestions = [
       'For teams that require a more tailored solution, we are happy to offer a more custom billing solution. Please reach out to us to discuss your needs.',
   },
   {
-    question: 'I am an agency, can I use Linky for my clients?',
+    question: 'I am an agency, can I use abtme.nyc for my clients?',
     answer:
-      "Yes, you can use Linky for your clients. You would be best suited for the team plan where you can invite your teammates to manage your clients' pages. We also offer the ability to create separate team spaces for each of your clients, where you can manage their pages. Please reach out to us to discuss your needs.",
+      "Yes, you can use abtme.nyc for your clients. You would be best suited for the team plan where you can invite your teammates to manage your clients' pages. We also offer the ability to create separate team spaces for each of your clients, where you can manage their pages. Please reach out to us to discuss your needs.",
   },
   {
     question: 'What methods of payment do you support?',

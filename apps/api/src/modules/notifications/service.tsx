@@ -14,10 +14,8 @@ import {
 import React from 'react';
 import type { CreateEmailOptions } from 'resend';
 
-// EMAIL_FROM overrides every sender; unset keeps the original addresses.
-const DEFAULT_FROM = 'Linky <team@notifications.lin.ky>';
-const ALEX_FROM = 'Alex from Linky<alex@notifications.lin.ky>';
-const ALEX_FOLLOW_UP_FROM = 'Alex<alex@notifications.lin.ky>';
+// EMAIL_FROM overrides every sender; set it to a Resend-verified address.
+const DEFAULT_FROM = 'abtme.nyc <team@notifications.abtme.nyc>';
 
 export function senderFor(fallback: string): string {
   return process.env.EMAIL_FROM || fallback;
@@ -29,7 +27,7 @@ export async function sendEmail({
   from = senderFor(DEFAULT_FROM),
   react,
   text,
-  replyTo = 'team@lin.ky',
+  replyTo = 'hello@abtme.nyc',
   scheduledAt,
 }: {
   email: string;
@@ -85,7 +83,7 @@ export async function sendEmail({
 export async function sendTrialReminderEmail(email: string) {
   return await sendEmail({
     email,
-    subject: 'Your Linky Premium trial is ending soon',
+    subject: 'Your abtme.nyc Premium trial is ending soon',
     react: <TrialEndingSoonEmail />,
   });
 }
@@ -93,7 +91,7 @@ export async function sendTrialReminderEmail(email: string) {
 export async function sendTrialEndedEmail(email: string) {
   return await sendEmail({
     email,
-    subject: 'Your Linky Premium trial has ended',
+    subject: 'Your abtme.nyc Premium trial has ended',
     text: TrialFinishedEmailText,
   });
 }
@@ -101,7 +99,7 @@ export async function sendTrialEndedEmail(email: string) {
 export async function sendSubscriptionDeletedEmail(email: string) {
   return await sendEmail({
     email,
-    subject: 'Your Linky subscription has been cancelled',
+    subject: 'Your abtme.nyc subscription has been cancelled',
     react: <SubscriptionCancelledEmail />,
   });
 }
@@ -118,17 +116,15 @@ export async function sendOrganizationInvitationEmail({
 }) {
   return await sendEmail({
     email,
-    subject: "You've been invited to join a team on Linky",
+    subject: "You've been invited to join a team on abtme.nyc",
     react: <OrganizationInviteEmail inviteUrl={inviteLink} />,
   });
 }
 
 export async function sendWelcomeEmail(email: string) {
   return await sendEmail({
-    from: senderFor(ALEX_FROM),
-    replyTo: 'alex@lin.ky',
     email,
-    subject: 'Welcome to Linky',
+    subject: 'Welcome to abtme.nyc',
     react: <WelcomeEmail />,
   });
 }
@@ -137,12 +133,10 @@ export async function sendWelcomeFollowUpEmail(email: string) {
   const twentyThreeHoursFromNow = new Date(Date.now() + 23 * 60 * 60 * 1000);
 
   return await sendEmail({
-    from: senderFor(ALEX_FOLLOW_UP_FROM),
-    replyTo: 'alex@lin.ky',
     email,
-    subject: 'Re: Welcome to Linky',
+    subject: 'Re: Welcome to abtme.nyc',
     scheduledAt: twentyThreeHoursFromNow,
-    text: "Hey,\n\nI'm Alex, the founder of Linky. Welcome!\n\nI wanted to reach out to see how you're finding using Linky so far?\n\nAs someone who has been creating content online for the past 15 years, I built Linky as a tool to make it easier to start building your presence online.\n\nIf you're looking for inspiration, we've also recently launched the explore gallery (lin.ky/i/explore), where you can find some of our favorite pages from the community.\n\nIf you have any questions or have any issues using the platform, feel free to respond to this email (I respond to every email personally).\n\nAlex",
+    text: "Hey,\n\nWelcome to abtme.nyc!\n\nHow are you finding it so far? If you're looking for inspiration, the explore gallery (abtme.nyc/i/explore) has some of our favorite pages from around the city.\n\nIf you have any questions or run into any issues, just reply to this email.\n\nThe abtme.nyc team",
   });
 }
 
@@ -155,7 +149,7 @@ export async function sendMagicLinkEmail({
 }) {
   return await sendEmail({
     email,
-    subject: 'Verify your Linky login',
+    subject: 'Verify your abtme.nyc login',
     react: <MagicLinkEmail url={url} />,
   });
 }
@@ -167,7 +161,7 @@ export async function sendSubscriptionUpgradedTeamEmail({
 }) {
   return await sendEmail({
     email,
-    subject: 'Your Linky subscription has been upgraded',
+    subject: 'Your abtme.nyc subscription has been upgraded',
     react: <SubscriptionUpgradedEmail planName="team" />,
   });
 }
@@ -179,7 +173,7 @@ export async function sendSubscriptionUpgradedPremiumEmail({
 }) {
   return await sendEmail({
     email,
-    subject: 'Your Linky subscription has been upgraded',
+    subject: 'Your abtme.nyc subscription has been upgraded',
     react: <SubscriptionUpgradedEmail planName="premium" />,
   });
 }

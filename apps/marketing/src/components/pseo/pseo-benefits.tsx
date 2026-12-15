@@ -51,8 +51,8 @@ export const DEFAULT_LINKY_BENEFITS: BenefitItem[] = [
 ];
 
 export function PseoBenefits({
-  eyebrow = 'Why Linky',
-  heading = 'Why creators choose Linky',
+  eyebrow = 'Why abtme.nyc',
+  heading = 'Why creators choose abtme.nyc',
   items = DEFAULT_LINKY_BENEFITS,
   minimal = false,
 }: {

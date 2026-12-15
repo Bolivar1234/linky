@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 
-const BASE = 'https://lin.ky';
+const BASE = 'https://abtme.nyc';
 
 /** The site-wide description, used by the root layout and the home page. */
 export const SITE_DESCRIPTION =
-  'Create your own dynamic link in bio page effortlessly with Linky, the personal page builder designed to help you stand out and connect with your audience.';
+  "abtme.nyc is the link-in-bio for New Yorkers. Build your page from blocks - your portfolio, Instagram, Spotify and more - on a .nyc address that says you're from here.";
 
 /**
  * Builds consistent, answer-first metadata for marketing pages. `description`
@@ -28,14 +28,12 @@ export function buildPageMetadata(input: {
       title: input.title,
       description: input.description,
       url,
-      siteName: 'Linky',
+      siteName: 'abtme.nyc',
       type: 'website',
       images: [{ url: image }],
     },
     twitter: {
       card: 'summary_large_image',
-      site: '@trylinky',
-      creator: '@trylinky',
       images: image,
     },
   };

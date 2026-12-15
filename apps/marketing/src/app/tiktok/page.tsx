@@ -6,9 +6,9 @@ import { buildPageMetadata } from '@/lib/seo-metadata';
 import Image from 'next/image';
 
 export const metadata = buildPageMetadata({
-  title: 'TikTok link-in-bio generator | Linky',
+  title: 'TikTok link-in-bio generator | abtme.nyc',
   description:
-    'Connect your TikTok account and Linky builds a link-in-bio page from your profile, ready to customise and share. Free to start.',
+    'Connect your TikTok account and abtme.nyc builds a link-in-bio page from your profile, ready to customise and share. Free to start.',
   path: '/i/tiktok',
 });
 

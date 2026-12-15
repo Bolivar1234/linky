@@ -14,7 +14,7 @@ describe('buildProfilePageSchema', () => {
   it('wraps a Person as the mainEntity and omits empty fields', () => {
     const schema = buildProfilePageSchema({
       name: 'Jane',
-      url: 'https://lin.ky/jane',
+      url: 'https://abtme.nyc/jane',
     });
     expect(schema).toEqual({
       '@context': 'https://schema.org',
@@ -22,7 +22,7 @@ describe('buildProfilePageSchema', () => {
       mainEntity: {
         '@type': 'Person',
         name: 'Jane',
-        url: 'https://lin.ky/jane',
+        url: 'https://abtme.nyc/jane',
       },
     });
   });
@@ -30,7 +30,7 @@ describe('buildProfilePageSchema', () => {
   it('includes description, image and sameAs when present', () => {
     const schema = buildProfilePageSchema({
       name: 'Jane',
-      url: 'https://lin.ky/jane',
+      url: 'https://abtme.nyc/jane',
       description: 'Photographer',
       image: 'https://x/a.png',
       sameAs: ['https://instagram.com/jane'],
@@ -59,11 +59,11 @@ describe('personInputFromPage', () => {
   ];
 
   it('derives name/description/image and sameAs from blocks', () => {
-    expect(personInputFromPage({ blocks }, 'https://lin.ky/jane')).toEqual({
+    expect(personInputFromPage({ blocks }, 'https://abtme.nyc/jane')).toEqual({
       name: 'Jane Doe',
       description: 'Berlin photographer',
       image: 'https://x/a.png',
-      url: 'https://lin.ky/jane',
+      url: 'https://abtme.nyc/jane',
       sameAs: ['https://instagram.com/jane', 'https://tiktok.com/@jane'],
     });
   });
@@ -72,7 +72,7 @@ describe('personInputFromPage', () => {
     expect(
       personInputFromPage(
         { blocks: [{ type: 'content', data: {} }] },
-        'https://lin.ky/x'
+        'https://abtme.nyc/x'
       )
     ).toBeNull();
   });
@@ -82,24 +82,24 @@ describe('buildOrganizationSchema / buildWebSiteSchema', () => {
   it('builds an Organization', () => {
     expect(
       buildOrganizationSchema({
-        name: 'Linky',
-        url: 'https://lin.ky',
-        logo: 'https://lin.ky/assets/og.png',
+        name: 'abtme.nyc',
+        url: 'https://abtme.nyc',
+        logo: 'https://abtme.nyc/assets/og.png',
       })
     ).toEqual({
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: 'Linky',
-      url: 'https://lin.ky',
-      logo: 'https://lin.ky/assets/og.png',
+      name: 'abtme.nyc',
+      url: 'https://abtme.nyc',
+      logo: 'https://abtme.nyc/assets/og.png',
     });
   });
 
   it('includes description and sameAs when present', () => {
     expect(
       buildOrganizationSchema({
-        name: 'Linky',
-        url: 'https://lin.ky',
+        name: 'abtme.nyc',
+        url: 'https://abtme.nyc',
         description: 'Link-in-bio builder',
         sameAs: ['https://x.com/trylinky'],
       })
@@ -111,12 +111,12 @@ describe('buildOrganizationSchema / buildWebSiteSchema', () => {
 
   it('builds a WebSite', () => {
     expect(
-      buildWebSiteSchema({ name: 'Linky', url: 'https://lin.ky' })
+      buildWebSiteSchema({ name: 'abtme.nyc', url: 'https://abtme.nyc' })
     ).toEqual({
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'Linky',
-      url: 'https://lin.ky',
+      name: 'abtme.nyc',
+      url: 'https://abtme.nyc',
     });
   });
 });
@@ -124,21 +124,21 @@ describe('buildOrganizationSchema / buildWebSiteSchema', () => {
 describe('buildBreadcrumbSchema', () => {
   it('numbers positions from 1', () => {
     const schema = buildBreadcrumbSchema([
-      { name: 'Home', url: 'https://lin.ky' },
-      { name: 'Blog', url: 'https://lin.ky/i/blog' },
+      { name: 'Home', url: 'https://abtme.nyc' },
+      { name: 'Blog', url: 'https://abtme.nyc/i/blog' },
     ]);
     expect(schema.itemListElement).toEqual([
       {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://lin.ky',
+        item: 'https://abtme.nyc',
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Blog',
-        item: 'https://lin.ky/i/blog',
+        item: 'https://abtme.nyc/i/blog',
       },
     ]);
   });
@@ -156,7 +156,7 @@ describe('buildFaqSchema', () => {
   it('builds a FAQPage with Question/acceptedAnswer entries', () => {
     expect(
       buildFaqSchema([
-        { question: 'What is Linky?', answer: 'A link-in-bio builder.' },
+        { question: 'What is abtme.nyc?', answer: 'A link-in-bio builder.' },
         { question: 'Is it free?', answer: 'Yes, with paid upgrades.' },
       ])
     ).toEqual({
@@ -165,7 +165,7 @@ describe('buildFaqSchema', () => {
       mainEntity: [
         {
           '@type': 'Question',
-          name: 'What is Linky?',
+          name: 'What is abtme.nyc?',
           acceptedAnswer: { '@type': 'Answer', text: 'A link-in-bio builder.' },
         },
         {
@@ -184,18 +184,21 @@ describe('buildFaqSchema', () => {
 describe('buildArticleSchema', () => {
   it('defaults dateModified to datePublished', () => {
     const schema = buildArticleSchema({
-      headline: 'Is Linky free?',
+      headline: 'Is abtme.nyc free?',
       description: 'Yes.',
-      url: 'https://lin.ky/i/learn/is-linky-free',
+      url: 'https://abtme.nyc/i/learn/is-abtme-free',
       datePublished: '2024-09-14',
-      publisher: { name: 'Linky', logo: 'https://lin.ky/assets/logo.png' },
+      publisher: {
+        name: 'abtme.nyc',
+        logo: 'https://abtme.nyc/assets/logo.png',
+      },
     });
     expect(schema).toMatchObject({
       '@type': 'Article',
-      mainEntityOfPage: 'https://lin.ky/i/learn/is-linky-free',
+      mainEntityOfPage: 'https://abtme.nyc/i/learn/is-abtme-free',
       datePublished: '2024-09-14',
       dateModified: '2024-09-14',
-      author: { '@type': 'Organization', name: 'Linky' },
+      author: { '@type': 'Organization', name: 'abtme.nyc' },
     });
     expect(schema).not.toHaveProperty('image');
   });

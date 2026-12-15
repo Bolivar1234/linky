@@ -44,7 +44,7 @@ export function BlogHero({
         Notes on making a better link in bio.
       </h1>
       <p className="mt-5 max-w-[48ch] text-lg text-pretty text-(--ink-soft)">
-        Product updates, tutorials, and advice from the Linky team.
+        Product updates, tutorials, and advice from the abtme.nyc team.
         {page > 1 && ` Page ${page} of ${pageCount}.`}
       </p>
     </header>

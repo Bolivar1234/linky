@@ -81,7 +81,7 @@ export function EditForm({
                               name={`links.${index}.link`}
                               id={`links.${index}.link`}
                               error={linkErrors?.link}
-                              placeholder="https://twitter.com/trylinky"
+                              placeholder="https://x.com/yourname"
                             />
 
                             <div>

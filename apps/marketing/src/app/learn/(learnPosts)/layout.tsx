@@ -3,8 +3,8 @@ import { ReactNode } from 'react';
 
 export const metadata: Metadata = {
   title: {
-    template: '%s | Linky',
-    default: 'Learn | Linky',
+    template: '%s | abtme.nyc',
+    default: 'Learn | abtme.nyc',
   },
 };
 

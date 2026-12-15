@@ -18,7 +18,7 @@ export function ComparisonTable({
             <tr className="border-b border-zinc-950/5">
               <th className="px-5 py-4 font-medium text-zinc-500">Feature</th>
               <th className="bg-zinc-50 px-5 py-4 font-semibold text-zinc-900">
-                Linky
+                abtme.nyc
               </th>
               <th className="px-5 py-4 font-medium text-zinc-500">
                 {competitor}
@@ -55,7 +55,7 @@ export function ComparisonTable({
               Feature
             </th>
             <th className="px-5 py-4 font-bold text-gray-900 bg-[#fff4f0] border-b border-gray-200">
-              Linky
+              abtme.nyc
             </th>
             <th className="px-5 py-4 font-semibold text-gray-700 bg-gray-50 border-b border-gray-200">
               {competitor}

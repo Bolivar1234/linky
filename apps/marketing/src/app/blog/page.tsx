@@ -6,9 +6,9 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 const baseMetadata = buildPageMetadata({
-  title: 'Link in bio tips, guides and news | Linky blog',
+  title: 'Link in bio tips, guides and news | abtme.nyc blog',
   description:
-    'Product updates, tutorials, and advice on getting more from your link in bio, from the Linky team.',
+    'Product updates, tutorials, and advice on getting more from your link in bio, from the abtme.nyc team.',
   path: '/i/blog',
 });
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   ...baseMetadata,
   alternates: {
     ...baseMetadata.alternates,
-    types: { 'application/rss+xml': 'https://lin.ky/i/blog/rss.xml' },
+    types: { 'application/rss+xml': 'https://abtme.nyc/i/blog/rss.xml' },
   },
 };
 

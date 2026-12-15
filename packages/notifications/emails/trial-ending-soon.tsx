@@ -15,14 +15,14 @@ export default function TrialEndingSoonEmail() {
   return (
     <Html>
       <Head />
-      <Preview>Your Premium Linky trial is ending soon</Preview>
+      <Preview>Your Premium abtme.nyc trial is ending soon</Preview>
       <Tailwind>
         <Body style={styles.main}>
           <Container style={styles.container}>
             <Logo />
             <EmailHeader
               title="Your trial is ending soon"
-              subtitle="You've got 3 days left of Linky Premium"
+              subtitle="You've got 3 days left of abtme.nyc Premium"
             />
 
             <Section>
@@ -39,7 +39,7 @@ export default function TrialEndingSoonEmail() {
               </Text>
               <Text style={styles.paragraph}>
                 Your page stays live either way. To keep Premium, add a card
-                from the billing screen: https://lin.ky/edit?showBilling=true
+                from the billing screen: https://abtme.nyc/edit?showBilling=true
               </Text>
               <SignOff />
             </Section>

@@ -29,7 +29,7 @@ export async function generateMetadata(props: {
   const c = getIntegration(integration);
   if (!c) return {};
   return buildPseoMetadata({
-    title: `${c.h1} | Linky`,
+    title: `${c.h1} | abtme.nyc`,
     description: c.metaDescription ?? c.answer,
     path: `/i/integrations/${c.slug}`,
   });
@@ -51,9 +51,9 @@ export default async function IntegrationPage(props: {
         secondaryHref="#blocks"
         secondaryLabel="See the blocks"
         breadcrumbs={[
-          { name: 'Home', url: 'https://lin.ky' },
-          { name: 'Integrations', url: 'https://lin.ky/i/integrations' },
-          { name: c.name, url: `https://lin.ky/i/integrations/${c.slug}` },
+          { name: 'Home', url: 'https://abtme.nyc' },
+          { name: 'Integrations', url: 'https://abtme.nyc/i/integrations' },
+          { name: c.name, url: `https://abtme.nyc/i/integrations/${c.slug}` },
         ]}
         visual={
           <IntegrationGlance
@@ -86,9 +86,9 @@ export default async function IntegrationPage(props: {
         minimal
         eyebrow="Drag and drop"
         heading="Build your page in minutes"
-        body="Add any block from the editor, connect your accounts, and hit publish. Linky fetches the latest data from your integrations automatically so your page stays fresh without any manual work."
+        body="Add any block from the editor, connect your accounts, and hit publish. abtme.nyc fetches the latest data from your integrations automatically so your page stays fresh without any manual work."
         imageSrc={realtimeBlocksImg}
-        imageAlt="Linky editor showing live integration blocks being arranged on a page"
+        imageAlt="abtme.nyc editor showing live integration blocks being arranged on a page"
       />
 
       <PseoFeatureSections

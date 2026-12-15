@@ -90,11 +90,11 @@ function WelcomeScreen({ onNext }: { onNext: () => void }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/assets/logo.png"
-        alt="Linky Logo"
+        alt="abtme.nyc Logo"
         className="size-16 rounded-xl drop-shadow-lg md:size-24"
       />
       <h2 className="mt-4 text-2xl font-semibold tracking-tight text-balance text-slate-900 md:mt-6 md:text-3xl dark:text-slate-100">
-        Welcome to <span className="text-primary">Linky</span>
+        Welcome to <span className="text-primary">abtme.nyc</span>
       </h2>
       <p className="mt-2 max-w-md text-base text-pretty text-slate-500 md:text-lg dark:text-slate-400">
         Let's build your first page together. It only takes a minute.

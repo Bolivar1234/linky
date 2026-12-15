@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 
 const coreRoutes = new Hono<AppBindings>();
 
-coreRoutes.get('/', (c) => c.json({ message: 'Welcome to the Linky API' }));
+coreRoutes.get('/', (c) => c.json({ message: 'Welcome to the abtme.nyc API' }));
 
 coreRoutes.get('/ping', (c) => c.json({ ping: 'pong' }));
 

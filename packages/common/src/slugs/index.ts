@@ -835,7 +835,7 @@ export function isForbiddenSlug(slug: string): boolean {
 }
 
 export function isReservedSlug(slug: string): boolean {
-  const reservedSlugs = ['onedash', 'glow', 'linky'];
+  const reservedSlugs = ['onedash', 'glow', 'linky', 'abtme'];
 
   if (reservedSlugs.includes(slug.toLowerCase())) {
     return true;

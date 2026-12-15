@@ -20,7 +20,7 @@ describe('app shell', () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
-      message: 'Welcome to the Linky API',
+      message: 'Welcome to the abtme.nyc API',
     });
   });
 

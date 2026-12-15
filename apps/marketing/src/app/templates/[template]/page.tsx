@@ -44,7 +44,7 @@ export async function generateMetadata(props: {
   const c = getTemplate(template);
   if (!c) return {};
   return buildPseoMetadata({
-    title: `${c.h1} | Linky`,
+    title: `${c.h1} | abtme.nyc`,
     description: c.metaDescription ?? c.answer,
     path: `/i/templates/${c.slug}`,
   });
@@ -67,9 +67,9 @@ export default async function TemplatePage(props: {
         secondaryHref="/i/templates"
         secondaryLabel="Browse all templates"
         breadcrumbs={[
-          { name: 'Home', url: 'https://lin.ky' },
-          { name: 'Templates', url: 'https://lin.ky/i/templates' },
-          { name: c.name, url: `https://lin.ky/i/templates/${c.slug}` },
+          { name: 'Home', url: 'https://abtme.nyc' },
+          { name: 'Templates', url: 'https://abtme.nyc/i/templates' },
+          { name: c.name, url: `https://abtme.nyc/i/templates/${c.slug}` },
         ]}
         phoneVisual={
           <div

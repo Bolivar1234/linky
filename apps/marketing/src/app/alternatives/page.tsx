@@ -1,4 +1,4 @@
-import { LinkyMark } from '@/components/linky-mark';
+import { BrandMark } from '@/components/brand-mark';
 import {
   MinimalHubHero,
   MinimalHubSection,
@@ -8,9 +8,9 @@ import { buildPseoMetadata } from '@/lib/seo-metadata';
 import Link from 'next/link';
 
 export const metadata = buildPseoMetadata({
-  title: 'Link in bio alternatives | Linky',
+  title: 'Link in bio alternatives | abtme.nyc',
   description:
-    'See how Linky compares to Linktree, Beacons, Bio.link, Carrd, and Later - and why creators switch to a richer link-in-bio page.',
+    'See how abtme.nyc compares to Linktree, Beacons, Bio.link, Carrd, and Later - and why creators switch to a richer link-in-bio page.',
   path: '/i/alternatives',
 });
 
@@ -19,8 +19,8 @@ export default function AlternativesHub() {
     <div className="min-h-screen">
       <MinimalHubHero
         eyebrow="Compare"
-        h1="Linky vs the alternatives"
-        answer="Honest, side-by-side comparisons with every major link-in-bio tool. See where Linky wins, where others have strengths, and which platform fits how you work."
+        h1="abtme.nyc vs the alternatives"
+        answer="Honest, side-by-side comparisons with every major link-in-bio tool. See where abtme.nyc wins, where others have strengths, and which platform fits how you work."
       />
       <MinimalHubSection>
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -33,14 +33,14 @@ export default function AlternativesHub() {
                 {/* Duel motif */}
                 <div className="flex items-center">
                   <span className="z-10 inline-flex size-10 items-center justify-center rounded-full bg-zinc-900 text-white ring-2 ring-white">
-                    <LinkyMark className="size-4" />
+                    <BrandMark className="size-4" />
                   </span>
                   <span className="-ml-2 inline-flex size-10 items-center justify-center rounded-full bg-[#FAFAF9] text-sm font-semibold text-zinc-500 ring-1 ring-zinc-950/10">
                     {a.competitor.charAt(0)}
                   </span>
                 </div>
                 <div className="mt-4 text-lg font-semibold text-zinc-900">
-                  Linky vs {a.competitor}
+                  abtme.nyc vs {a.competitor}
                 </div>
                 <p className="mt-1.5 flex-1 text-sm leading-relaxed text-zinc-500 line-clamp-3">
                   {a.answer}

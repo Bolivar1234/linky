@@ -6,22 +6,22 @@ import { PRICING_MARKDOWN } from '@/lib/pricing-text';
 
 export const dynamic = 'force-static';
 
-const BASE = 'https://lin.ky/i';
+const BASE = 'https://abtme.nyc/i';
 
 export async function GET() {
   const learnPosts = await getLearnPosts();
 
-  const body = `# Linky
+  const body = `# abtme.nyc
 
-> Linky is an open-source link-in-bio builder. You get one link, like
-> lin.ky/yourname, that opens a page built from blocks: links plus live
+> abtme.nyc is an open-source link-in-bio builder. You get one link, like
+> abtme.nyc/yourname, that opens a page built from blocks: links plus live
 > content from Spotify, Instagram, TikTok, Threads and GitHub. Free to start;
 > Premium ($4/month) adds custom domains, analytics and unlimited blocks.
 
-Source code: https://github.com/trylinky/linky
+Source code: https://github.com/Bolivar1234/linky
 
 ## Core
-- [Home](https://lin.ky): What Linky is and how to start
+- [Home](https://abtme.nyc): What abtme.nyc is and how to start
 - [Pricing](${BASE}/pricing): Free, Premium and Team plans ([markdown](${BASE}/pricing.md))
 - [Explore](${BASE}/explore): Example public pages
 - [Templates](${BASE}/templates): Themes to start a page from
@@ -33,7 +33,7 @@ ${PRICING_MARKDOWN.replace(/^## /gm, '### ')}
 ${integrations.map((i) => `- [${i.name}](${BASE}/integrations/${i.slug})`).join('\n')}
 
 ## Compare
-${alternatives.map((a) => `- [Linky vs ${a.competitor}](${BASE}/alternatives/${a.slug})`).join('\n')}
+${alternatives.map((a) => `- [abtme.nyc vs ${a.competitor}](${BASE}/alternatives/${a.slug})`).join('\n')}
 
 ## Link in bio for
 ${niches.map((n) => `- [${n.name}](${BASE}/for/${n.slug})`).join('\n')}
