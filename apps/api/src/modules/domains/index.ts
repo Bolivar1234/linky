@@ -241,7 +241,7 @@ domainsRoutes.post(
         {
           error: {
             code: 'HOSTNAME_TAKEN',
-            message: 'This domain is already connected to a Linky page.',
+            message: 'This domain is already connected to an abtme.nyc page.',
           },
         },
         409

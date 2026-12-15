@@ -64,6 +64,9 @@ beforeAll(() => {
     'APP_FRONTEND_URL',
     process.env.APP_FRONTEND_URL ?? 'http://localhost:3000'
   );
+  // Sign-up skips Stripe without a key; the Stripe calls are mocked, so any
+  // value exercises the configured path this test asserts on.
+  vi.stubEnv('STRIPE_API_SECRET_KEY', 'sk_test_signup');
 });
 
 afterAll(async () => {

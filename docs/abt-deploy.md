@@ -95,7 +95,8 @@ Logic that depends on the root domain (middleware host routing, cache tags,
 custom-hostname validation, page canonical URL) reads
 `NEXT_PUBLIC_ROOT_DOMAIN`. The frontend's visible root-domain text (handle
 prefix, page footer link, metadata, robots sitemap) and the API's cross-subdomain
-cookie domain now also derive from it, defaulting to `lin.ky`. Not yet
-rebranded: the marketing app, transactional email copy and sender addresses,
-`cdn.lin.ky` icon assets, and `apps/api/wrangler.jsonc` routes and vars, which
+cookie domain now also derive from it, defaulting to `abtme.nyc`
+(`AUTH_COOKIE_DOMAIN` overrides the cookie domain). Email senders show
+`abtme.nyc` unless `EMAIL_FROM` sets a full sender. Still on lin.ky: the
+`cdn.lin.ky` icon assets and `apps/api/wrangler.jsonc` routes and vars, which
 you edit per deployment.
