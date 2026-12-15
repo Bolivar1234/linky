@@ -14,10 +14,17 @@ import {
 import React from 'react';
 import type { CreateEmailOptions } from 'resend';
 
+// EMAIL_FROM overrides every sender; set it to a Resend-verified address.
+const DEFAULT_FROM = 'abtme.nyc <team@notifications.abtme.nyc>';
+
+export function senderFor(fallback: string): string {
+  return process.env.EMAIL_FROM || fallback;
+}
+
 export async function sendEmail({
   email,
   subject,
-  from = `abtme.nyc <${process.env.EMAIL_FROM_ADDRESS ?? 'team@notifications.lin.ky'}>`,
+  from = senderFor(DEFAULT_FROM),
   react,
   text,
   replyTo = 'hello@abtme.nyc',

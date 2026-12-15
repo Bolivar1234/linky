@@ -2,6 +2,7 @@
 
 import { auth, useSession } from '@/app/lib/auth';
 import { CaretSortIcon, CheckIcon } from '@radix-ui/react-icons';
+import { getTeamDisplayName } from '@trylinky/common/teams';
 import { Organization } from '@trylinky/prisma';
 import {
   cn,
@@ -38,6 +39,8 @@ export function TeamSwitcher({ usersOrganizations }: Props) {
   const currentTeam = usersOrganizations?.find(
     (org) => org.id === data?.session?.activeOrganizationId
   );
+  const user = data?.user;
+  const currentTeamName = getTeamDisplayName(currentTeam, user);
 
   const handleSwitchOrganization = async (orgId: string) => {
     if (!orgId) {
@@ -73,17 +76,18 @@ export function TeamSwitcher({ usersOrganizations }: Props) {
             role="combobox"
             aria-expanded={open}
             aria-label="Select a team"
-            className="w-[70px] justify-between"
+            className="max-w-[200px] justify-between"
           >
             <Avatar className="mr-2 h-5 w-5">
               <AvatarImage
                 src={`https://avatar.vercel.sh/${currentTeam?.id}.png`}
-                alt={currentTeam?.id}
+                alt={currentTeamName}
               />
               <AvatarFallback>
-                {currentTeam?.name?.slice(0, 1).toUpperCase()}
+                {currentTeamName.slice(0, 1).toUpperCase()}
               </AvatarFallback>
             </Avatar>
+            <span className="truncate">{currentTeamName}</span>
             <CaretSortIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
@@ -92,6 +96,7 @@ export function TeamSwitcher({ usersOrganizations }: Props) {
             <CommandList>
               <CommandEmpty>No team found.</CommandEmpty>
               {usersOrganizations?.map((org) => {
+                const teamName = getTeamDisplayName(org, user);
                 return (
                   <CommandItem
                     key={org.id}
@@ -101,13 +106,13 @@ export function TeamSwitcher({ usersOrganizations }: Props) {
                     <Avatar className="mr-2 h-5 w-5">
                       <AvatarImage
                         src={`https://avatar.vercel.sh/${org.id}.png`}
-                        alt={org.id}
+                        alt={teamName}
                       />
                       <AvatarFallback>
-                        {org?.name?.slice(0, 1).toUpperCase()}
+                        {teamName.slice(0, 1).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    {org.name}
+                    <span className="truncate">{teamName}</span>
                     <CheckIcon
                       className={cn(
                         'ml-auto h-4 w-4',

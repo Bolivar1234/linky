@@ -7,6 +7,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -276,6 +277,12 @@ export const page = pgTable(
     themeId: text('themeId'),
     backgroundImage: text('backgroundImage'),
     customDomain: text('customDomain'),
+    // Cloudflare for SaaS custom hostname behind customDomain. Non-null iff
+    // customDomain is non-null.
+    customDomainCloudflareId: text('customDomainCloudflareId'),
+    customDomainStatus: text('customDomainStatus'), // PENDING | ACTIVE | ERROR
+    customDomainInfo: jsonb('customDomainInfo'),
+    customDomainCheckedAt: ts('customDomainCheckedAt'),
     verifiedAt: ts('verifiedAt'),
     isFeatured: boolean('isFeatured').notNull().default(false),
     organizationId: text('organizationId'),
@@ -399,6 +406,37 @@ export const formSubmission = pgTable(
       columns: [t.pageId],
       foreignColumns: [page.id],
       name: 'FormSubmission_pageId_fkey',
+    })
+      .onDelete('cascade')
+      .onUpdate('cascade'),
+  ]
+);
+
+/**
+ * Reaction counts, moved off DynamoDB. One row per (page, visitor IP,
+ * reaction type) holds that visitor's count; page totals are the SUM over a
+ * page's rows, so there is no second counter to drift out of step. The
+ * per-IP cap is enforced in the upsert itself (see the reactions service).
+ */
+export const pageReaction = pgTable(
+  'PageReaction',
+  {
+    pageId: text('pageId').notNull(),
+    ipAddress: text('ipAddress').notNull(),
+    reactionType: text('reactionType').notNull(),
+    count: integer('count').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({
+      name: 'PageReaction_pkey',
+      columns: [t.pageId, t.ipAddress, t.reactionType],
+    }),
+    foreignKey({
+      columns: [t.pageId],
+      foreignColumns: [page.id],
+      name: 'PageReaction_pageId_fkey',
     })
       .onDelete('cascade')
       .onUpdate('cascade'),

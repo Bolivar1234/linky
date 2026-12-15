@@ -2,6 +2,7 @@ import './globals.css';
 import './react-grid-layout.scss';
 import { getSession } from '@/app/lib/auth';
 import { PostHogIdentify, PostHogProvider } from '@/app/posthog-provider';
+import { ROOT_URL } from '@/lib/root-domain';
 import { Toaster } from '@trylinky/ui';
 import { Analytics } from '@vercel/analytics/react';
 import { Metadata } from 'next';
@@ -19,15 +20,15 @@ export const metadata: Metadata = {
   title: 'abtme.nyc - About me, made in New York.',
   description:
     "abtme.nyc is the link-in-bio for New Yorkers. Build your page from blocks - your portfolio, Instagram, Spotify and more - on a .nyc address that says you're from here.",
-  metadataBase: new URL('https://abtme.nyc'),
+  metadataBase: new URL(ROOT_URL),
   openGraph: {
     images: [
       {
-        url: 'https://abtme.nyc/assets/og.png',
+        url: `${ROOT_URL}/assets/og.png`,
       },
     ],
     type: 'website',
-    url: 'https://abtme.nyc',
+    url: ROOT_URL,
     title: 'abtme.nyc',
     description:
       "abtme.nyc is the link-in-bio for New Yorkers. Build your page from blocks - your portfolio, Instagram, Spotify and more - on a .nyc address that says you're from here.",
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    images: 'https://abtme.nyc/assets/og.png',
+    images: `${ROOT_URL}/assets/og.png`,
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,

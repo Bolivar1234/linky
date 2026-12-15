@@ -192,21 +192,20 @@ export default function MarketingNavigation() {
             </Button>
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
-              <LoginWidget
-                trigger={
-                  <Button
-                    variant="ghost"
-                    className={cn(
-                      'rounded-full',
-                      light
-                        ? 'text-white hover:bg-white/10'
-                        : 'text-zinc-700 hover:bg-zinc-100'
-                    )}
-                  >
-                    Log in
-                  </Button>
-                }
-              />
+              <Button
+                asChild
+                variant="ghost"
+                className={cn(
+                  'rounded-full',
+                  light
+                    ? 'text-white hover:bg-white/10'
+                    : 'text-zinc-700 hover:bg-zinc-100'
+                )}
+              >
+                {/* Plain <a>: /login lives in the frontend app, outside this
+                    app's /i basePath. */}
+                <a href="/login">Log in</a>
+              </Button>
               <LoginWidget
                 isSignup
                 trigger={
@@ -292,6 +291,16 @@ export default function MarketingNavigation() {
                   </Link>
                 ))}
               </div>
+              {!isLoggedIn && (
+                <div className="py-6">
+                  <a
+                    href="/login"
+                    className="-mx-3 block rounded-lg px-3 py-2.5 text-base font-medium text-zinc-900 hover:bg-zinc-50"
+                  >
+                    Log in
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </Dialog.Panel>

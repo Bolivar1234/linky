@@ -29,12 +29,10 @@ export default async function EditorLayout(props: {
     fetchOptions: { headers: await headers() },
   });
 
-  // Auth gate (Spec §F). There is no standalone login route in this app — login
-  // is a widget surfaced from the root domain, and today's editor entry
-  // (app/edit/route.ts) redirects logged-out users to `/`. We mirror that, and
-  // carry the return path as `redirectTo` (the param name LoginForm already uses).
+  // Auth gate (Spec §F): signed-out users go to /login, carrying the return
+  // path as `redirectTo` (the param name LoginForm already uses).
   if (!session?.data?.user) {
-    redirect(`/?redirectTo=/e/${slug}`);
+    redirect(`/login?redirectTo=/e/${slug}`);
   }
 
   const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN!;

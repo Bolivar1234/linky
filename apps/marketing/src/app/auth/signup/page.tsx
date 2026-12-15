@@ -33,6 +33,12 @@ export default function SignupPage() {
           <div className="mt-4 w-full flex-1 rounded-lg border bg-white px-8 py-8 shadow-xs dark:bg-zinc-950 text-center">
             <LoginForm />
           </div>
+          <p className="mt-6 text-sm text-zinc-500">
+            Already have an account?{' '}
+            <a href="/login" className="font-medium text-zinc-900 underline">
+              Sign in
+            </a>
+          </p>
         </div>
       </div>
     </section>

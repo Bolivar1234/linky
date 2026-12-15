@@ -58,8 +58,8 @@ You'll need to set up the following services and add their credentials:
   - `TINYBIRD_API_KEY`
 - Posthog (for analytics):
   - `POSTHOG_API_KEY`
-- DynamoDB (for reactions storage):
-  - `REACTIONS_TABLE_NAME`
+- S3-compatible storage endpoint (optional, e.g. Cloudflare R2 with `AWS_REGION=auto`; reactions now live in Postgres):
+  - `S3_ENDPOINT`
 - Slack (for notifications):
   - `SLACK_TOKEN`
 

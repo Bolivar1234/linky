@@ -8,8 +8,9 @@ export default async function NewPage() {
     fetchOptions: { headers: await headers() },
   });
 
-  if (!session) {
-    redirect('/');
+  // getSession resolves to { data, error }, never null: check the user.
+  if (!session?.data?.user) {
+    redirect('/login?redirectTo=/new');
   }
 
   return <NewPageDialog open={true} />;

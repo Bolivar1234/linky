@@ -3,6 +3,7 @@ import db from '@/lib/db';
 import { userIsMemberOfOrg } from '@/lib/db-predicates';
 import { requireSession } from '@/middleware/authenticate';
 import { resolveTier } from '@/modules/billing/entitlements';
+import { summarizeSubscription } from '@/modules/billing/subscription-summary';
 import { subscription } from '@trylinky/db/schema';
 import type { Context } from 'hono';
 
@@ -43,95 +44,20 @@ export async function getCurrentUserSubscriptionHandler(
     with: { subscription: true },
   });
 
-  const currentOrganization = usersOrganizations.find(
-    (org) => org.id === session.activeOrganizationId
-  );
-
-  if (currentOrganization?.subscription?.plan === 'team') {
-    return c.json(
-      {
-        tier,
-        plan: 'team',
-        status: 'active',
-        periodEnd: currentOrganization.subscription.cancelAtPeriodEnd
-          ? currentOrganization.subscription.periodEnd
-          : null,
-      },
-      200
-    );
-  }
-
-  const teamOrgs = usersOrganizations.filter(
-    (org) => org.subscription?.plan === 'team'
-  );
-
-  if (teamOrgs.length > 0) {
-    return c.json(
-      {
-        tier,
-        plan: 'premium',
-        status: 'active',
-        isTeamPremium: true,
-      },
-      200
-    );
-  }
-
-  const premiumOrgs = usersOrganizations.filter(
-    (org) => org.subscription?.plan === 'premium' && org.isPersonal
-  );
-
-  const premiumOrg = premiumOrgs[0];
-
-  const daysLeftOnTrial =
-    premiumOrg?.subscription?.status === 'trialing' &&
-    premiumOrg.subscription.trialEnd
-      ? Math.ceil(
-          (new Date(premiumOrg.subscription.trialEnd).getTime() -
-            new Date().getTime()) /
-            (1000 * 60 * 60 * 24)
-        )
-      : null;
-
-  if (premiumOrg) {
-    return c.json(
-      {
-        tier,
-        plan: 'premium',
-        status: premiumOrg.subscription?.status,
-        isTeamPremium: false,
-        trialDaysLeft: daysLeftOnTrial,
-        periodEnd: premiumOrg.subscription?.cancelAtPeriodEnd
-          ? premiumOrg.subscription?.periodEnd
-          : null,
-      },
-      200
-    );
-  }
-
-  const freeLegacyOrgs = usersOrganizations.filter(
-    (org) => org.subscription?.plan === 'freeLegacy'
-  );
-
-  if (freeLegacyOrgs.length > 0) {
-    return c.json(
-      {
-        tier,
-        plan: 'freeLegacy',
-        status: 'active',
-        isTeamPremium: false,
-      },
-      200
-    );
-  }
+  // Any subscription row on any of the user's organizations, whatever its
+  // status. None at all means a free account, not an inactive one.
+  const anySubscription = await db.query.subscription.findFirst({
+    where: (s) => userIsMemberOfOrg(s.referenceId, session.user.id),
+    columns: { id: true },
+  });
 
   return c.json(
-    {
+    summarizeSubscription({
       tier,
-      plan: 'freeLegacy',
-      status: 'inactive',
-      isTeamPremium: false,
-    },
+      activeOrganizationId: session.activeOrganizationId,
+      entitledOrgs: usersOrganizations,
+      hasAnySubscription: anySubscription !== undefined,
+    }),
     200
   );
 }
