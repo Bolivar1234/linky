@@ -19,7 +19,7 @@ export function EditForm({
   };
 
   return (
-    <Formik
+    <Formik<EmbedBlockConfig>
       initialValues={{
         url: initialValues?.url ?? '',
         height: initialValues?.height ?? 600,
