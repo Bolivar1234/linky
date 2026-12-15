@@ -1,4 +1,5 @@
 import { EditForm as ContentEditForm } from './content/form';
+import { EditForm as EmbedForm } from './embed/form';
 import { EditForm as FormBlockForm } from './form/form';
 import { EditForm as GithubCommitsThisMonthForm } from './github-commits-this-month/form';
 import { EditForm as HeaderForm } from './header/form';
@@ -32,6 +33,7 @@ export const editForms: Record<Blocks, JSXElementConstructor<any>> = {
   'instagram-follower-count': InstagramFollowerCountForm,
   map: MapForm,
   'link-bar': LinkBarForm,
+  embed: EmbedForm,
   'spotify-embed': SpotifyEmbedForm,
   'waitlist-email': WaitlistEmailForm,
   youtube: YouTubeForm,

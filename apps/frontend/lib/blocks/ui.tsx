@@ -1,3 +1,4 @@
+import { Embed } from './embed/ui';
 import { FormBlock } from './form/ui';
 import { GitHubCommitsThisMonth } from './github-commits-this-month/ui-client';
 import { Image } from './image/ui';
@@ -75,6 +76,8 @@ export function renderBlock(block: any, pageId: string, isEditMode: boolean) {
       return <LinkBox {...sharedProps} {...block.data} />;
     case 'link-bar':
       return <LinkBar {...sharedProps} />;
+    case 'embed':
+      return <Embed {...sharedProps} config={block.data ?? {}} />;
     case 'spotify-embed':
       return (
         <SpotifyEmbed
