@@ -1,6 +1,11 @@
 import { withSentryConfig } from '@sentry/nextjs';
 import type { NextConfig } from 'next';
 
+// Public host that serves uploaded assets. Read at build time; staging value
+// is the default so a later move to another asset host is config only.
+const assetsHost =
+  process.env.NEXT_PUBLIC_ASSETS_HOST || 'assets.linky.qwntik.com';
+
 const nextConfig: NextConfig = {
   transpilePackages: [
     '@trylinky/ui',
@@ -63,6 +68,11 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: assetsHost,
+        port: '',
+      },
       {
         protocol: 'https',
         hostname: 'cdn.dev.glow.as',
