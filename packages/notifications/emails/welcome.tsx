@@ -36,8 +36,8 @@ const WelcomeEmail = () => (
             </Text>
 
             <Text style={styles.paragraph}>
-              To help you get the most out of abtme.nyc, here's a few recommended
-              first steps:
+              To help you get the most out of abtme.nyc, here's a few
+              recommended first steps:
             </Text>
 
             <ul style={styles.list}>
@@ -50,7 +50,9 @@ const WelcomeEmail = () => (
                 Add some blocks: your portfolio, Instagram, Spotify, a map to
                 your spot
               </li>
-              <li style={styles.listItem}>Put your abtme.nyc link in your bio!</li>
+              <li style={styles.listItem}>
+                Put your abtme.nyc link in your bio!
+              </li>
             </ul>
 
             <Text style={styles.paragraph}>

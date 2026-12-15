@@ -5,6 +5,7 @@ import iconInstagram from '@/assets/landing-page/integration-icons/icon-instagra
 import iconSpotify from '@/assets/landing-page/integration-icons/icon-spotify.png';
 import iconThreads from '@/assets/landing-page/integration-icons/icon-threads.png';
 import iconTiktok from '@/assets/landing-page/integration-icons/icon-tiktok.png';
+import { BrandMark, BrandWordmark } from '@/components/brand-mark';
 import { useIsLoggedIn } from '@/hooks/use-is-logged-in';
 import { Dialog } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
@@ -24,12 +25,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@trylinky/ui';
-import { BrandMark, BrandWordmark } from '@/components/brand-mark';
 import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-
 
 const NAV_LINKS = [
   { href: '/i/pricing', label: 'Pricing' },

@@ -40,10 +40,7 @@ export default function LandingPage() {
       <section className="border-t border-zinc-950/5 bg-white py-20 md:py-28">
         <MarketingContainer>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
-            <MinimalHeading
-              eyebrow="FAQ"
-              heading="Questions from the stoop"
-            />
+            <MinimalHeading eyebrow="FAQ" heading="Questions from the stoop" />
             <div className="flex w-full flex-1 flex-col items-start gap-4">
               <FrequentlyAskedQuestions questionSet="landing-page" />
               <Link

@@ -313,7 +313,8 @@ const NICHES: NicheContent[] = [
           'Use a Link Box block for each affiliate link. Set the label to something descriptive - the product name or "My favourite tool" - and paste the affiliate URL. You can add as many Link Box blocks as you need.',
       },
       {
-        question: 'Can I collect email subscribers directly on my abtme.nyc page?',
+        question:
+          'Can I collect email subscribers directly on my abtme.nyc page?',
         answer:
           'Yes. The Waitlist Email block captures email addresses directly on your abtme.nyc page. Collected addresses are available in your abtme.nyc dashboard, or you can link a Link Box to your existing newsletter sign-up page on Beehiiv, Substack, or ConvertKit.',
       },
@@ -375,7 +376,8 @@ const NICHES: NicheContent[] = [
           'Yes. The Map block embeds a live map pinned to any address you specify. Guests can tap the map to open their navigation app of choice directly, without needing to copy or search for the address.',
       },
       {
-        question: 'Does abtme.nyc support online reservations or table booking?',
+        question:
+          'Does abtme.nyc support online reservations or table booking?',
         answer:
           'abtme.nyc does not have a built-in booking system, but you can link directly to your reservation platform - OpenTable, Resy, SevenRooms, or your own website - using a Link Box block. Set the label to "Reserve a table" and paste in your booking URL.',
       },
@@ -498,7 +500,8 @@ const NICHES: NicheContent[] = [
     ],
     faqs: [
       {
-        question: 'Can I show my current property listings on my abtme.nyc page?',
+        question:
+          'Can I show my current property listings on my abtme.nyc page?',
         answer:
           'Yes. Use a Link Box block pointing to your listings page - either your agency website filtered to your properties, or a platform like Domain or Realestate.com.au. Update the link whenever your listing inventory changes.',
       },
@@ -520,7 +523,8 @@ const NICHES: NicheContent[] = [
           "Yes. Both buyer's agents and selling agents can structure their abtme.nyc page to match their service model - whether that is routing buyers to a search consultation, helping vendors request an appraisal, or routing landlords to a property management enquiry form.",
       },
       {
-        question: 'Can I use abtme.nyc across multiple social platforms at once?',
+        question:
+          'Can I use abtme.nyc across multiple social platforms at once?',
         answer:
           'Yes. Your abtme.nyc URL is a single web address that you can paste into your bio on Instagram, Facebook, LinkedIn, and any other platform simultaneously. The page is the same for all visitors, so every channel points to the same, always-current destination.',
       },
@@ -568,7 +572,8 @@ const NICHES: NicheContent[] = [
           'abtme.nyc does not include its own booking engine, but you can link directly to your existing booking tool - Calendly, Acuity Scheduling, My PT Hub, or any other - using a Link Box block. Set the label to "Book a session" and paste your booking URL.',
       },
       {
-        question: 'Can I collect client enquiries directly on my abtme.nyc page?',
+        question:
+          'Can I collect client enquiries directly on my abtme.nyc page?',
         answer:
           'Yes. The Waitlist Email block captures email addresses directly on the page, which is ideal for building a list ahead of a programme launch. For more detailed enquiry forms, use a Link Box pointing to a Typeform or Google Form.',
       },
@@ -584,7 +589,8 @@ const NICHES: NicheContent[] = [
           'Log in to the editor at abtme.nyc/edit and swap, add, or remove blocks as needed. Changes publish instantly, so you can open a cohort, fill it, and update the page to "waitlist only" in minutes, all without touching your social bio URL.',
       },
       {
-        question: 'Can I show client testimonials or results on my abtme.nyc page?',
+        question:
+          'Can I show client testimonials or results on my abtme.nyc page?',
         answer:
           'You can feature a results image with an Image block and link to a full testimonials page with a Link Box block. For short written testimonials, a Content block lets you display formatted text directly on the page.',
       },
@@ -646,7 +652,8 @@ const NICHES: NicheContent[] = [
           'Yes. Add a Link Box block for each piece or publication you want to highlight. Alternatively, use a Link Box pointing to a clips page or portfolio site that lists all your work in one place if you have a large body of published work.',
       },
       {
-        question: 'Does abtme.nyc work for both fiction and non-fiction writers?',
+        question:
+          'Does abtme.nyc work for both fiction and non-fiction writers?',
         answer:
           'Yes. The block structure is flexible enough for any writing niche - a novelist can link to book purchase pages and a newsletter; a journalist can link to recent articles and a commission enquiry form; a copywriter can route clients to their portfolio and a contact page.',
       },
@@ -776,7 +783,8 @@ const NICHES: NicheContent[] = [
           'Yes. Add a Link Box block for each platform - paste the URL for your Dribbble profile in one and your Behance in another, with clear labels. You can add as many Link Box blocks as you need.',
       },
       {
-        question: 'How do I handle inbound project enquiries through abtme.nyc?',
+        question:
+          'How do I handle inbound project enquiries through abtme.nyc?',
         answer:
           'Add a Link Box labelled "Start a project" or "Work with me" pointing to your enquiry form (Typeform, Google Form, or a contact page on your site). abtme.nyc routes the click to your form; it does not process project briefs or quotes directly.',
       },
@@ -825,7 +833,8 @@ const NICHES: NicheContent[] = [
     ],
     faqs: [
       {
-        question: 'Can I link to my discovery call booking from my abtme.nyc page?',
+        question:
+          'Can I link to my discovery call booking from my abtme.nyc page?',
         answer:
           'Yes. Add a Link Box block labelled "Book a free discovery call" and paste your booking link - Calendly, Acuity Scheduling, TidyCal, or any other scheduling tool. abtme.nyc routes the click to your booking page; it does not schedule calls directly.',
       },
@@ -842,7 +851,8 @@ const NICHES: NicheContent[] = [
           'Yes. The Content block displays formatted rich text directly on your abtme.nyc page. Use it for a bio, a description of your coaching approach, a summary of client outcomes, or any written content that helps prospective clients understand your practice before they click a link.',
       },
       {
-        question: 'Does abtme.nyc support selling coaching programmes directly?',
+        question:
+          'Does abtme.nyc support selling coaching programmes directly?',
         answer:
           'abtme.nyc does not process payments, but you can link to your programme checkout page on Teachable, Kajabi, Gumroad, Stripe, or your own website using a Link Box block. The link takes the prospective client directly to the purchase or enrolment page.',
       },

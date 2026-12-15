@@ -72,8 +72,8 @@ export default async function AcceptInvitePage(props: {
           Join {invite?.organization.name} on abtme.nyc!
         </h1>
         <p className="mb-4 max-w-md mx-auto text-pretty">
-          You&apos;ve been invited to join {invite?.organization.name} on abtme.nyc
-          by {invite?.inviter.name}.
+          You&apos;ve been invited to join {invite?.organization.name} on
+          abtme.nyc by {invite?.inviter.name}.
           <br />
           {session?.data
             ? 'To accept the invitation, click below.'

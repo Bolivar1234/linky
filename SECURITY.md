@@ -13,14 +13,14 @@ Useful things to include, as far as you have them:
 - what an attacker can do, and what they need in order to do it
 - the affected endpoint, page or package
 - steps to reproduce, or a proof of concept
-- whether it affects lin.ky, self-hosted instances, or both
+- whether it affects abtme.nyc, self-hosted instances, or both
 
 You should get an acknowledgement within a few days. Please give us a
 reasonable window to ship a fix before disclosing publicly.
 
 ## Supported versions
 
-Linky is developed on `main` and the hosted version at lin.ky tracks it.
+abtme.nyc is developed on `main` and the hosted version at abtme.nyc tracks it.
 Fixes land on `main`; there are no long-lived release branches to back-port to.
 
 ## Notes for self-hosted deployments
@@ -29,7 +29,7 @@ A few settings are security-relevant and easy to miss:
 
 - **`TRUSTED_ORIGINS`** — the origins allowed to make credentialed
   (cookie-bearing) requests to the API. Set this to your own domains. If it is
-  unset, the API falls back to the hosted lin.ky origins plus
+  unset, the API falls back to the hosted abtme.nyc origins (and the legacy lin.ky ones) plus
   `APP_FRONTEND_URL`. Pages on user custom domains do **not** need to be listed:
   they only call session-free public endpoints.
 - **`ENCRYPTION_KEY`** — encrypts stored integration credentials. Treat it like

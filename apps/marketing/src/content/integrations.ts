@@ -285,7 +285,8 @@ const INTEGRATIONS: IntegrationContent[] = [
     ],
     faqs: [
       {
-        question: 'Does abtme.nyc need access to my private GitHub repositories?',
+        question:
+          'Does abtme.nyc need access to my private GitHub repositories?',
         answer:
           'No OAuth authorisation or personal access token is required from you. You only provide your GitHub username, and the block uses a server-side API connection to fetch your recent commit activity.',
       },

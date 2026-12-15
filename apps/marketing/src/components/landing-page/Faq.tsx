@@ -12,7 +12,7 @@ const landingPageQuestions = [
   {
     question: 'What is abtme.nyc?',
     answer:
-      "abtme.nyc (say it \"about me\") is a link-in-bio and one-page website for New Yorkers. You get one link, like abtme.nyc/yourname, for your Instagram, TikTok or YouTube bio. It opens a page you build from blocks: your portfolio, your links, a map to your shop, and live content such as what you're playing on Spotify and your latest Instagram and TikTok posts.",
+      'abtme.nyc (say it "about me") is a link-in-bio and one-page website for New Yorkers. You get one link, like abtme.nyc/yourname, for your Instagram, TikTok or YouTube bio. It opens a page you build from blocks: your portfolio, your links, a map to your shop, and live content such as what you\'re playing on Spotify and your latest Instagram and TikTok posts.',
   },
   {
     question: 'Why a .nyc link instead of a generic one?',
@@ -20,7 +20,7 @@ const landingPageQuestions = [
       "A generic link-in-bio page carries someone else's name in the address and on the page. A .nyc address tells people you're from here before they even tap, which builds local trust for creators, artists, stylists, bakeries, freelancers and small businesses. Your page reads like your own storefront, not an ad for a tech company.",
   },
   {
-    question: 'I don\'t have a website. Is this enough?',
+    question: "I don't have a website. Is this enough?",
     answer:
       "For a lot of New Yorkers, yes. Think of it like your old MySpace profile, grown up: stack blocks for your work, your socials, your music, your hours and your location, then pick a theme. It's one page that does the job of a simple website, and you can change it from your phone in seconds.",
   },

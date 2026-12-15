@@ -24,8 +24,8 @@ export default function LegalTermsPage() {
           <p>Welcome to abtme.nyc (“Company”, “we”, “our”, “us”)!</p>
           <p>
             These Terms of Service (“Terms”, “Terms of Service”) govern your use
-            of our web application located at abtme.nyc (together or individually
-            “Service”) operated by abtme.nyc.
+            of our web application located at abtme.nyc (together or
+            individually “Service”) operated by abtme.nyc.
           </p>
           <p>
             Our Privacy Policy also governs your use of our Service and explains
@@ -70,11 +70,11 @@ export default function LegalTermsPage() {
           </p>
           <h2 className="font-srf">5. Content</h2>
           <p>
-            Content found on or through this Service are the property of abtme.nyc
-            or used with permission. You may not distribute, modify, transmit,
-            reuse, download, repost, copy, or use said Content, whether in whole
-            or in part, for commercial purposes or for personal gain, without
-            express advance written permission from us.
+            Content found on or through this Service are the property of
+            abtme.nyc or used with permission. You may not distribute, modify,
+            transmit, reuse, download, repost, copy, or use said Content,
+            whether in whole or in part, for commercial purposes or for personal
+            gain, without express advance written permission from us.
           </p>
           <h2 className="font-srf">6. Prohibited Uses</h2>
           <p>

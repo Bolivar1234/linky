@@ -28,9 +28,9 @@ export default function LegalPrivacyPage() {
             your personal information, please contact us at support@lin.ky.
           </p>
           <p>
-            When you visit our web app abtme.nyc and use our services, you trust us
-            with your personal information. In this privacy policy, we seek to
-            explain to you in the clearest way possible what information we
+            When you visit our web app abtme.nyc and use our services, you trust
+            us with your personal information. In this privacy policy, we seek
+            to explain to you in the clearest way possible what information we
             collect, how we use it, and what rights you have in relation to it.
             We hope you take some time to read through it carefully.
           </p>
@@ -86,8 +86,8 @@ export default function LegalPrivacyPage() {
           <p>
             If you are a resident of the European Economic Area (EEA), you have
             certain rights under the General Data Protection Regulation (GDPR).
-            abtme.nyc aims to take reasonable steps to allow you to correct, amend,
-            delete, or limit the use of your Personal Data.
+            abtme.nyc aims to take reasonable steps to allow you to correct,
+            amend, delete, or limit the use of your Personal Data.
           </p>
           <h2 className="font-srf">7. CCPA Privacy Rights</h2>
           <p>

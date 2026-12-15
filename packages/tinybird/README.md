@@ -1,6 +1,6 @@
 # @trylinky/tinybird
 
-Tinybird project (Forward) for Linky analytics, plus the browser tracking client.
+Tinybird project (Forward) for abtme.nyc analytics, plus the browser tracking client.
 
 ## Layout
 

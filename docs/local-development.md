@@ -1,6 +1,6 @@
 # Local Development
 
-This guide will help you get Linky running locally. Follow these steps to get your instance up and running.
+This guide will help you get abtme.nyc running locally. Follow these steps to get your instance up and running.
 
 ## Prerequisites
 

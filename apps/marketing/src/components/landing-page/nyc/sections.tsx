@@ -137,8 +137,8 @@ export function NycHero() {
 
             <p className="mt-6 max-w-[46ch] text-lg text-zinc-300 text-pretty md:text-xl">
               {BRAND_DOMAIN} is the link-in-bio for New Yorkers. Stack blocks
-              for your work, your Instagram, your Spotify and your shop into
-              one page. Your own corner of the internet, no website needed.
+              for your work, your Instagram, your Spotify and your shop into one
+              page. Your own corner of the internet, no website needed.
             </p>
 
             <div className="mt-8 max-w-md">
@@ -179,7 +179,10 @@ export function NycHero() {
 
           <div className="relative z-10 pb-10 md:pb-0">
             <div className="absolute -left-10 top-16 hidden w-56 -rotate-6 lg:block">
-              <SpotifyMock song="Empire State of Mind" artist="JAY-Z, Alicia Keys" />
+              <SpotifyMock
+                song="Empire State of Mind"
+                artist="JAY-Z, Alicia Keys"
+              />
             </div>
             <div className="absolute -right-8 bottom-24 hidden w-52 rotate-6 lg:block">
               <WallOfLoveMock />
@@ -228,7 +231,10 @@ export function BoroughBand() {
             <span key={b} className="flex items-center gap-6">
               {b}
               {i < boroughs.length - 1 && (
-                <span aria-hidden="true" className="size-2 rounded-full bg-zinc-950" />
+                <span
+                  aria-hidden="true"
+                  className="size-2 rounded-full bg-zinc-950"
+                />
               )}
             </span>
           ))}
@@ -307,14 +313,25 @@ export function BlocksSection() {
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <BlockTile label="Portfolio" line={LINE.orange} className="lg:row-span-2">
+          <BlockTile
+            label="Portfolio"
+            line={LINE.orange}
+            className="lg:row-span-2"
+          >
             <PortfolioMock />
           </BlockTile>
           <BlockTile label="Instagram" line={LINE.purple}>
             <InstagramMock />
           </BlockTile>
-          <BlockTile label="Spotify" line={LINE.green} className="lg:col-span-2">
-            <SpotifyMock song="Empire State of Mind" artist="JAY-Z, Alicia Keys" />
+          <BlockTile
+            label="Spotify"
+            line={LINE.green}
+            className="lg:col-span-2"
+          >
+            <SpotifyMock
+              song="Empire State of Mind"
+              artist="JAY-Z, Alicia Keys"
+            />
           </BlockTile>
           <BlockTile label="Links" line={LINE.red}>
             <div className="flex flex-col gap-2">
@@ -340,10 +357,23 @@ export function BlocksSection() {
           <BlockTile label="Reactions" line={LINE.yellow}>
             <ReactionsMock />
           </BlockTile>
-          <BlockTile label="Wall of love" line={LINE.orange} soon className="lg:col-span-2">
+          <BlockTile
+            label="Wall of love"
+            line={LINE.orange}
+            soon
+            className="lg:col-span-2"
+          >
             <div className="grid grid-cols-2 gap-2">
-              <WallOfLoveMock compact quote="Fixed my fade in 20 min. Legend." author="Marcus, Harlem" />
-              <WallOfLoveMock compact quote="The cannoli. That's it." author="Ana, Bensonhurst" />
+              <WallOfLoveMock
+                compact
+                quote="Fixed my fade in 20 min. Legend."
+                author="Marcus, Harlem"
+              />
+              <WallOfLoveMock
+                compact
+                quote="The cannoli. That's it."
+                author="Ana, Bensonhurst"
+              />
             </div>
           </BlockTile>
           <BlockTile label="Testimonials" line={LINE.blue} soon>
@@ -602,8 +632,7 @@ export function NycCta() {
       <MarketingContainer>
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="font-nyc text-4xl font-bold tracking-tight text-balance md:text-6xl">
-            Tell the city{' '}
-            <span style={{ color: TAXI }}>about you.</span>
+            Tell the city <span style={{ color: TAXI }}>about you.</span>
           </h2>
           <p className="mx-auto mt-5 max-w-[44ch] text-lg text-zinc-400 text-pretty">
             Claim your page and have it live in minutes. Free, no credit card.

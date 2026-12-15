@@ -40,8 +40,8 @@ export default function SubscriptionUpgradedEmail({
                 <>
                   <Text style={styles.paragraph}>
                     Welcome to abtme.nyc Teams! You can now invite up to 5 team
-                    members to join, each of which will receive abtme.nyc Premium
-                    access.
+                    members to join, each of which will receive abtme.nyc
+                    Premium access.
                   </Text>
                   <Text style={styles.paragraph}>
                     If you had an existing personal subscription, we've
@@ -58,8 +58,8 @@ export default function SubscriptionUpgradedEmail({
               {planName === 'premium' && (
                 <>
                   <Text style={styles.paragraph}>
-                    Welcome to abtme.nyc Premium! You now have access to all of our
-                    features, including creating unlimited pages, custom
+                    Welcome to abtme.nyc Premium! You now have access to all of
+                    our features, including creating unlimited pages, custom
                     domains, page analytics, and more.
                   </Text>
                   <Text style={styles.paragraph}>

@@ -2,8 +2,6 @@ import { BrandMark, BrandWordmark } from '@/components/brand-mark';
 import { MarketingContainer } from '@/components/marketing-container';
 import Link from 'next/link';
 
-
-
 const GithubLogo = () => {
   return (
     <svg
@@ -17,7 +15,6 @@ const GithubLogo = () => {
     </svg>
   );
 };
-
 
 const socialLinks = [
   {
@@ -91,8 +88,9 @@ export default function MarketingFooter() {
               <BrandWordmark className="text-xl" dark />
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-zinc-400">
-              The link-in-bio for New Yorkers. Your portfolio, your socials, your
-              shop - one page, on a .nyc address that says you're from here.
+              The link-in-bio for New Yorkers. Your portfolio, your socials,
+              your shop - one page, on a .nyc address that says you're from
+              here.
             </p>
             <Link
               href="/i/auth/signup"

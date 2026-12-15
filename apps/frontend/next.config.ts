@@ -42,12 +42,22 @@ const nextConfig: NextConfig = {
     },
     {
       source: '/i/learn/what-is-glow',
-      destination: '/i/learn/what-is-linky',
+      destination: '/i/learn/what-is-abtme',
       permanent: true,
     },
     {
       source: '/i/learn/is-glow-free',
-      destination: '/i/learn/is-linky-free',
+      destination: '/i/learn/is-abtme-free',
+      permanent: true,
+    },
+    {
+      source: '/i/learn/what-is-linky',
+      destination: '/i/learn/what-is-abtme',
+      permanent: true,
+    },
+    {
+      source: '/i/learn/is-linky-free',
+      destination: '/i/learn/is-abtme-free',
       permanent: true,
     },
   ],

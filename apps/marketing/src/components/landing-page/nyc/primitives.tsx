@@ -125,7 +125,14 @@ export function Skyline({
       aria-hidden="true"
     >
       {BUILDINGS.map((b) => (
-        <rect key={b.x} x={b.x} y={H - b.h} width={b.w} height={b.h} fill={fill} />
+        <rect
+          key={b.x}
+          x={b.x}
+          y={H - b.h}
+          width={b.w}
+          height={b.h}
+          fill={fill}
+        />
       ))}
       {/* Empire State: tiers + spire */}
       <rect x={455} y={H - 190} width={44} height={190} fill={fill} />

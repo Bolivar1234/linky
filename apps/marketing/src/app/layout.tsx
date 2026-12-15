@@ -76,7 +76,10 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: serializeJsonLd(
-              buildWebSiteSchema({ name: 'abtme.nyc', url: 'https://abtme.nyc' })
+              buildWebSiteSchema({
+                name: 'abtme.nyc',
+                url: 'https://abtme.nyc',
+              })
             ),
           }}
         />
