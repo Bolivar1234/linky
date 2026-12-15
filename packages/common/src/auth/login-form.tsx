@@ -8,15 +8,21 @@ import { useState } from 'react';
 interface Props {
   onComplete?: () => void;
   redirectTo?: string;
+  /**
+   * Called once the magic link is sent. When given, the form stays on the
+   * current page (e.g. /login shows its own "check your email" state)
+   * instead of navigating to the marketing app's /i/auth/verify.
+   */
+  onEmailSent?: (email: string) => void;
 }
 
 export function LoginForm({
   onComplete,
   redirectTo = `${process.env.NEXT_PUBLIC_APP_URL}/edit`,
+  onEmailSent,
 }: Props) {
   const [email, setEmail] = useState('');
-
-  console.log('redirectTo', redirectTo);
+  const [isSending, setIsSending] = useState(false);
 
   const handleEmailSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -28,17 +34,26 @@ export function LoginForm({
       return;
     }
 
+    setIsSending(true);
     const { data, error } = await auth.signIn.magicLink({
       email,
       callbackURL: redirectTo,
     });
+    setIsSending(false);
 
     if (error || !data.status) {
-      console.log(error);
+      toast({
+        title: "We couldn't send your sign-in link",
+        description: error?.message ?? 'Please try again.',
+      });
       return;
     }
 
-    window.location.href = '/i/auth/verify';
+    if (onEmailSent) {
+      onEmailSent(email);
+    } else {
+      window.location.href = '/i/auth/verify';
+    }
 
     if (onComplete) {
       onComplete();
@@ -55,9 +70,17 @@ export function LoginForm({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email"
+          aria-label="Email"
+          autoComplete="email"
+          required
         />
-        <Button size="lg" type="submit" className="w-full mt-4">
-          Continue with Email
+        <Button
+          size="lg"
+          type="submit"
+          className="w-full mt-4"
+          disabled={isSending}
+        >
+          {isSending ? 'Sending…' : 'Continue with Email'}
         </Button>
       </form>
       <div className="flex items-center my-4">

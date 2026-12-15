@@ -11,6 +11,7 @@ describe('putObject', () => {
     vi.stubEnv('AWS_ACCESS_KEY_ID', 'AKIAEXAMPLE');
     vi.stubEnv('AWS_SECRET_ACCESS_KEY', 'secret');
     vi.stubEnv('AWS_REGION', 'us-east-1');
+    vi.stubEnv('S3_ENDPOINT', '');
 
     const fetchMock = vi.fn(
       async (_request: Request) => new Response(null, { status: 200 })
@@ -56,5 +57,37 @@ describe('putObject', () => {
         contentType: 'image/png',
       })
     ).rejects.toThrow(/403/);
+  });
+
+  it('sends path-style uploads to S3_ENDPOINT when set (Cloudflare R2)', async () => {
+    vi.stubEnv('AWS_ACCESS_KEY_ID', 'AKIAEXAMPLE');
+    vi.stubEnv('AWS_SECRET_ACCESS_KEY', 'secret');
+    vi.stubEnv('AWS_REGION', 'auto');
+    vi.stubEnv(
+      'S3_ENDPOINT',
+      'https://example-account.r2.cloudflarestorage.com/'
+    );
+
+    const fetchMock = vi.fn(
+      async (_request: Request) => new Response(null, { status: 200 })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await putObject({
+      bucket: 'staging.user-uploads',
+      key: 'pg-bg-abc/def.webp',
+      body: new Uint8Array([1, 2, 3]),
+      contentType: 'image/webp',
+    });
+
+    const request = fetchMock.mock.calls[0][0] as Request;
+
+    expect(request.url).toBe(
+      'https://example-account.r2.cloudflarestorage.com/staging.user-uploads/pg-bg-abc/def.webp'
+    );
+    // R2 requires SigV4 scoped to region `auto` and service `s3`.
+    expect(request.headers.get('authorization')).toMatch(
+      /^AWS4-HMAC-SHA256 Credential=AKIAEXAMPLE\/\d{8}\/auto\/s3\/aws4_request,/
+    );
   });
 });

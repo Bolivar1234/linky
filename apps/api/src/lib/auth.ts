@@ -101,7 +101,7 @@ export function createAuth() {
         process.env.NODE_ENV === 'production'
           ? {
               enabled: true,
-              domain: '.lin.ky',
+              domain: `.${process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'lin.ky'}`,
             }
           : {
               enabled: false,

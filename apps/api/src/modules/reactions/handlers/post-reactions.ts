@@ -4,6 +4,7 @@ import {
   DEFAULT_REACTION_TYPE,
   MAX_ALLOWED_REACTIONS_PER_IP,
   REACTION_TYPES,
+  ReactionPageNotFoundError,
   reactToResource,
 } from '@/modules/reactions/service';
 import { tbValidator } from '@hono/typebox-validator';
@@ -46,13 +47,23 @@ export const postReactionsHandlers = factory.createHandlers(
 
     const ipAddress = getIpAddress(c);
 
-    const reactions = await reactToResource(
-      pageId,
-      increment,
-      ipAddress,
-      reactionType ?? DEFAULT_REACTION_TYPE
-    );
+    try {
+      const reactions = await reactToResource(
+        pageId,
+        increment,
+        ipAddress,
+        reactionType ?? DEFAULT_REACTION_TYPE
+      );
 
-    return c.json(reactions, 200);
+      return c.json(reactions, 200);
+    } catch (error) {
+      // PageReaction has a foreign key to Page, so an unknown pageId is a
+      // 404 rather than a counter written against nothing.
+      if (error instanceof ReactionPageNotFoundError) {
+        return c.json({ error: { message: 'Page not found' } }, 404);
+      }
+
+      throw error;
+    }
   }
 );

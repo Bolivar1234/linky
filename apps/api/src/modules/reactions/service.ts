@@ -1,9 +1,7 @@
-'use server';
-
-import { batchGetItem, updateItem } from '@/modules/reactions/dynamo';
+import db from '@/lib/db';
 import { captureException } from '@sentry/cloudflare';
-
-const TABLE_NAME = process.env.REACTIONS_TABLE_NAME as string;
+import { pageReaction } from '@trylinky/db/schema';
+import { and, eq, sql } from 'drizzle-orm';
 
 export const MAX_ALLOWED_REACTIONS_PER_IP = 16;
 
@@ -20,183 +18,135 @@ export type ReactionType = (typeof REACTION_TYPES)[number];
 // Clients that predate configurable reactions send no reactionType
 export const DEFAULT_REACTION_TYPE: ReactionType = 'love';
 
+type ReactionCounts = { [reactionType: string]: number };
+
+export class ReactionPageNotFoundError extends Error {
+  constructor(pageId: string) {
+    super(`Page ${pageId} not found`);
+    this.name = 'ReactionPageNotFoundError';
+  }
+}
+
+/** Postgres foreign_key_violation; drizzle wraps the pg error in `cause`. */
+function isForeignKeyViolation(error: unknown): boolean {
+  const code = (e: unknown) => (e as { code?: unknown } | null)?.code;
+  return (
+    code(error) === '23503' ||
+    code((error as { cause?: unknown } | null)?.cause) === '23503'
+  );
+}
+
+/**
+ * Page totals are SUM(count) over every visitor's row; `current` is the
+ * calling IP's own rows. One query, one round trip.
+ */
+async function readCounts({
+  pageId,
+  ipAddress,
+  reactionType,
+}: {
+  pageId: string;
+  ipAddress: string;
+  reactionType?: string;
+}): Promise<{ total: ReactionCounts; current: ReactionCounts }> {
+  const rows = await db
+    .select({
+      reactionType: pageReaction.reactionType,
+      total: sql<number>`sum(${pageReaction.count})::int`,
+      current: sql<number>`coalesce(sum(${pageReaction.count}) filter (where ${pageReaction.ipAddress} = ${ipAddress}), 0)::int`,
+    })
+    .from(pageReaction)
+    .where(
+      reactionType
+        ? and(
+            eq(pageReaction.pageId, pageId),
+            eq(pageReaction.reactionType, reactionType)
+          )
+        : eq(pageReaction.pageId, pageId)
+    )
+    .groupBy(pageReaction.reactionType);
+
+  const total: ReactionCounts = {};
+  const current: ReactionCounts = {};
+
+  for (const row of rows) {
+    total[row.reactionType] = row.total;
+    if (row.current > 0) {
+      current[row.reactionType] = row.current;
+    }
+  }
+
+  return { total, current };
+}
+
 export async function getReactionsForPageId({
   pageId,
   ipAddress,
 }: {
   pageId: string;
   ipAddress: string;
-}): Promise<{
-  total: {
-    [reactionType: string]: number;
-  };
-  current: {
-    [reactionType: string]: number;
-  };
-}> {
+}): Promise<{ total: ReactionCounts; current: ReactionCounts }> {
   try {
-    const items = await batchGetItem({
-      table: TABLE_NAME,
-      keys: [
-        { PK: pageId, SK: 'totals' },
-        { PK: pageId, SK: `entries#${ipAddress}` },
-      ],
-    });
-
-    if (items.length === 0) {
-      return {
-        total: {},
-        current: {},
-      };
-    }
-
-    // Parse the results to separate totals and specific IP entry
-    const result: {
-      total: { [reactionType: string]: number };
-      current: { [reactionType: string]: number };
-    } = {
-      total: {},
-      current: {},
-    };
-
-    for (const item of items) {
-      if (item.SK === 'totals') {
-        result.total = item.reactionTotals as Record<string, number>;
-      } else if (item.SK === `entries#${ipAddress}`) {
-        result.current = item.reactions as Record<string, number>;
-      }
-    }
-
-    return result;
+    return await readCounts({ pageId, ipAddress });
   } catch (error) {
     console.error('Error getting reactions', error);
     captureException(error);
-    return {
-      total: {},
-      current: {},
-    };
+    return { total: {}, current: {} };
   }
 }
 
-export async function incrementReaction({
-  pageId,
-  increment,
-  ipAddress,
-  reactionType,
-}: {
-  pageId: string;
-  increment: number;
-  ipAddress: string;
-  reactionType: ReactionType;
-}) {
-  // Helper function to initialize and increment a reaction map with better error handling
-  async function updateReactionMap({
-    sk,
-    mapName,
-  }: {
-    sk: string;
-    mapName: string;
-  }) {
-    try {
-      // DynamoDB rejects a single expression that sets both #map and
-      // #map.#type (overlapping document paths), so this must stay two calls:
-      // ensure the map exists, then atomically increment the nested counter.
-      await updateItem({
-        table: TABLE_NAME,
-        key: { PK: pageId, SK: sk },
-        updateExpression: 'SET #map = if_not_exists(#map, :emptyMap)',
-        expressionAttributeNames: { '#map': mapName },
-        expressionAttributeValues: { ':emptyMap': {} },
-      });
-
-      await updateItem({
-        table: TABLE_NAME,
-        key: { PK: pageId, SK: sk },
-        updateExpression:
-          'SET #map.#type = if_not_exists(#map.#type, :zero) + :increment',
-        expressionAttributeNames: { '#map': mapName, '#type': reactionType },
-        expressionAttributeValues: { ':zero': 0, ':increment': increment },
-      });
-    } catch (error) {
-      console.error(`Error updating ${mapName} for ${sk}:`, error);
-      captureException(error);
-      throw error;
-    }
-  }
-
-  // Use Promise.allSettled to handle both operations with proper error handling
-  const results = await Promise.allSettled([
-    updateReactionMap({
-      sk: `entries#${ipAddress}`,
-      mapName: 'reactions',
-    }),
-    updateReactionMap({
-      sk: 'totals',
-      mapName: 'reactionTotals',
-    }),
-  ]);
-
-  // Check if any operations failed
-  const failures = results.filter((result) => result.status === 'rejected');
-
-  if (failures.length > 0) {
-    // Log the failures for monitoring but don't attempt complex rollbacks
-    // as they could make the situation worse in a distributed system
-    const failureDetails = failures.map((failure, index) => ({
-      operation: index === 0 ? 'individual entry' : 'totals',
-      error: failure.status === 'rejected' ? failure.reason : 'unknown',
-    }));
-
-    captureException(
-      new Error(`Reaction update failures: ${JSON.stringify(failureDetails)}`)
-    );
-    throw new Error(
-      `Failed to update reactions: ${failures.length} operation(s) failed`
-    );
-  }
-}
-
+/**
+ * Adds `increment` reactions for one visitor, clamped to the per-IP
+ * allowance inside the upsert itself. Concurrent requests from the same IP
+ * serialize on the row lock, so they cannot jointly exceed the cap (the
+ * DynamoDB version read the count first and could race past it).
+ *
+ * Throws ReactionPageNotFoundError when the page does not exist.
+ */
 export async function reactToResource(
   pageId: string,
   increment: number,
   ipAddress: string,
   reactionType: ReactionType = DEFAULT_REACTION_TYPE
-) {
-  const currentReactionsForPage = await getReactionsForPageId({
-    pageId,
-    ipAddress,
-  });
-
-  const currentForType = currentReactionsForPage.current[reactionType] ?? 0;
-  const totalForType = currentReactionsForPage.total[reactionType] ?? 0;
-
-  // `increment` is client-supplied, so the cap has to bound the amount that
-  // actually gets written — checking it only before applying let a single
-  // request add an arbitrary number of reactions.
-  const remainingAllowance = Math.max(
-    MAX_ALLOWED_REACTIONS_PER_IP - currentForType,
-    0
+): Promise<{ total: ReactionCounts; current: ReactionCounts }> {
+  const firstWrite = Math.min(
+    Math.max(increment, 0),
+    MAX_ALLOWED_REACTIONS_PER_IP
   );
-  const appliedIncrement = Math.min(increment, remainingAllowance);
 
-  if (appliedIncrement <= 0) {
-    return {
-      total: { [reactionType]: totalForType },
-      current: { [reactionType]: currentForType },
-    };
+  if (firstWrite > 0) {
+    try {
+      await db
+        .insert(pageReaction)
+        .values({ pageId, ipAddress, reactionType, count: firstWrite })
+        .onConflictDoUpdate({
+          target: [
+            pageReaction.pageId,
+            pageReaction.ipAddress,
+            pageReaction.reactionType,
+          ],
+          set: {
+            count: sql`least("PageReaction"."count" + excluded."count", ${MAX_ALLOWED_REACTIONS_PER_IP})`,
+            updatedAt: new Date(),
+          },
+          // At the cap already: leave the row (and updatedAt) untouched.
+          setWhere: sql`"PageReaction"."count" < ${MAX_ALLOWED_REACTIONS_PER_IP}`,
+        });
+    } catch (error) {
+      if (isForeignKeyViolation(error)) {
+        throw new ReactionPageNotFoundError(pageId);
+      }
+
+      console.error('Error updating reactions', error);
+      captureException(error);
+      throw error;
+    }
   }
 
-  await incrementReaction({
-    pageId,
-    increment: appliedIncrement,
-    ipAddress,
-    reactionType,
-  });
+  const counts = await readCounts({ pageId, ipAddress, reactionType });
 
-  // We could probably also refetch the latest data here, but this saves
-  // an extra call to the database
   return {
-    total: { [reactionType]: totalForType + appliedIncrement },
-    current: { [reactionType]: currentForType + appliedIncrement },
+    total: { [reactionType]: counts.total[reactionType] ?? 0 },
+    current: { [reactionType]: counts.current[reactionType] ?? 0 },
   };
 }

@@ -3,10 +3,17 @@ import { assetContexts, AssetContexts } from '@/modules/assets/constants';
 import { encodeVariants } from '@/modules/assets/image';
 
 function bucketName(): string {
-  return `${process.env.APP_ENV}.glow.user-uploads`;
+  // S3_BUCKET overrides the default; R2 bucket names cannot contain dots.
+  return process.env.S3_BUCKET || `${process.env.APP_ENV}.glow.user-uploads`;
 }
 
 function cdnUrl(key: string): string {
+  // ASSETS_PUBLIC_URL overrides the public base (e.g. an R2 custom domain).
+  const override = process.env.ASSETS_PUBLIC_URL;
+  if (override) {
+    return `${override.replace(/\/+$/, '')}/${key}`;
+  }
+
   return process.env.APP_ENV === 'development'
     ? `https://cdn.dev.lin.ky/${key}`
     : `https://cdn.lin.ky/${key}`;

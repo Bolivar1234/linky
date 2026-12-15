@@ -23,6 +23,15 @@ export async function handleUserCreated({ userId }: { userId: string }) {
 
   const newOrg = await ensurePersonalOrganization(userId);
 
+  // Environments without Stripe (e.g. staging) still need sign-up to work:
+  // skip customer/subscription setup rather than letting the Stripe SDK throw.
+  if (!process.env.STRIPE_API_SECRET_KEY) {
+    console.warn(
+      `STRIPE_API_SECRET_KEY is unset; skipping Stripe customer/subscription setup for user ${userId}`
+    );
+    return newOrg.id;
+  }
+
   const existingSubscription = await db.query.subscription.findFirst({
     where: (s, { eq }) => eq(s.referenceId, newOrg.id),
     columns: { id: true },

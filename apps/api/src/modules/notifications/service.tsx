@@ -14,10 +14,19 @@ import {
 import React from 'react';
 import type { CreateEmailOptions } from 'resend';
 
+// EMAIL_FROM overrides every sender; unset keeps the original addresses.
+const DEFAULT_FROM = 'Linky <team@notifications.lin.ky>';
+const ALEX_FROM = 'Alex from Linky<alex@notifications.lin.ky>';
+const ALEX_FOLLOW_UP_FROM = 'Alex<alex@notifications.lin.ky>';
+
+export function senderFor(fallback: string): string {
+  return process.env.EMAIL_FROM || fallback;
+}
+
 export async function sendEmail({
   email,
   subject,
-  from = 'Linky <team@notifications.lin.ky>',
+  from = senderFor(DEFAULT_FROM),
   react,
   text,
   replyTo = 'team@lin.ky',
@@ -116,7 +125,7 @@ export async function sendOrganizationInvitationEmail({
 
 export async function sendWelcomeEmail(email: string) {
   return await sendEmail({
-    from: 'Alex from Linky<alex@notifications.lin.ky>',
+    from: senderFor(ALEX_FROM),
     replyTo: 'alex@lin.ky',
     email,
     subject: 'Welcome to Linky',
@@ -128,7 +137,7 @@ export async function sendWelcomeFollowUpEmail(email: string) {
   const twentyThreeHoursFromNow = new Date(Date.now() + 23 * 60 * 60 * 1000);
 
   return await sendEmail({
-    from: 'Alex<alex@notifications.lin.ky>',
+    from: senderFor(ALEX_FOLLOW_UP_FROM),
     replyTo: 'alex@lin.ky',
     email,
     subject: 'Re: Welcome to Linky',

@@ -16,6 +16,7 @@ export type NewPage = typeof t.page.$inferInsert;
 export type Block = typeof t.block.$inferSelect;
 export type NewBlock = typeof t.block.$inferInsert;
 export type FormSubmission = typeof t.formSubmission.$inferSelect;
+export type PageReaction = typeof t.pageReaction.$inferSelect;
 export type Integration = typeof t.integration.$inferSelect;
 export type NewIntegration = typeof t.integration.$inferInsert;
 export type Theme = typeof t.theme.$inferSelect;
