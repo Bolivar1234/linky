@@ -1,5 +1,6 @@
 import type { AppBindings } from '@/env';
 import db from '@/lib/db';
+import { freshRead } from '@/lib/db-predicates';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
 
@@ -15,7 +16,8 @@ async function getFeaturedPagesHandler(c: Context<AppBindings>) {
       and(
         isNull(p.deletedAt),
         isNotNull(p.publishedAt),
-        eq(p.isFeatured, true)
+        eq(p.isFeatured, true),
+        freshRead()
       ),
     orderBy: (p, { desc }) => [desc(p.updatedAt)],
     columns: { id: true, slug: true },

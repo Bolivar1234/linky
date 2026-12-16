@@ -6,7 +6,6 @@ import { MinimalCta } from '@/components/pseo/pseo-minimal-cta';
 import { buildPageMetadata } from '@/lib/seo-metadata';
 import { PricingTable, auth } from '@trylinky/common';
 import { headers } from 'next/headers';
-import Image from 'next/image';
 
 export const metadata = buildPageMetadata({
   title: 'abtme.nyc pricing - free, Premium, and Team plans',
@@ -53,33 +52,6 @@ export default async function PricingPage() {
           No credit card to start · Cancel anytime · Your page stays live on
           every plan
         </p>
-      </section>
-
-      {/* Testimonial */}
-      <section className="border-t border-zinc-950/5 bg-[#FAFAF9] py-20 md:py-24">
-        <MarketingContainer>
-          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <blockquote className="text-2xl font-semibold leading-snug text-zinc-900 text-balance md:text-3xl">
-              &ldquo;I really value how abtme.nyc compliments my aesthetic while
-              giving me the flexibility I need to showcase my work.&rdquo;
-            </blockquote>
-            <div className="mt-8 flex items-center gap-3">
-              <Image
-                src="https://cdn.glow.as/block-7c7149ca-6cc6-4975-be45-94af3eeb8c2f/f7b2b41b-eb7d-47c4-960a-5a21283a9aa4.webp"
-                alt="de LVCɅ"
-                width={48}
-                height={48}
-                className="rounded-full"
-              />
-              <div className="text-left">
-                <div className="text-base font-semibold text-zinc-900">
-                  de LVCɅ
-                </div>
-                <div className="text-sm text-zinc-500">abtme.nyc/delucax99</div>
-              </div>
-            </div>
-          </div>
-        </MarketingContainer>
       </section>
 
       {/* FAQ */}

@@ -7,6 +7,7 @@ import { createAuthClient } from 'better-auth/react';
 export {
   DEFAULT_POST_LOGIN_PATH,
   postLoginPath,
+  loginCallback,
   safeRedirectPath,
 } from './redirect';
 

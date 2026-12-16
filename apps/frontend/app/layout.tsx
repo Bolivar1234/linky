@@ -97,7 +97,7 @@ export default function RootLayout({
         data-id="5c0xpxpjkfdf"
         strategy="afterInteractive"
       />
-      <Analytics />
+      {process.env.VERCEL === '1' && <Analytics />}
     </html>
   );
 }

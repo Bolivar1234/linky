@@ -27,7 +27,7 @@ const landingPageQuestions = [
   {
     question: 'Is it free?',
     answer:
-      'Yes. Every account starts with 14 days of Premium, no card needed. After that your page stays live on the Free plan with one page and up to five blocks. Premium adds unlimited pages and blocks, analytics, private pages, a verified badge and custom domains.',
+      'Yes. You can create a page without a credit card, share it and take it offline at any time. You choose whether to request a feature in Explore.',
   },
   {
     question: 'Can I use my own .nyc domain?',

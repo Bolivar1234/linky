@@ -19,6 +19,7 @@ beforeAll(async () => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 /** Stub the API's slug-availability answer the middleware consults. */
@@ -46,6 +47,27 @@ describe('middleware host routing', () => {
     );
   });
 
+  it('keeps www redirects on HTTPS behind a TLS proxy', async () => {
+    const res = await middleware(
+      request('http://www.abtme.nyc/queens_studio_demo?ref=ig')
+    );
+    expect(res.headers.get('location')).toBe(
+      'https://abtme.nyc/queens_studio_demo?ref=ig'
+    );
+  });
+
+  it('keeps the editor handoff on the public host behind a proxy', async () => {
+    const res = await middleware(
+      new NextRequest('http://localhost:3000/?ref=ig', {
+        headers: {
+          host: 'abtme.nyc',
+          cookie: '__Secure-better-auth.session_token=test',
+        },
+      })
+    );
+    expect(res.headers.get('location')).toBe('https://abtme.nyc/login?ref=ig');
+  });
+
   it('redirects the www homepage to the root homepage', async () => {
     const res = await middleware(request('https://www.abtme.nyc/'));
     expect(res.status).toBe(308);
@@ -71,12 +93,45 @@ describe('middleware host routing', () => {
 });
 
 describe('root domain homepage and app routes', () => {
-  // The homepage used to fall through to a rewrite onto the marketing app's
-  // host, which renders a soft-404 / Cloudflare 1000 while it isn't deployed.
-  it('sends the root homepage to /login', async () => {
+  it('serves the original marketing homepage without a browser redirect', async () => {
+    vi.stubEnv('NEXT_PUBLIC_MARKETING_URL', 'https://marketing.example.org');
     const res = await middleware(request('https://abtme.nyc/?ref=ig'));
-    expect(res.status).toBe(307);
-    expect(res.headers.get('location')).toBe('https://abtme.nyc/login?ref=ig');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('location')).toBeNull();
+    expect(res.headers.get('x-middleware-rewrite')).toBe(
+      'https://marketing.example.org/i?ref=ig'
+    );
+  });
+
+  it.each([undefined, 'https://abtme.nyc'])(
+    'uses the local homepage without a separate marketing host (%s)',
+    async (origin) => {
+      vi.stubEnv('NEXT_PUBLIC_MARKETING_URL', origin);
+      const res = await middleware(request('https://abtme.nyc/'));
+      expect(res.status).toBe(200);
+      expect(res.headers.get('location')).toBeNull();
+      expect(res.headers.get('x-middleware-rewrite')).toBeNull();
+    }
+  );
+
+  it.each(['__Secure-better-auth.session_token', 'better-auth.session_token'])(
+    'still sends signed-in visitors (%s) at the root on to /login',
+    async (cookie) => {
+      const res = await middleware(
+        new NextRequest('https://abtme.nyc/?ref=ig', {
+          headers: { host: 'abtme.nyc', cookie: `${cookie}=abc.def` },
+        })
+      );
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe(
+        'https://abtme.nyc/login?ref=ig'
+      );
+    }
+  );
+
+  it('leaves /e/* to the editor route', () => {
+    expect(matcher.test('/e/somebody')).toBe(false);
+    expect(matcher.test('/e')).toBe(false);
   });
 
   // /signup was rewritten to the profile route and rendered "claim this

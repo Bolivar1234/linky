@@ -6,7 +6,7 @@ import { CoreBlock } from '@/components/CoreBlock';
 import { MapBlockConfig } from '@trylinky/blocks';
 import { internalApiFetcher } from '@trylinky/common';
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
 // Dynamically import MapboxMap
@@ -22,11 +22,10 @@ const DynamicMapboxMap = dynamic<DynamicMapboxMapProps>(
 // loading it once the block is near the viewport so it never competes with
 // initial page load and hydration.
 function useIsNearViewport<T extends Element>() {
-  const ref = useRef<T | null>(null);
+  const [element, ref] = useState<T | null>(null);
   const [isNear, setIsNear] = useState(false);
 
   useEffect(() => {
-    const element = ref.current;
     if (!element || isNear) return;
 
     if (typeof IntersectionObserver === 'undefined') {
@@ -46,7 +45,7 @@ function useIsNearViewport<T extends Element>() {
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, [isNear]);
+  }, [element, isNear]);
 
   return { ref, isNear };
 }

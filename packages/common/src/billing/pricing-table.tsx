@@ -48,6 +48,7 @@ const FREE_TIER: Tier = {
   billingPeriod: 'free forever',
   highlights: [
     { description: 'Your own page', icon: GlobeAltIcon },
+    { description: 'Unpublish anytime', icon: LockClosedIcon },
     { description: 'Add up to 5 blocks', icon: CubeIcon },
     { description: 'Instagram integration', icon: PuzzlePieceIcon },
     { description: 'Spotify integration', icon: PuzzlePieceIcon },
@@ -68,7 +69,6 @@ const tiers: Tier[] = [
       { description: 'Unlimited pages', icon: CubeTransparentIcon },
       { description: 'Unlimited blocks', icon: CubeIcon },
       { description: 'Verification badge', icon: CheckBadgeIcon },
-      { description: 'Private pages', icon: LockClosedIcon },
       { description: 'Analytics', icon: ArrowTrendingUpIcon },
     ],
   },

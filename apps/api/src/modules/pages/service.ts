@@ -382,6 +382,8 @@ export async function updatePageSettings({
       metaTitle,
       slug: pageSlug,
       publishedAt: published ? new Date() : null,
+      // A later republish must not silently restore a withdrawn listing.
+      ...(!published ? { isFeatured: false } : {}),
     })
     .where(eq(page.id, current.id));
 

@@ -1,57 +1,79 @@
 import { getFeaturedPages } from '@/actions/get-featured-pages';
 import { MarketingContainer } from '@/components/marketing-container';
-import { MinimalHubHero } from '@/components/pseo/minimal-hub';
 import { buildPageMetadata } from '@/lib/seo-metadata';
-import Image from 'next/image';
-import Link from 'next/link';
 
 export const metadata = buildPageMetadata({
-  title: 'Explore abtme.nyc pages - community link-in-bio examples',
+  title: 'Explore NYC | abtme.nyc',
   description:
-    'Browse real link-in-bio pages built with abtme.nyc - from creators and musicians to photographers and developers. Get inspired and start building your own.',
+    'Meet New Yorkers through the work they make and the places they love.',
   path: '/i/explore',
 });
 
 export default async function ExploreLandingPage() {
-  const featuredPages = await getFeaturedPages();
-
+  const pages = await getFeaturedPages().catch(() => null);
   return (
-    <main className="min-h-screen bg-white">
-      <MinimalHubHero
-        hideCta
-        eyebrow="Explore"
-        h1="Explore"
-        answer="Some of the best link-in-bio pages created by the abtme.nyc community - get inspired, then build your own."
-      />
-      <section className="py-16 md:py-24">
-        <MarketingContainer>
-          <div className="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-3">
-            {featuredPages.map((page) => (
-              <Link
-                key={page.id}
-                href={`/${page.slug}`}
-                className="rounded-2xl px-4 py-4 transition-colors hover:bg-zinc-50"
-              >
-                <Image
-                  src={`${process.env.NEXT_PUBLIC_APP_URL}/${page.slug}/opengraph-image`}
-                  alt=""
-                  width={1200}
-                  height={630}
-                  className="rounded-xl ring-1 ring-zinc-950/5"
-                />
-                <div className="mt-3 flex flex-col">
-                  <h3 className="text-lg font-semibold text-zinc-900">
-                    {page.headerTitle}
-                  </h3>
-                  <p className="text-sm text-zinc-500">
-                    {page.headerDescription}
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </MarketingContainer>
-      </section>
-    </main>
+    <section className="min-h-screen bg-[#faf6e9] pb-20 pt-28 text-zinc-950">
+      <MarketingContainer>
+        <p className="text-sm font-bold uppercase tracking-widest text-[#0049b8]">
+          New York City
+        </p>
+        <h1 className="mt-3 text-5xl font-black tracking-tight sm:text-7xl">
+          Meet your neighbors
+        </h1>
+        <p className="mt-4 max-w-xl text-xl">
+          Follow a local artist, find a show or discover a new favorite spot
+          through a New Yorker’s page.
+        </p>
+        <div className="my-9 grid gap-5 sm:grid-cols-2">
+          {pages?.map((page) => (
+            <a
+              key={page.id}
+              href={'/' + encodeURIComponent(page.slug)}
+              className="border-2 border-black bg-white p-6 shadow-[4px_4px_0_black] [overflow-wrap:anywhere] hover:bg-yellow-50"
+            >
+              <span className="font-semibold text-[#0049b8]">@{page.slug}</span>
+              <h2 className="mt-3 text-2xl font-bold">{page.headerTitle}</h2>
+              <p className="mt-2">{page.headerDescription}</p>
+            </a>
+          ))}
+          {!pages && (
+            <p role="status">
+              The directory is temporarily unavailable. Please try again later.
+            </p>
+          )}
+          {pages?.length === 0 && (
+            <p className="my-auto text-lg">
+              Our first collection is taking shape. Try the example, then share
+              a place you love on your own page.
+            </p>
+          )}
+          <a
+            href="/queens_studio_demo"
+            className="border-2 border-black bg-[#ffcb05] p-6 shadow-[4px_4px_0_black] hover:bg-yellow-300"
+          >
+            <span className="text-sm font-bold uppercase">
+              Demo profile · Queens
+            </span>
+            <h2 className="mt-3 text-2xl font-bold">Queens Studio ↗</h2>
+            <p className="mt-2">Three museums for a day of art and film.</p>
+          </a>
+        </div>
+        <a
+          className="inline-block bg-black px-6 py-4 font-bold text-white"
+          href="/signup"
+        >
+          Create your page
+        </a>
+        <p className="mt-6 max-w-xl text-sm">
+          Creating a page does not list it here.{' '}
+          <a
+            className="underline"
+            href="mailto:hello@abtme.nyc?subject=NYC%20directory%20request"
+          >
+            Request a feature, report a page or ask to be removed.
+          </a>
+        </p>
+      </MarketingContainer>
+    </section>
   );
 }

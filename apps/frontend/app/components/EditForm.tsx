@@ -73,6 +73,7 @@ export function EditForm({ onClose, blockId, blockType }: Props) {
         description: 'Your changes have been saved.',
       });
 
+      onClose();
       // Refresh the page to fetch the new data
       router.refresh();
     } catch (error) {

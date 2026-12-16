@@ -7,8 +7,8 @@ import {
 } from 'posthog-js/react';
 import { useEffect } from 'react';
 
-if (typeof window !== 'undefined') {
-  posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY as string, {
+if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_POSTHOG_KEY) {
+  posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY, {
     api_host: 'https://eu.i.posthog.com',
     person_profiles: 'identified_only',
   });
@@ -28,7 +28,7 @@ export function PostHogIdentify({
   const _posthog = usePostHog();
 
   useEffect(() => {
-    if (userId) {
+    if (userId && process.env.NEXT_PUBLIC_POSTHOG_KEY) {
       _posthog?.identify(userId);
       _posthog?.group('team', organizationId);
     }

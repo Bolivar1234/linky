@@ -4,9 +4,7 @@ import {
   pageSlugCacheTag,
   revalidatePageCache,
 } from '@/lib/revalidate';
-import { upgradeRequired } from '@/lib/upgrade-required';
 import { requireSession } from '@/middleware/authenticate';
-import { getEntitlementsForOrganization } from '@/modules/billing/entitlements';
 import { updatePageSettings } from '@/modules/pages/service';
 import { tbValidator } from '@hono/typebox-validator';
 import { createFactory } from 'hono/factory';
@@ -30,21 +28,6 @@ export const updatePageSettingsHandlers = factory.createHandlers(
     const pageId = c.req.param('pageId');
     const { pageSlug, metaTitle, published } = c.req.valid('json');
 
-    if (!published) {
-      const entitlements = await getEntitlementsForOrganization(
-        session.activeOrganizationId,
-        session.user.id
-      );
-
-      if (!entitlements.features.privatePages) {
-        return upgradeRequired(c, 'privatePages', {
-          organizationId: session.activeOrganizationId,
-          userId: session.user.id,
-          tier: entitlements.tier,
-        });
-      }
-    }
-
     const result = await updatePageSettings({
       pageId,
       organizationId: session.activeOrganizationId,
@@ -58,7 +41,7 @@ export const updatePageSettingsHandlers = factory.createHandlers(
     }
 
     const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN;
-    void revalidatePageCache([
+    const invalidation = revalidatePageCache([
       pageIdCacheTag(pageId),
       ...(rootDomain
         ? [
@@ -68,6 +51,7 @@ export const updatePageSettingsHandlers = factory.createHandlers(
         : []),
     ]);
 
+    if (!published) await invalidation;
     return c.json({ slug: result.slug }, 200);
   }
 );

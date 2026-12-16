@@ -6,6 +6,7 @@ import { CoreBlock } from '@/components/CoreBlock';
 import { enableDragDropTouch } from '@/lib/polyfills/drag-drop-touch.esm.min.js';
 import { captureException } from '@sentry/nextjs';
 import { InternalApi, internalApiFetcher } from '@trylinky/common';
+import { uniqueById } from '@trylinky/common/editor';
 import { Skeleton, useToast, cn } from '@trylinky/ui';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -405,6 +406,19 @@ export function EditWrapper({ children, layoutProps }: Props) {
     resizeHandles: ['se'],
   };
 
+  // One entry and one element per block id: a duplicated layout entry or a
+  // skeleton that outlived its real block must not hand the grid duplicate
+  // keys (LINKY-14).
+  const smLayout = uniqueById(layout?.sm ?? [], (item) => item.i);
+  const xxsLayout = uniqueById(layout?.xxs ?? [], (item) => item.i);
+  // Keys are kept as-is (no Children.toArray re-keying): the grid matches
+  // each child to its layout entry by key.
+  const gridChildren = uniqueById(
+    [...children, ...pendingAdds.values()],
+    (child) =>
+      isValidElement(child) && child.key != null ? String(child.key) : null
+  );
+
   return (
     <>
       <div
@@ -417,14 +431,14 @@ export function EditWrapper({ children, layoutProps }: Props) {
           {...editableLayoutProps}
           className="overflow-auto! w-full min-h-screen"
           layouts={{
-            lg: layout?.sm ?? [],
-            md: layout?.sm ?? [],
-            sm: layout?.sm ?? [],
-            xs: layout?.sm ?? [],
-            xxs: layout?.xxs ?? [],
+            lg: smLayout,
+            md: smLayout,
+            sm: smLayout,
+            xs: smLayout,
+            xxs: xxsLayout,
           }}
         >
-          {[...children, ...pendingAdds.values()]}
+          {gridChildren}
         </ResponsiveReactGridLayout>
       </div>
     </>

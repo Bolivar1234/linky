@@ -1,6 +1,6 @@
 'use client';
 
-import { auth } from '../auth/auth';
+import { auth, loginCallback } from '../auth/auth';
 import { LoginProviderButton } from './login-provider-button';
 import { Button, Input, toast } from '@trylinky/ui';
 import { useState } from 'react';
@@ -18,7 +18,7 @@ interface Props {
 
 export function LoginForm({
   onComplete,
-  redirectTo = `${process.env.NEXT_PUBLIC_APP_URL}/edit`,
+  redirectTo = loginCallback(),
   onEmailSent,
 }: Props) {
   const [email, setEmail] = useState('');
@@ -150,6 +150,19 @@ export function LoginTicket({
               ? 'Open the link we sent to your email to finish setting up your page.'
               : 'Enter your email to get a sign-in link. No password needed.'}
           </p>
+          {!signingIn && !verifying && (
+            <p className="mt-3 text-sm leading-snug">
+              Profiles are public when created. Read our{' '}
+              <a className="underline" href="/i/privacy">
+                privacy policy
+              </a>{' '}
+              and{' '}
+              <a className="underline" href="/i/terms">
+                terms
+              </a>
+              .
+            </p>
+          )}
           {children && (
             <div className="mt-5 [&_input]:h-12 [&_input]:rounded-none [&_input]:border-2 [&_input]:border-[#151515] [&_input]:bg-white [&_input]:text-base [&_button]:min-h-11 [&_button]:rounded-none [&_button]:font-bold [&_form_button]:bg-[#ffcb05] [&_form_button]:text-base [&_form_button]:text-[#151515] [&_form_button:hover]:bg-[#ffd942] [&_button]:border [&_button]:border-[#151515]">
               {children}

@@ -76,4 +76,26 @@ describe('GET /marketing/featured-pages', () => {
       headerDescription: 'A featured description',
     });
   });
+
+  it.each([
+    { isFeatured: false },
+    { publishedAt: null },
+    { deletedAt: new Date() },
+  ])('omits ineligible profiles %o', async (change) => {
+    const update = (values: Partial<typeof page.$inferInsert>) =>
+      db.update(page).set(values).where(eq(page.id, pageId));
+    try {
+      await update(change);
+      const response = await app.request('/marketing/featured-pages', {}, env);
+      expect(response.status).toBe(200);
+      const body = (await response.json()) as { id: string }[];
+      expect(body.some((entry) => entry.id === pageId)).toBe(false);
+    } finally {
+      await update({
+        isFeatured: true,
+        publishedAt: new Date(),
+        deletedAt: null,
+      });
+    }
+  });
 });

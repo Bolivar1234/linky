@@ -73,9 +73,12 @@ export async function GET(
 
   const headerBlockData = headerBlock?.data as unknown as HeaderBlockConfig;
 
-  let avatarSrc = headerBlockData?.avatar?.src;
+  let avatarSrc = headerBlockData?.avatar?.src || '';
+  if (avatarSrc === 'https://cdn.lin.ky/default-data/avatar.png')
+    avatarSrc = '';
 
   if (
+    avatarSrc &&
     !avatarSrc.endsWith('.png') &&
     !avatarSrc.endsWith('.webp') &&
     !avatarSrc.endsWith('.jpeg') &&

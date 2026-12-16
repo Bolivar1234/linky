@@ -2,6 +2,7 @@ import {
   checkUserHasAccessToBlock,
   createBlock,
   deleteBlockById,
+  isOnlyHeaderOnPage,
   getBlockById,
   getEnabledBlocks,
   updateBlockData,
@@ -192,7 +193,11 @@ async function deleteBlockHandler(c: Context<AppBindings, '/:blockId'>) {
     return c.json({ error: { message: 'Block not found' } }, 400);
   }
 
-  if (target.type === 'header') {
+  // Only the page's last header is protected; a duplicate can go (LINKY-14).
+  if (
+    target.type === 'header' &&
+    (await isOnlyHeaderOnPage(target.pageId, blockId))
+  ) {
     return c.json(
       { error: { message: 'You cannot delete the header block' } },
       400

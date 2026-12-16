@@ -1,5 +1,6 @@
 import { createApp } from '@/app';
 import db from '@/lib/db';
+import { createContact } from '@/lib/resend';
 import { testEnv } from '@/test/env';
 import {
   account,
@@ -144,6 +145,7 @@ describe('magic-link sign-up', () => {
       .innerJoin(user, eq(user.id, member.userId))
       .where(eq(user.email, email));
 
+    expect(createContact).not.toHaveBeenCalled();
     expect(memberships).toHaveLength(1);
     expect(body.session.activeOrganizationId).toBe(
       memberships[0].organizationId

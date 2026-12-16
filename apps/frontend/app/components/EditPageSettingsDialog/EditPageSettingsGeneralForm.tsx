@@ -46,7 +46,6 @@ export function EditPageSettingsGeneral({ initialValues, pageId }: Props) {
 
   const { entitlements } = useEntitlements();
   const { open } = useUpgradeDialog();
-  const canUnpublish = entitlements?.features.privatePages ?? true;
 
   const onSubmit = async (
     values: FormValues,
@@ -215,22 +214,14 @@ export function EditPageSettingsGeneral({ initialValues, pageId }: Props) {
                     <Catalyst.SwitchField>
                       <Catalyst.Label>Published</Catalyst.Label>
                       <Catalyst.Description>
-                        Disabling this will turn your page into a draft and only
-                        you will be able to see it.
-                        {!canUnpublish && (
-                          <span className="ml-2 inline-flex items-center rounded-full bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-700">
-                            Premium
-                          </span>
-                        )}
+                        Turn this off to remove your page from public view and
+                        Explore. Publishing again will not restore a feature
+                        automatically.
                       </Catalyst.Description>
                       <Catalyst.Switch
                         name="published"
                         checked={values.published}
                         onChange={(newVal: boolean) => {
-                          if (!newVal && !canUnpublish) {
-                            open('privatePages', 'settings-publish-toggle');
-                            return;
-                          }
                           setFieldValue('published', newVal);
                         }}
                       />

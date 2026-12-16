@@ -18,7 +18,19 @@ export const config: MiddlewareConfig = {
   ],
 };
 
-const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN;
+const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'abtme.nyc';
+
+// A TLS-terminating proxy can give Next an HTTP URL for an HTTPS request.
+// Build canonical redirects from the configured host, preserving local ports.
+function rootUrl(req: NextRequest, pathname: string) {
+  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(rootDomain);
+  const target = new URL(
+    (local ? req.nextUrl.protocol : 'https:') + '//' + rootDomain
+  );
+  target.pathname = pathname;
+  target.search = req.nextUrl.search;
+  return target;
+}
 
 export default async function middleware(req: NextRequest) {
   const url = req.nextUrl;
@@ -34,11 +46,7 @@ export default async function middleware(req: NextRequest) {
   // www is an alias of the root domain, not a customer custom domain:
   // send it to the root domain so profile pages don't 404 there.
   if (rootDomain && hostname === `www.${rootDomain}`) {
-    const target = new URL(
-      `${url.pathname}${url.search}`,
-      `${url.protocol}//${rootDomain}`
-    );
-    return NextResponse.redirect(target, 308);
+    return NextResponse.redirect(rootUrl(req, url.pathname), 308);
   }
 
   // Handle root domain
@@ -54,13 +62,22 @@ export default async function middleware(req: NextRequest) {
 async function handleRootDomain(req: NextRequest, path: string, baseUrl: URL) {
   const searchParams = req.nextUrl.searchParams.toString();
 
-  // The homepage is the sign-in/sign-up page (signed-in users are sent on to
-  // their editor from there). Rewriting it to the marketing app made the
-  // root depend on a separate deploy and rendered a soft 404 without it.
+  // Keep the original NYC landing page on the public URL. Only the
+  // configured marketing origin serves /i directly. Sending visitors
+  // through the public /i route instead would hit the profile matcher.
   if (path === '/') {
-    const login = new URL('/login', req.url);
-    login.search = searchParams;
-    return NextResponse.redirect(login, 307);
+    if (hasSessionCookie(req)) {
+      return NextResponse.redirect(rootUrl(req, '/login'), 307);
+    }
+    const marketing = process.env.NEXT_PUBLIC_MARKETING_URL;
+    if (marketing) {
+      const landing = new URL('/i', marketing);
+      if (landing.host !== rootDomain) {
+        landing.search = req.nextUrl.search;
+        return NextResponse.rewrite(landing);
+      }
+    }
+    return NextResponse.next();
   }
 
   // Rewrite all other paths
@@ -78,6 +95,20 @@ async function handleRootDomain(req: NextRequest, path: string, baseUrl: URL) {
   }
 
   return NextResponse.rewrite(baseUrl);
+}
+
+// better-auth's session cookie: `__Secure-` prefixed on HTTPS, bare locally.
+const SESSION_COOKIES = [
+  '__Secure-better-auth.session_token',
+  'better-auth.session_token',
+];
+
+/**
+ * Only a hint (the cookie may have expired): a stale cookie lands on /login,
+ * which shows the sign-in form when the session is no longer valid.
+ */
+function hasSessionCookie(req: NextRequest): boolean {
+  return SESSION_COOKIES.some((name) => req.cookies.has(name));
 }
 
 const SLUG_LOOKUP_TIMEOUT_MS = 1500;

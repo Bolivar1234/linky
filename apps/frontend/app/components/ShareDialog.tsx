@@ -13,6 +13,7 @@ import {
   TabsTrigger,
   toast,
 } from '@trylinky/ui';
+import Image from 'next/image';
 import { useState } from 'react';
 import QRCode from 'react-qr-code';
 
@@ -83,7 +84,7 @@ export function ShareDialog({ open, onOpenChange }: ShareDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md grid-cols-[minmax(0,1fr)]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             Share this page
@@ -91,8 +92,8 @@ export function ShareDialog({ open, onOpenChange }: ShareDialogProps) {
         </DialogHeader>
 
         <div className="flex items-center space-x-2 mb-4">
-          <div className="grid flex-1 gap-2">
-            <div className="flex items-center border rounded-md px-3 py-2 bg-muted">
+          <div className="grid min-w-0 flex-1 gap-2">
+            <div className="flex min-w-0 items-center border rounded-md px-3 py-2 bg-muted">
               <span className="text-sm text-muted-foreground truncate flex-1">
                 {currentUrl}
               </span>
@@ -101,6 +102,7 @@ export function ShareDialog({ open, onOpenChange }: ShareDialogProps) {
           <Button
             variant="outline"
             size="icon"
+            aria-label="Copy profile link"
             onClick={handleCopyToClipboard}
             className="shrink-0"
           >
@@ -123,17 +125,19 @@ export function ShareDialog({ open, onOpenChange }: ShareDialogProps) {
           </TabsList>
 
           <TabsContent value="social" className="mt-4">
-            <div className="grid grid-cols-5 gap-4">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {socialPlatforms.map((platform) => (
                 <button
                   key={platform.name}
                   onClick={() => handleSocialShare(platform.shareUrl)}
                   className="flex flex-col items-center justify-center gap-2 p-2 rounded-md hover:bg-muted transition-colors"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
+                    width={32}
+                    height={32}
+                    unoptimized
                     src={platform.icon}
-                    alt={platform.name}
+                    alt=""
                     className="w-8 h-8"
                   />
                   <span className="text-xs text-center">{platform.name}</span>

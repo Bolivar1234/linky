@@ -1,5 +1,6 @@
 'use client';
 
+import { BlockErrorBoundary } from './BlockErrorBoundary';
 import { EditBlockToolbar } from './EditBlockToolbar';
 import { BlockProps } from '@/lib/blocks/ui';
 import { cn } from '@trylinky/ui';
@@ -48,7 +49,9 @@ export function CoreBlock({
 
   const content = (
     <>
-      {children}
+      <BlockErrorBoundary blockId={blockId} blockType={blockType}>
+        {children}
+      </BlockErrorBoundary>
       {isEditable && blockType !== 'default' && (
         <EditBlockToolbar blockId={blockId} blockType={blockType} />
       )}
@@ -123,7 +126,11 @@ function useContentClipping(
       observeChildren();
       measure();
     });
-    mutationObserver.observe(element, { childList: true, subtree: true });
+    mutationObserver.observe(element, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
 
     return () => {
       resizeObserver.disconnect();
