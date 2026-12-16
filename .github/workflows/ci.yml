@@ -73,6 +73,15 @@ jobs:
         run: pnpm prisma:generate
         working-directory: packages/prisma
 
+      - name: Verify NYC marketing pages and promotion hold
+        if: github.event_name == 'pull_request'
+        working-directory: apps/marketing
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          pnpm exec next build
+          node scripts/check-promo-hold.mjs
+
       - name: Typecheck
         run: pnpm typecheck
 
