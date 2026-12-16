@@ -154,3 +154,26 @@ export async function updateBlockData(blockId: string, newData: object) {
     throw new Error('Error updating block data');
   }
 }
+
+/**
+ * True when `blockId` is the page's last header. Only that one is protected
+ * from deletion (LINKY-14): failed adds left duplicate headers on some pages,
+ * and refusing every header delete meant they could only be removed in SQL.
+ */
+export async function isOnlyHeaderOnPage(
+  pageId: string,
+  blockId: string
+): Promise<boolean> {
+  const [{ others }] = await db
+    .select({ others: count() })
+    .from(block)
+    .where(
+      and(
+        eq(block.pageId, pageId),
+        eq(block.type, 'header'),
+        sql`${block.id} <> ${blockId}`,
+        freshRead()
+      )
+    );
+  return others === 0;
+}

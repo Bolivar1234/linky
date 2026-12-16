@@ -41,3 +41,28 @@ export function currentPageLabel(
   const current = pages?.find((p) => !!p.slug && p.slug === slug);
   return current?.slug ? `/${current.slug}` : null;
 }
+
+/**
+ * Keeps the first item for each id (LINKY-14). A page saved with the same
+ * block id twice in its layout, or a pending "adding…" skeleton rendered next
+ * to the real block once it arrives, must render each block once instead of
+ * handing the grid duplicate keys.
+ */
+export function uniqueById<T>(
+  items: ReadonlyArray<T>,
+  idOf: (item: T) => string | null | undefined
+): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const item of items) {
+    const id = idOf(item);
+    if (id == null) {
+      out.push(item);
+      continue;
+    }
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push(item);
+  }
+  return out;
+}

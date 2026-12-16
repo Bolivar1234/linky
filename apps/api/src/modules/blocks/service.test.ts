@@ -2,6 +2,7 @@ import {
   checkUserHasAccessToBlock,
   createBlock,
   deleteBlockById,
+  isOnlyHeaderOnPage,
   updateBlockData,
 } from './service';
 import db from '@/lib/db';
@@ -241,5 +242,35 @@ describe('updateBlockData', () => {
     await expect(
       updateBlockData(randomUUID(), { content: 'x' })
     ).rejects.toThrow();
+  });
+});
+
+// LINKY-14: failed adds left a second header on some pages (/daniel has two
+// "Hello World" headers). Header deletes were refused outright, so the
+// duplicate could only be removed with SQL. Only the last header is protected.
+describe('isOnlyHeaderOnPage', () => {
+  it('protects the only header on a page', async () => {
+    const doomed = await createTestPage({
+      organizationId,
+      suffix: `one-header-${suffix}`,
+    });
+    pageIds.push(doomed.id);
+    const header = await createTestBlock({ pageId: doomed.id, type: 'header' });
+    await createTestBlock({ pageId: doomed.id, type: 'content' });
+
+    await expect(isOnlyHeaderOnPage(doomed.id, header.id)).resolves.toBe(true);
+  });
+
+  it('lets either of two duplicate headers go', async () => {
+    const doomed = await createTestPage({
+      organizationId,
+      suffix: `two-headers-${suffix}`,
+    });
+    pageIds.push(doomed.id);
+    const first = await createTestBlock({ pageId: doomed.id, type: 'header' });
+    const second = await createTestBlock({ pageId: doomed.id, type: 'header' });
+
+    await expect(isOnlyHeaderOnPage(doomed.id, first.id)).resolves.toBe(false);
+    await expect(isOnlyHeaderOnPage(doomed.id, second.id)).resolves.toBe(false);
   });
 });
