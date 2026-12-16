@@ -63,6 +63,10 @@ async function check(
   const res = await app.request('/marketing/featured-pages' + query, {}, env);
   expect(res.status).toBe(200);
   expect(res.headers.get('cache-control')).toContain('no-store');
+  if (query === '') expect(res.headers.has('X-Featured-City')).toBe(false);
+  if (query === '?city=nyc' || query === '?city=candidate') {
+    expect(res.headers.get('X-Featured-City')).toBe(query.slice(6));
+  }
   const rows = (await res.json()) as { id: string }[];
   expect(
     rows

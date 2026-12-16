@@ -36,6 +36,8 @@ async function getFeaturedPagesHandler(c: Context<AppBindings>) {
   if (scoped) {
     if (cities.length !== 1 || !cityName.safeParse(cities[0]).success)
       return c.json([], 200);
+    // Let clients distinguish an empty scoped result from a legacy global feed.
+    c.header('X-Featured-City', cities[0]);
     const grants = cityGrants.safeParse(c.env.FEATURED_CITY_GRANTS);
     if (!grants.success) return c.json([], 200);
     const now = Date.now();

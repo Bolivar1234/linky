@@ -8,6 +8,7 @@
     "start:marketing": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/featured-city.test.mjs",
     "vercel:build": "node scripts/sync-blog-content.mjs && next build",
     "blog:export-hygraph": "dotenvx run -f ../../.env.local -- node scripts/export-hygraph.mjs"
   },
