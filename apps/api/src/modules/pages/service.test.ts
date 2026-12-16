@@ -209,6 +209,46 @@ describe('getPageBlocks', () => {
 });
 
 describe('updatePageLayout', () => {
+  it('persists independent desktop and mobile positions after a repeated drag save', async () => {
+    const testPage = await createTestPage({
+      organizationId,
+      suffix: `pages-svc-drag-${suffix}`,
+    });
+    pageIds.push(testPage.id);
+    const first = await createTestBlock({
+      pageId: testPage.id,
+      type: 'content',
+    });
+    const second = await createTestBlock({
+      pageId: testPage.id,
+      type: 'content',
+    });
+    const top = { i: first.id, x: 0, y: 0, w: 12, h: 6 };
+    const bottom = { ...top, i: second.id, y: 6 };
+    const initial = [top, bottom];
+    await updatePageLayout(testPage.id, { sm: initial, xxs: initial });
+    const moved = {
+      sm: [
+        { ...top, y: 6 },
+        { ...bottom, y: 0 },
+      ],
+      xxs: initial,
+    };
+    await updatePageLayout(testPage.id, moved);
+    await updatePageLayout(testPage.id, moved);
+
+    const [stored] = await db
+      .select()
+      .from(page)
+      .where(eq(page.id, testPage.id));
+    expect(stored.config).toEqual(moved.sm);
+    expect(stored.mobileConfig).toEqual(initial);
+    const reloaded = await getPageBlocks(testPage.id);
+    expect(reloaded?.blocks.map((item) => item.id).sort()).toEqual(
+      [first.id, second.id].sort()
+    );
+  });
+
   it('filters out layout entries whose id is not a real block on the page', async () => {
     const testPage = await createTestPage({
       organizationId,

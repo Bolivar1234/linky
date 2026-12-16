@@ -7,6 +7,7 @@ const assetsHost =
   process.env.NEXT_PUBLIC_ASSETS_HOST || 'assets.linky.qwntik.com';
 
 const nextConfig: NextConfig = {
+  ...(process.env.LINKY_STANDALONE === '1' && { output: 'standalone' }),
   transpilePackages: [
     '@trylinky/ui',
     '@trylinky/common',
