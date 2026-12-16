@@ -157,9 +157,11 @@ export function BlockIntegrationUI({
     router.refresh();
   }, [integration, router]);
 
-  const existingIntegrations = currentTeamIntegrations?.filter(
-    (integration) => integration.type === integrationType
-  );
+  // /integrations/me answers an error object (not an array) on 400/401, so
+  // calling .filter on it unguarded would crash the block's settings panel.
+  const existingIntegrations = (
+    Array.isArray(currentTeamIntegrations) ? currentTeamIntegrations : []
+  ).filter((integration) => integration.type === integrationType);
 
   const IntegrationIcon = integrationUIConfig[integrationType].icon;
 

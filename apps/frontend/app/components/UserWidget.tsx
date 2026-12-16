@@ -4,7 +4,8 @@ import { ManageBillingDialog } from '@/app/components/ManageBillingDialog';
 import { auth, useSession } from '@/app/lib/auth';
 import { EditTeamSettingsDialog } from '@/components/EditTeamSettingsDialog/EditTeamSettingsDialog';
 import { NewPageDialog } from '@/components/NewPageDialog';
-import { internalApiFetcher } from '@trylinky/common';
+import { useEntitlements } from '@/lib/hooks/use-entitlements';
+import { internalApiFetcher, shouldOfferUpgrade } from '@trylinky/common';
 import { getTeamDisplayName } from '@trylinky/common/teams';
 import { Organization } from '@trylinky/prisma';
 import {
@@ -52,6 +53,21 @@ export function UserWidget({ usersOrganizations }: Props) {
     internalApiFetcher
   );
 
+  const { entitlements } = useEntitlements();
+  // With the paywall off every feature is already unlocked, so there is
+  // nothing to upgrade to and no checkout to send the user to. Billing stays
+  // reachable for anyone who does hold a paid plan.
+  const offerUpgrade = shouldOfferUpgrade(entitlements);
+  const showBillingEntry =
+    entitlements?.paywallEnforced !== false ||
+    (entitlements?.tier ?? 'free') !== 'free';
+
+  // The session is only known on the client, so the server always renders
+  // nothing here; rendering the widget on the first client pass made React
+  // throw a hydration mismatch on every editor load. Wait for mount.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   useEffect(() => {
     if (showBilling) {
       setShowManageBillingDialog(true);
@@ -60,7 +76,7 @@ export function UserWidget({ usersOrganizations }: Props) {
 
   const { user } = session ?? {};
 
-  if (!user) {
+  if (!mounted || !user) {
     return null;
   }
 
@@ -76,9 +92,12 @@ export function UserWidget({ usersOrganizations }: Props) {
 
   return (
     <div className="flex items-center justify-end gap-4">
-      {subscriptionData && (
+      {subscriptionData && showBillingEntry && (
         <button onClick={() => setShowManageBillingDialog(true)}>
-          <SubscriptionStatusBadge subscriptionData={subscriptionData} />
+          <SubscriptionStatusBadge
+            subscriptionData={subscriptionData}
+            offerUpgrade={offerUpgrade}
+          />
         </button>
       )}
       <DropdownMenu modal={false}>
@@ -121,9 +140,11 @@ export function UserWidget({ usersOrganizations }: Props) {
             </>
           )}
 
-          <DropdownMenuItem onClick={() => setShowManageBillingDialog(true)}>
-            Manage Billing
-          </DropdownMenuItem>
+          {showBillingEntry && (
+            <DropdownMenuItem onClick={() => setShowManageBillingDialog(true)}>
+              Manage Billing
+            </DropdownMenuItem>
+          )}
 
           <DropdownMenuItem
             onClick={async () => {
@@ -160,8 +181,10 @@ export function UserWidget({ usersOrganizations }: Props) {
 
 function SubscriptionStatusBadge({
   subscriptionData,
+  offerUpgrade,
 }: {
   subscriptionData: SubscriptionData;
+  offerUpgrade: boolean;
 }) {
   if (
     subscriptionData?.status === 'trialing' &&
@@ -183,7 +206,7 @@ function SubscriptionStatusBadge({
     );
   }
 
-  if (subscriptionData?.plan === 'freeLegacy') {
+  if (subscriptionData?.plan === 'freeLegacy' && offerUpgrade) {
     return (
       <span className="inline-flex items-center rounded-full bg-purple-50 px-3 py-1 text-sm font-medium text-purple-700 ring-1 ring-inset ring-purple-600/10">
         Upgrade to Premium

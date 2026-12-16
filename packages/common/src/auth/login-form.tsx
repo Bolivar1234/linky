@@ -164,7 +164,7 @@ export function LoginTicket({
                 ? 'Wrong address?'
                 : 'Already have an account?'}{' '}
             <a
-              href={signingIn || verifying ? '/i/auth/signup' : '/login'}
+              href={signingIn || verifying ? '/signup' : '/login'}
               className="font-bold underline underline-offset-4"
             >
               {signingIn ? 'Sign up' : verifying ? 'Try again' : 'Sign in'}

@@ -27,11 +27,17 @@ export function SidebarIntegrations() {
 
   const { mutate } = useSWRConfig();
 
-  const { data: currentTeamIntegrations, isLoading } = useSWR<
+  const { data: integrationsResponse, isLoading } = useSWR<
     Partial<
       Integration & { blocks: { page: { id: string; slug: string } }[] }
     >[]
   >('/integrations/me', internalApiFetcher);
+
+  // /integrations/me answers an error object (not an array) on 400/401;
+  // treat that as "nothing connected" instead of calling .find on it.
+  const currentTeamIntegrations = Array.isArray(integrationsResponse)
+    ? integrationsResponse
+    : [];
 
   const handleDisconnect = async () => {
     try {

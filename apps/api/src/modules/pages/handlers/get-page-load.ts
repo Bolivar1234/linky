@@ -1,5 +1,6 @@
 import type { AppBindings } from '@/env';
 import db from '@/lib/db';
+import { freshRead } from '@/lib/db-predicates';
 import { resolveTier } from '@/modules/billing/entitlements';
 import type { Context } from 'hono';
 
@@ -19,7 +20,7 @@ export async function getPageLoadHandler(
 
   const row = await db.query.page.findFirst({
     where: (p, { and, eq, isNull }) =>
-      and(isNull(p.deletedAt), eq(p.id, pageId)),
+      and(isNull(p.deletedAt), eq(p.id, pageId), freshRead()),
     columns: {
       id: true,
       publishedAt: true,

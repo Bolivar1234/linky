@@ -1,5 +1,6 @@
 import type { AppBindings } from '@/env';
 import db from '@/lib/db';
+import { freshRead } from '@/lib/db-predicates';
 import { tbValidator } from '@hono/typebox-validator';
 import { page } from '@trylinky/db/schema';
 import { and, count, eq, isNull } from 'drizzle-orm';
@@ -30,7 +31,9 @@ export const getSlugAvailabilityHandlers = factory.createHandlers(
     const [{ count: existing }] = await db
       .select({ count: count() })
       .from(page)
-      .where(and(isNull(page.deletedAt), eq(page.slug, slug)));
+      // The frontend middleware 404s a slug reported free, so this must not
+      // be served from the Hyperdrive query cache.
+      .where(and(isNull(page.deletedAt), eq(page.slug, slug), freshRead()));
 
     return c.json({ isAvailable: existing === 0 }, 200);
   }

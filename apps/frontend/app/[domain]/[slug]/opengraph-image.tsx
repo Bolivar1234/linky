@@ -1,4 +1,4 @@
-import { hslToHex } from '@/lib/theme';
+import { hslToHex, resolveThemeColors } from '@/lib/theme';
 import { ImageResponse } from 'next/og';
 import { CSSProperties } from 'react';
 
@@ -34,6 +34,10 @@ export default async function Image({
     verifiedPageTitle,
   } = data;
 
+  // Same resolved colours as the page: normalised scale, readable fallbacks
+  // for null title colours, and no crash when the theme is missing.
+  const colors = resolveThemeColors(theme);
+
   // Font
   const saansHeavy = fetch(
     new URL('../../SaansHeavy.ttf', import.meta.url)
@@ -47,16 +51,8 @@ export default async function Image({
     <div
       style={{
         fontSize: 96,
-        background: hslToHex({
-          h: theme?.colorBgBase.h,
-          s: theme?.colorBgBase.s * 100,
-          l: theme?.colorBgBase.l * 100,
-        }),
-        color: hslToHex({
-          h: theme?.colorLabelPrimary.h,
-          s: theme?.colorLabelPrimary.s * 100,
-          l: theme?.colorLabelPrimary.l * 100,
-        }),
+        background: hslToHex(colors.bgBase),
+        color: hslToHex(colors.titlePrimary),
         width: '100%',
         height: '100%',
         display: 'flex',
@@ -103,11 +99,7 @@ export default async function Image({
           style={{
             fontSize: 40,
             fontFamily: 'SaansRegular',
-            color: hslToHex({
-              h: theme?.colorLabelSecondary.h,
-              s: theme?.colorLabelSecondary.s * 100,
-              l: theme?.colorLabelSecondary.l * 100,
-            }),
+            color: hslToHex(colors.titleSecondary),
           }}
         >
           {headerDescription}

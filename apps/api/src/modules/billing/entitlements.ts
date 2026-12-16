@@ -72,6 +72,7 @@ export function resolveEntitlements(
       verification: paid,
     },
     trial: { active: trialActive, daysLeft },
+    paywallEnforced: enforced,
   };
 }
 

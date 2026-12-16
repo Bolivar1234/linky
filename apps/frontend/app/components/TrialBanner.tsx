@@ -9,6 +9,10 @@ export function TrialBanner() {
   const { open } = useUpgradeDialog();
 
   const trial = entitlements?.trial;
+  // Nothing is lost when a trial ends on a deployment without a paywall.
+  if (entitlements?.paywallEnforced !== true) {
+    return null;
+  }
   if (!trial?.active || trial.daysLeft == null || trial.daysLeft > 3) {
     return null;
   }

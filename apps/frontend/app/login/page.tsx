@@ -1,4 +1,4 @@
-import { LoginPageForm } from './login-page-form';
+import { LoginGate, type SearchParams } from './login-gate';
 import { LoginTicket } from '@trylinky/common';
 import { Metadata } from 'next';
 import { Suspense } from 'react';
@@ -7,12 +7,16 @@ export const metadata: Metadata = {
   title: 'Sign in',
 };
 
-export default function LoginPage() {
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   return (
     <main>
       <LoginTicket mode="login">
         <Suspense>
-          <LoginPageForm />
+          <LoginGate searchParams={searchParams} />
         </Suspense>
       </LoginTicket>
     </main>

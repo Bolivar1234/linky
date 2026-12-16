@@ -1,7 +1,7 @@
 'use client';
 
 import { getFontFamilyValue, getGoogleFontUrl } from '@/lib/fonts';
-import { defaultThemeSeeds, themeColorToCssValue } from '@/lib/theme';
+import { defaultThemeSeeds, themeCssVariables } from '@/lib/theme';
 import { internalApiFetcher } from '@trylinky/common';
 import { Theme } from '@trylinky/prisma';
 import { useEffect } from 'react';
@@ -46,22 +46,22 @@ export function RenderThemeStyle({
     ? `url(${theme.backgroundImage})`
     : 'none';
 
+  const suffix = important ? ' !important' : '';
+  // themeCssVariables() fills every --color-sys-* var: null title colours
+  // (all default themes) fall back to a readable colour and 0..100-scale
+  // values are normalised, so no var is ever empty/invalid (an invalid var
+  // made header/content text inherit a dark default on dark themes).
+  const colorVars = Object.entries(themeCssVariables(theme))
+    .map(([name, value]) => `${name}: ${value}${suffix};`)
+    .join('\n          ');
+
   return (
     <style>
       {`:root {
-          --color-sys-bg-base: ${themeColorToCssValue(theme.colorBgBase)} ${important ? '!important' : ''};
-          --color-sys-bg-primary: ${themeColorToCssValue(theme.colorBgPrimary)} ${important ? '!important' : ''};
-          --color-sys-bg-secondary: ${themeColorToCssValue(theme.colorBgSecondary)} ${important ? '!important' : ''};
-          --color-sys-bg-border: ${themeColorToCssValue(theme.colorBorderPrimary)} ${important ? '!important' : ''};
-          
-          --color-sys-label-primary: ${themeColorToCssValue(theme.colorLabelPrimary)} ${important ? '!important' : ''};
-          --color-sys-label-secondary: ${themeColorToCssValue(theme.colorLabelSecondary)} ${important ? '!important' : ''};
-          
-          --color-sys-title-primary: ${themeColorToCssValue(theme.colorTitlePrimary)} ${important ? '!important' : ''};
-          --color-sys-title-secondary: ${themeColorToCssValue(theme.colorTitleSecondary)} ${important ? '!important' : ''};
+          ${colorVars}
           --font-sys-body: ${fontFamily || 'initial'};
         }
-          
+
         .app-page {
           background-image: ${backgroundImage} ${important ? '!important' : ''};
           background-size: cover;

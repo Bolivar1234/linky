@@ -1,6 +1,7 @@
 'use client';
 
 import { useUpgradeDialog } from '@/app/components/UpgradeDialog';
+import { useEntitlements } from '@/lib/hooks/use-entitlements';
 import { captureException } from '@sentry/nextjs';
 import { InternalApi, internalApiFetcher } from '@trylinky/common';
 import { UserFlag } from '@trylinky/prisma';
@@ -24,11 +25,16 @@ export function FreeDowngradeDialog() {
     internalApiFetcher
   );
 
-  const show = userFlags?.flags.find(
+  const { entitlements } = useEntitlements();
+
+  const show = userFlags?.flags?.find(
     (f) => f.key === 'showFreeDowngradeNotice'
   )?.value;
 
-  if (!show || dismissed) {
+  // The notice lists features that are "paused" on Free. With the paywall
+  // off nothing is paused, so the notice would be false; only show it once
+  // the API confirms the paywall is enforced.
+  if (!show || dismissed || entitlements?.paywallEnforced !== true) {
     return null;
   }
 

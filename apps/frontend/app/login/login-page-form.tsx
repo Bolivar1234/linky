@@ -1,16 +1,8 @@
 'use client';
 
-import { LoginForm } from '@trylinky/common';
+import { LoginForm, safeRedirectPath } from '@trylinky/common';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-
-/** Only same-site paths, so `redirectTo` can't send anyone off-site. */
-function safeRedirectPath(value: string | null): string | null {
-  if (!value || !value.startsWith('/') || value.startsWith('//')) {
-    return null;
-  }
-  return value;
-}
 
 export function LoginPageForm() {
   const searchParams = useSearchParams();

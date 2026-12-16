@@ -78,3 +78,21 @@ export function blockOwnedByUser(
       )
   );
 }
+
+/**
+ * Marks a read that must see the current rows. On the Worker every query
+ * goes through Hyperdrive, which caches SELECT results (60s max_age + 15s
+ * stale-while-revalidate by default) and does not invalidate them on writes.
+ * Hyperdrive never caches a query that uses a volatile or stable function
+ * such as NOW() (https://developers.cloudflare.com/hyperdrive/concepts/query-caching/),
+ * so an always-true `now() is not null` opts one query out of the cache.
+ *
+ * Use it on owner/editor reads that follow a write (blocks, layout, theme):
+ * without it the editor showed a block added seconds ago as an empty
+ * skeleton, or revalidated to a layout without it (LINKY-12). Public page
+ * reads are cached by Next.js anyway, so they lose little by skipping the
+ * database cache too.
+ */
+export function freshRead(): SQL {
+  return sql`now() is not null`;
+}

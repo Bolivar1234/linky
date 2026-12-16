@@ -114,4 +114,78 @@ describe('GET /analytics/pages/:pageId', () => {
 
     expect(response.status).toBe(402);
   });
+
+  // Without a Tinybird key (abtme.nyc) or when Tinybird fails, the handler
+  // used to answer 200 `{ stats: null, locations: null }`, which the editor's
+  // Analytics tab dereferenced (`stats.totals`) and crashed on.
+  it('answers ANALYTICS_UNAVAILABLE when Tinybird is not configured', async () => {
+    vi.stubEnv('PAYWALL_ENFORCED', '');
+    vi.stubEnv('TINYBIRD_API_KEY', '');
+
+    const response = await createApp().request(
+      `/analytics/pages/${pageId}`,
+      {},
+      testEnv({ user: { id: userId }, activeOrganizationId: organizationId })
+    );
+
+    expect(response.status).toBe(503);
+    const body = (await response.json()) as Record<string, any>;
+    expect(body.error.code).toBe('ANALYTICS_UNAVAILABLE');
+  });
+
+  it('answers ANALYTICS_UNAVAILABLE when Tinybird fails', async () => {
+    vi.stubEnv('PAYWALL_ENFORCED', '');
+    vi.stubEnv('TINYBIRD_API_KEY', 'test-key');
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response('{}', { status: 500 }));
+
+    try {
+      const response = await createApp().request(
+        `/analytics/pages/${pageId}`,
+        {},
+        testEnv({ user: { id: userId }, activeOrganizationId: organizationId })
+      );
+
+      expect(response.status).toBe(503);
+      const body = (await response.json()) as Record<string, any>;
+      expect(body.error.code).toBe('ANALYTICS_UNAVAILABLE');
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  it('returns stats and an empty locations list when only locations fail', async () => {
+    vi.stubEnv('PAYWALL_ENFORCED', '');
+    vi.stubEnv('TINYBIRD_API_KEY', 'test-key');
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input) =>
+        String(input).includes('page_analytics_stats')
+          ? new Response(
+              JSON.stringify({
+                data: [
+                  { date: '2026-01-01', total_views: 3, unique_visitors: 2 },
+                ],
+              }),
+              { status: 200 }
+            )
+          : new Response('{}', { status: 500 })
+      );
+
+    try {
+      const response = await createApp().request(
+        `/analytics/pages/${pageId}`,
+        {},
+        testEnv({ user: { id: userId }, activeOrganizationId: organizationId })
+      );
+
+      expect(response.status).toBe(200);
+      const body = (await response.json()) as Record<string, any>;
+      expect(body.stats.totals).toEqual({ views: 3, uniqueVisitors: 2 });
+      expect(body.locations).toEqual([]);
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
 });

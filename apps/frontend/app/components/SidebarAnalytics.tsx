@@ -36,7 +36,9 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export function SidebarAnalytics() {
-  const [showPlaceholder, setShowPlaceholder] = useState(false);
+  const [placeholder, setPlaceholder] = useState<
+    'not-enough-data' | 'unavailable' | null
+  >(null);
   const [locked, setLocked] = useState(false);
   const [analyticsData, setAnalyticsData] = useState<{
     stats: {
@@ -79,20 +81,32 @@ export function SidebarAnalytics() {
           return;
         }
 
-        if (responseData.error?.code) {
-          setShowPlaceholder(true);
+        if (responseData?.error?.code === 'NOT_ENOUGH_DATA') {
+          setPlaceholder('not-enough-data');
           return;
         }
 
-        if (!responseData || Object.keys(responseData).length === 0) {
-          setShowPlaceholder(true);
+        // Any other error, an empty body (403/404/500) or a body without
+        // stats: render a message rather than dereferencing missing data.
+        if (responseData?.error?.code || !responseData?.stats?.totals) {
+          setPlaceholder('unavailable');
           return;
         }
 
-        setAnalyticsData(responseData);
+        setAnalyticsData({
+          stats: {
+            totals: responseData.stats.totals,
+            data: Array.isArray(responseData.stats.data)
+              ? responseData.stats.data
+              : [],
+          },
+          locations: Array.isArray(responseData.locations)
+            ? responseData.locations
+            : [],
+        });
       } catch (error) {
         console.error(error);
-        setShowPlaceholder(true);
+        setPlaceholder('unavailable');
       } finally {
         setIsLoading(false);
       }
@@ -105,8 +119,12 @@ export function SidebarAnalytics() {
     return <SidebarAnalyticsLocked />;
   }
 
-  if (showPlaceholder) {
+  if (placeholder === 'not-enough-data') {
     return <SidebarAnalyticsComingsoon />;
+  }
+
+  if (placeholder === 'unavailable') {
+    return <SidebarAnalyticsUnavailable />;
   }
 
   return (
@@ -219,10 +237,13 @@ export function SidebarAnalytics() {
                       </div>
                       <div className="absolute inset-y-0 right-2 flex items-center">
                         <span className="text-sm text-stone-500">
-                          {Math.round(
-                            (location.hits / analyticsData.stats.totals.views) *
-                              100
-                          )}
+                          {analyticsData.stats.totals.views > 0
+                            ? Math.round(
+                                (location.hits /
+                                  analyticsData.stats.totals.views) *
+                                  100
+                              )
+                            : 0}
                           %
                         </span>
                       </div>
@@ -245,6 +266,19 @@ export function SidebarAnalyticsComingsoon() {
       <span className="text-sm text-muted-foreground max-w-md">
         We're still collecting data for this page. Please check back in a few
         days.
+      </span>
+    </div>
+  );
+}
+
+function SidebarAnalyticsUnavailable() {
+  return (
+    <div className="w-full min-h-[320px] p-12 bg-stone-50 rounded-lg flex flex-col items-center justify-center text-center">
+      <span className="text-lg font-medium mb-2">
+        Analytics aren&apos;t available right now
+      </span>
+      <span className="text-sm text-muted-foreground max-w-md">
+        We couldn&apos;t load analytics for this page. Please try again later.
       </span>
     </div>
   );
