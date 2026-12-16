@@ -1,3 +1,4 @@
+import { FeaturedGrid } from './featured-grid';
 import { getFeaturedPages } from '@/actions/get-featured-pages';
 import { MarketingContainer } from '@/components/marketing-container';
 import { buildPageMetadata } from '@/lib/seo-metadata';
@@ -24,7 +25,7 @@ export default async function ExploreLandingPage() {
           Follow a local artist, find a show or discover a new favorite spot
           through a New Yorker’s page.
         </p>
-        <div className="my-9 grid gap-5 sm:grid-cols-2">
+        <FeaturedGrid>
           {pages?.map((page) => (
             <a
               key={page.id}
@@ -57,7 +58,7 @@ export default async function ExploreLandingPage() {
             <h2 className="mt-3 text-2xl font-bold">Queens Studio ↗</h2>
             <p className="mt-2">Three museums for a day of art and film.</p>
           </a>
-        </div>
+        </FeaturedGrid>
         <a
           className="inline-block bg-black px-6 py-4 font-bold text-white"
           href="/signup"
