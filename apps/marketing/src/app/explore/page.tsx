@@ -1,4 +1,4 @@
-import { FeaturedGrid } from './featured-grid';
+import { FeaturedGrid, FeaturedLink } from './featured-grid';
 import { getFeaturedPages } from '@/actions/get-featured-pages';
 import { MarketingContainer } from '@/components/marketing-container';
 import { buildPageMetadata } from '@/lib/seo-metadata';
@@ -12,6 +12,7 @@ export const metadata = buildPageMetadata({
 
 export default async function ExploreLandingPage() {
   const pages = await getFeaturedPages().catch(() => null);
+  const checkedAt = Date.now();
   return (
     <section className="min-h-screen bg-[#faf6e9] pb-20 pt-28 text-zinc-950">
       <MarketingContainer>
@@ -26,7 +27,7 @@ export default async function ExploreLandingPage() {
           through a New Yorker’s page.
         </p>
         <FeaturedGrid
-          checkedAt={Date.now()}
+          checkedAt={checkedAt}
           expiresAt={
             pages?.length
               ? Math.min(...pages.map((page) => page.expiresAt))
@@ -34,15 +35,17 @@ export default async function ExploreLandingPage() {
           }
         >
           {pages?.map((page) => (
-            <a
+            <FeaturedLink
               key={page.id}
+              checkedAt={checkedAt}
+              expiresAt={page.expiresAt}
               href={'/' + encodeURIComponent(page.slug)}
               className="border-2 border-black bg-white p-6 shadow-[4px_4px_0_black] [overflow-wrap:anywhere] hover:bg-yellow-50"
             >
               <span className="font-semibold text-[#0049b8]">@{page.slug}</span>
               <h2 className="mt-3 text-2xl font-bold">{page.headerTitle}</h2>
               <p className="mt-2">{page.headerDescription}</p>
-            </a>
+            </FeaturedLink>
           ))}
           {!pages && (
             <p role="status">

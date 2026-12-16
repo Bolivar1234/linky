@@ -137,3 +137,13 @@ test('a fast clock hides stale results without forcing a refresh loop', () => {
 test('past expiry offers no display time', () => {
   assert.equal(listingWindow(3000, 2000, 3000).hideAfter, 0);
 });
+
+test('a pending collection refresh preserves only the unexpired card within the display limit', () => {
+  const checkedAt = 1000;
+  const remaining = (now) =>
+    [6000, 121000].map(
+      (expiry) => listingWindow(checkedAt, expiry, now).hideAfter
+    );
+  assert.deepEqual(remaining(6000), [0, 55000]);
+  assert.deepEqual(remaining(61000), [0, 0]);
+});

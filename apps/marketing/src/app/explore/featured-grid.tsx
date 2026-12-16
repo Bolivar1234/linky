@@ -3,7 +3,13 @@
 import { listingWindow } from './listing-window';
 import { refreshOnReturn } from './refresh-on-return';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type ComponentPropsWithoutRef,
+} from 'react';
 
 export function FeaturedGrid({
   children,
@@ -47,16 +53,31 @@ export function FeaturedGrid({
 
   return (
     <div ref={grid} className="my-9 grid gap-5 sm:grid-cols-2">
-      {expired === checkedAt ? (
+      {children}
+      {expired === checkedAt && (
         <p role="status">
           Checking current listings.{' '}
           <button className="underline" onClick={() => router.refresh()}>
             Try again
           </button>
         </p>
-      ) : (
-        children
       )}
     </div>
   );
+}
+
+// One grant expiring must not unmount still-eligible links or steal focus.
+// Each link retains the same hard freshness limit if the next read stalls.
+export function FeaturedLink({
+  checkedAt,
+  expiresAt,
+  ...props
+}: ComponentPropsWithoutRef<'a'> & { checkedAt: number; expiresAt: number }) {
+  const [expired, setExpired] = useState<number | null>(null);
+  useEffect(() => {
+    const { hideAfter } = listingWindow(checkedAt, expiresAt, Date.now());
+    const timer = window.setTimeout(() => setExpired(checkedAt), hideAfter);
+    return () => window.clearTimeout(timer);
+  }, [checkedAt, expiresAt]);
+  return expired === checkedAt ? null : <a {...props} />;
 }
