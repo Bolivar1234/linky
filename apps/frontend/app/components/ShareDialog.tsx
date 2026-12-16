@@ -1,5 +1,6 @@
 'use client';
 
+import { profileShareUrl } from './profile-share-url';
 import { CheckIcon, CopyIcon } from '@radix-ui/react-icons';
 import {
   Dialog,
@@ -26,7 +27,8 @@ export function ShareDialog({ open, onOpenChange }: ShareDialogProps) {
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState('social');
 
-  const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const currentUrl =
+    typeof window !== 'undefined' ? profileShareUrl(window.location) : '';
 
   const handleCopyToClipboard = async () => {
     try {
