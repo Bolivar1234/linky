@@ -71,12 +71,33 @@ describe('middleware host routing', () => {
 });
 
 describe('root domain homepage and app routes', () => {
-  // The homepage used to fall through to a rewrite onto the marketing app's
-  // host, which renders a soft-404 / Cloudflare 1000 while it isn't deployed.
-  it('sends the root homepage to /login', async () => {
-    const res = await middleware(request('https://abtme.nyc/?ref=ig'));
-    expect(res.status).toBe(307);
-    expect(res.headers.get('location')).toBe('https://abtme.nyc/login?ref=ig');
+  // Signed out, `/` is the homepage (app/page.tsx) with Log in / Sign up.
+  // It used to 307 everyone to /login (LINKY-14, Danny's report).
+  it('serves the homepage to signed-out visitors at the root', async () => {
+    const res = await middleware(request('https://abtme.nyc/'));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('location')).toBeNull();
+    expect(res.headers.get('x-middleware-rewrite')).toBeNull();
+  });
+
+  it.each(['__Secure-better-auth.session_token', 'better-auth.session_token'])(
+    'still sends signed-in visitors (%s) at the root on to /login',
+    async (cookie) => {
+      const res = await middleware(
+        new NextRequest('https://abtme.nyc/?ref=ig', {
+          headers: { host: 'abtme.nyc', cookie: `${cookie}=abc.def` },
+        })
+      );
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe(
+        'https://abtme.nyc/login?ref=ig'
+      );
+    }
+  );
+
+  it('leaves /e/* to the editor route', () => {
+    expect(matcher.test('/e/somebody')).toBe(false);
+    expect(matcher.test('/e')).toBe(false);
   });
 
   // /signup was rewritten to the profile route and rendered "claim this

@@ -54,10 +54,13 @@ export default async function middleware(req: NextRequest) {
 async function handleRootDomain(req: NextRequest, path: string, baseUrl: URL) {
   const searchParams = req.nextUrl.searchParams.toString();
 
-  // The homepage is the sign-in/sign-up page (signed-in users are sent on to
-  // their editor from there). Rewriting it to the marketing app made the
-  // root depend on a separate deploy and rendered a soft 404 without it.
+  // Signed out, `/` renders the homepage (app/page.tsx), served by this app
+  // so it doesn't depend on the marketing deploy. Signed in, it goes on to
+  // /login, which forwards to the editor (unchanged behaviour).
   if (path === '/') {
+    if (!hasSessionCookie(req)) {
+      return NextResponse.next();
+    }
     const login = new URL('/login', req.url);
     login.search = searchParams;
     return NextResponse.redirect(login, 307);
@@ -78,6 +81,20 @@ async function handleRootDomain(req: NextRequest, path: string, baseUrl: URL) {
   }
 
   return NextResponse.rewrite(baseUrl);
+}
+
+// better-auth's session cookie: `__Secure-` prefixed on HTTPS, bare locally.
+const SESSION_COOKIES = [
+  '__Secure-better-auth.session_token',
+  'better-auth.session_token',
+];
+
+/**
+ * Only a hint (the cookie may have expired): a stale cookie lands on /login,
+ * which shows the sign-in form when the session is no longer valid.
+ */
+function hasSessionCookie(req: NextRequest): boolean {
+  return SESSION_COOKIES.some((name) => req.cookies.has(name));
 }
 
 const SLUG_LOOKUP_TIMEOUT_MS = 1500;
