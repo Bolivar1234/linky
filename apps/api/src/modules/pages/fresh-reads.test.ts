@@ -1,6 +1,13 @@
-import { getPageBlocks, getPageLayoutById, getPageThemeById } from './service';
+import {
+  getPageBlocks,
+  getPageIdBySlugOrDomain,
+  getPageLayoutById,
+  getPageSettings,
+  getPageThemeById,
+} from './service';
 import { createApp } from '@/app';
 import { resolveClient } from '@/lib/db';
+import { getBlockById } from '@/modules/blocks/service';
 import {
   cleanupTestData,
   createTestBlock,
@@ -24,6 +31,8 @@ const suffix = randomUUID().slice(0, 8);
 let ownerId: string;
 let organizationId: string;
 let pageId: string;
+let blockId: string;
+let slug: string;
 // The pg Client class behind the test database pool (pg is not a direct
 // dependency of this package, so reach it through the pool).
 type QueryFn = (...args: unknown[]) => unknown;
@@ -46,9 +55,13 @@ beforeAll(async () => {
   organizationId = (
     await createTestOrganization({ suffix: `fresh-${suffix}`, ownerId })
   ).id;
-  pageId = (await createTestPage({ organizationId, suffix: `fresh-${suffix}` }))
-    .id;
-  await createTestBlock({ pageId, type: 'content' });
+  const created = await createTestPage({
+    organizationId,
+    suffix: `fresh-${suffix}`,
+  });
+  pageId = created.id;
+  slug = created.slug;
+  blockId = (await createTestBlock({ pageId, type: 'content' })).id;
 });
 
 afterAll(async () => {
@@ -71,6 +84,9 @@ describe('editor reads bypass the Hyperdrive query cache', () => {
     ['getPageBlocks', () => getPageBlocks(pageId)],
     ['getPageLayoutById', () => getPageLayoutById(pageId)],
     ['getPageThemeById', () => getPageThemeById(pageId)],
+    ['getPageSettings', () => getPageSettings(pageId)],
+    ['getPageIdBySlugOrDomain', () => getPageIdBySlugOrDomain(slug, '')],
+    ['getBlockById', () => getBlockById(blockId)],
   ])('%s sends only queries containing now()', async (_name, run) => {
     const selects = await sqlSentBy(run);
 

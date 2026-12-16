@@ -82,7 +82,8 @@ export async function getPageIdBySlugOrDomain(slug: string, domain: string) {
       and(
         eq(p.slug, slug),
         domain ? eq(p.customDomain, decodeURIComponent(domain)) : undefined,
-        isNull(p.deletedAt)
+        isNull(p.deletedAt),
+        freshRead()
       ),
     columns: { id: true },
   });
@@ -123,7 +124,7 @@ export async function getPagesForOrganizationId(organizationId: string) {
 export async function getPageSettings(pageId: string) {
   const row = await db.query.page.findFirst({
     where: (p, { and, eq, isNull }) =>
-      and(eq(p.id, pageId), isNull(p.deletedAt)),
+      and(eq(p.id, pageId), isNull(p.deletedAt), freshRead()),
     columns: {
       organizationId: true,
       id: true,

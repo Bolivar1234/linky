@@ -1,5 +1,5 @@
 import db from '@/lib/db';
-import { pageOwnedByUser } from '@/lib/db-predicates';
+import { freshRead, pageOwnedByUser } from '@/lib/db-predicates';
 import { isAdminUser } from '@/lib/roles';
 import { blocks, Blocks } from '@trylinky/blocks';
 import type { User } from '@trylinky/db';
@@ -8,7 +8,7 @@ import { and, type AnyColumn, count, eq, sql } from 'drizzle-orm';
 
 export async function getBlockById(blockId: string) {
   const row = await db.query.block.findFirst({
-    where: (b, { eq }) => eq(b.id, blockId),
+    where: (b, { and, eq }) => and(eq(b.id, blockId), freshRead()),
     columns: { id: true, type: true, data: true, config: true },
     with: {
       page: { columns: { organizationId: true, publishedAt: true } },
