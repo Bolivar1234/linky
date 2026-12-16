@@ -36,7 +36,8 @@ interface Props {
 // Enable touch support for drag and drop
 enableDragDropTouch();
 export function EditWrapper({ children, layoutProps }: Props) {
-  const { draggingItem, editLayoutMode, nextToAddBlock } = useEditModeContext();
+  const { draggingItem, editLayoutMode, nextToAddBlock, setNextToAddBlock } =
+    useEditModeContext();
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
@@ -90,7 +91,8 @@ export function EditWrapper({ children, layoutProps }: Props) {
   const dropInFlightRef = useRef(false);
 
   useEffect(() => {
-    if (nextToAddBlock) {
+    if (nextToAddBlock && layout && pageId && !dropInFlightRef.current) {
+      setNextToAddBlock(undefined);
       handleAddNewBlock([], nextToAddBlock, null, true);
     }
     // handleAddNewBlock is intentionally omitted: it is redefined on every
@@ -98,7 +100,7 @@ export function EditWrapper({ children, layoutProps }: Props) {
     // again - on renders where nextToAddBlock has not changed. This should
     // fire only when a new block is queued.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nextToAddBlock]);
+  }, [nextToAddBlock, layout, pageId]);
 
   // Every save failure ends here, so none of them can be silent: the user
   // gets a toast and the console gets the status for debugging.
@@ -140,6 +142,10 @@ export function EditWrapper({ children, layoutProps }: Props) {
         message:
           'The editor has not finished loading this page. Refresh and try again.',
       });
+      return;
+    }
+    if (dropInFlightRef.current) {
+      toast({ variant: 'error', title: 'Please wait for the previous block to save.' });
       return;
     }
 
@@ -207,8 +213,8 @@ export function EditWrapper({ children, layoutProps }: Props) {
         pageSlug: params.slug,
       });
 
-      if (blockResponse?.error || !blockResponse?.data?.block) {
-        reportSaveFailure('Adding a block', blockResponse?.error);
+      if (blockResponse?.error || blockResponse?.data?.block?.id !== newItemId) {
+        reportSaveFailure('Adding a block', blockResponse?.error ?? { message: 'Could not save the block. Please try again.' });
         // Roll back optimistic state so the ghost block doesn't linger.
         mutateLayout(layout, { revalidate: false });
         removePendingAdd(newItemId);
@@ -222,13 +228,19 @@ export function EditWrapper({ children, layoutProps }: Props) {
         newLayout: layoutWithNewBlock,
       });
 
-      if (layoutResponse?.error) {
-        reportSaveFailure('Saving the layout', layoutResponse.error);
+      if (
+        layoutResponse?.error ||
+        !layoutResponse?.sm?.some((item: Layout) => item.i === newItemId) ||
+        !layoutResponse?.xxs?.some((item: Layout) => item.i === newItemId)
+        ) {
+        reportSaveFailure('Saving the layout', layoutResponse?.error ?? { message: 'Could not confirm the block position. Check the refreshed page before trying again.' });
         // The block row exists but the saved layout doesn't reference it, so
         // it won't render after a reload. Roll back to the pre-drop layout so
         // the editor shows what is actually saved.
         mutateLayout(layout, { revalidate: false });
         removePendingAdd(newItemId);
+        void mutateLayout();
+        router.refresh();
         return;
       }
 
@@ -272,7 +284,7 @@ export function EditWrapper({ children, layoutProps }: Props) {
     if (dropInFlightRef.current) return;
 
     const sortAndNormalizeLayout = (layout: Layout[]) => {
-      return layout
+      return [...layout]
         .sort((a, b) => a.i.localeCompare(b.i))
         .map((obj) =>
           Object.keys(obj)
@@ -328,11 +340,12 @@ export function EditWrapper({ children, layoutProps }: Props) {
           newLayout: nextLayout,
         });
 
-        if (response?.error) {
-          reportSaveFailure('Saving the layout', response.error);
+        if (response?.error || !Array.isArray(response?.sm) || !Array.isArray(response?.xxs)) {
+          reportSaveFailure('Saving the layout', response?.error ?? { message: 'Could not save the layout. Please try again.' });
           // Snap back to the last saved layout, so the editor doesn't show
           // positions that will be gone on reload.
           mutateLayout(layout, { revalidate: false });
+          void mutateLayout();
           return;
         }
 

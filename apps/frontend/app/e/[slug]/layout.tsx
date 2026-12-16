@@ -85,8 +85,8 @@ export default async function EditorLayout(props: {
         <EditModeContextProvider>
           <RenderPageTheme pageId={page.id} />
           <FreeDowngradeDialog />
-          <TrialBanner />
           <div className={styles.shell}>
+            <TrialBanner />
             <Catalyst.StackedLayout
               navbar={<EditorNavbar slug={slug} />}
               sidebar={<EditorMobileSidebar slug={slug} />}

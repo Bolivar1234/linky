@@ -1,6 +1,7 @@
 /* The shell is a flex item of the sidebar provider's row. Without flex-1 it
    shrank to its content width (about 1060px at 1920px wide), leaving a white
    column on the right of the editor (LINKY-12). */
+/* SidebarProvider is a flex row. The editor and its banner share one column. */
 .shell {
   flex: 1 1 0%;
   min-width: 0;

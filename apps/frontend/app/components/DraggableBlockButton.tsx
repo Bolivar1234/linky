@@ -239,6 +239,19 @@ export function DraggableBlockButton({ type }: Props) {
     !!pageBlocks &&
     pageBlocks.blocks.length >= entitlements.limits.blocksPerPage;
 
+  const addOnClick = () => {
+    if (atLimit) {
+      open('blocks', 'block-picker');
+      return;
+    }
+    setNextToAddBlock({
+      i: 'tmp-block',
+      w: blockConfig.drag.w,
+      h: blockConfig.drag.h,
+      type,
+    });
+  };
+
   const content = (
     <>
       <Image
@@ -279,11 +292,7 @@ export function DraggableBlockButton({ type }: Props) {
         )}
         draggable={!atLimit}
         unselectable="on"
-        onClick={() => {
-          if (atLimit) {
-            open('blocks', 'block-picker');
-          }
-        }}
+        onClick={addOnClick}
         onDragStart={(e) => {
           if (atLimit) {
             return;
@@ -305,18 +314,7 @@ export function DraggableBlockButton({ type }: Props) {
       <button
         type="button"
         className="flex md:hidden w-full bg-[var(--glass-card)] backdrop-blur-sm rounded-md shadow-[0_0_0_1px_#2000241c,0_2px_2px_#2000240d] dark:shadow-[0_0_0_1px_#ffffff1f,0_2px_2px_#00000040] items-center justify-start text-left px-3 py-3 hover:shadow-[0_0_0_1px_#2000241c,0_10px_20px_-8px_#0000001f] dark:hover:shadow-[0_0_0_1px_#ffffff2e,0_10px_20px_-8px_#00000066] transition-shadow"
-        onClick={() => {
-          if (atLimit) {
-            open('blocks', 'block-picker');
-            return;
-          }
-          setNextToAddBlock({
-            i: 'tmp-block',
-            w: blockConfig.drag.w,
-            h: blockConfig.drag.h,
-            type,
-          });
-        }}
+        onClick={addOnClick}
       >
         {content}
       </button>
