@@ -1,4 +1,8 @@
-import { currentPageLabel, resolveEditorEntry } from './index';
+import {
+  currentPageLabel,
+  formatAnalyticsDay,
+  resolveEditorEntry,
+} from './index';
 import { describe, expect, it } from 'vitest';
 
 describe('resolveEditorEntry', () => {
@@ -62,5 +66,16 @@ describe('currentPageLabel', () => {
     expect(currentPageLabel([{ slug: 'a' }, { slug: 'vale' }], 'vale')).toBe(
       '/vale'
     );
+  });
+});
+
+describe('formatAnalyticsDay', () => {
+  it('preserves calendar dates across New York winter and summer offsets', () => {
+    expect(formatAnalyticsDay('2026-01-01')).toBe('Jan 1');
+    expect(formatAnalyticsDay('2026-07-01')).toBe('Jul 1');
+  });
+
+  it('keeps an invalid chart tick from crashing the editor', () => {
+    expect(formatAnalyticsDay('invalid')).toBe('');
   });
 });

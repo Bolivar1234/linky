@@ -247,6 +247,8 @@ export function SidebarForms() {
     return <SidebarFormsEmpty />;
   }
 
+  // Responses are newest first. The group summary predates local deletions.
+  const latestResponse = submissions[0]?.createdAt;
   const columns = deriveColumns(submissions);
   const selectedGroup = groups.find(
     (group) => group.blockId === selectedBlockId
@@ -289,9 +291,11 @@ export function SidebarForms() {
           <Catalyst.Text>
             {selectedGroup.submissionCount}{' '}
             {selectedGroup.submissionCount === 1 ? 'response' : 'responses'}
-            {selectedGroup.latestSubmissionAt &&
+            {!submissionsLoading &&
+              selectedGroup.submissionCount > 0 &&
+              latestResponse &&
               ` · latest response ${formatDistanceToNow(
-                new Date(selectedGroup.latestSubmissionAt),
+                new Date(latestResponse),
                 { addSuffix: true }
               )}`}
           </Catalyst.Text>
