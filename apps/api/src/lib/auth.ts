@@ -93,6 +93,21 @@ export function createAuth() {
         // redirectURI: `${process.env.API_BASE_URL}/api/auth/callback/tiktok`,
       },
     },
+    /**
+     * A sign-in whose email matches an existing user links to that user
+     * instead of trying to create a second one (LINKY-11: an X sign-up, then
+     * Google with the same email). Only Google is trusted to vouch for an
+     * email on its own; X and TikTok must not be added — they do not reliably
+     * return verified emails, so trusting them would let anyone who sets a
+     * victim's address on those accounts take over the victim's user.
+     * `allowDifferentEmails` stays off.
+     */
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ['google'],
+      },
+    },
     advanced: {
       database: {
         generateId: false, // Drizzle's $defaultFn fills the UUID on insert
