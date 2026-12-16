@@ -67,7 +67,11 @@ async function check(
   if (query === '?city=nyc' || query === '?city=candidate') {
     expect(res.headers.get('X-Featured-City')).toBe(query.slice(6));
   }
-  const rows = (await res.json()) as { id: string }[];
+  const rows = (await res.json()) as { id: string; expiresAt?: number }[];
+  for (const row of rows.filter((r) => pageIds.includes(r.id))) {
+    if (query === '') expect(row).not.toHaveProperty('expiresAt');
+    else expect(row.expiresAt).toBe(now + 600000);
+  }
   expect(
     rows
       .filter((r) => pageIds.includes(r.id))

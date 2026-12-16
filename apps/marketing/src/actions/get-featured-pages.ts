@@ -2,6 +2,7 @@ import { apiServerFetch } from '@/lib/api-server';
 
 type FeaturedPage = {
   id: string;
+  expiresAt: number;
   slug: string;
   headerTitle?: string | null;
   headerDescription?: string | null;
@@ -25,6 +26,8 @@ export async function getFeaturedPages(): Promise<FeaturedPage[]> {
       (p) =>
         p &&
         typeof p.id === 'string' &&
+        Number.isSafeInteger(p.expiresAt) &&
+        p.expiresAt > 0 &&
         typeof p.slug === 'string' &&
         p.slug.length > 0 &&
         (p.headerTitle == null || typeof p.headerTitle === 'string') &&

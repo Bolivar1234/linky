@@ -32,7 +32,7 @@ async function getFeaturedPagesHandler(c: Context<AppBindings>) {
   // editable metadata or infer membership from its domain or slug.
   const cities = new URL(c.req.url).searchParams.getAll('city');
   const scoped = cities.length > 0;
-  const allowed = new Map<string, Set<number>>();
+  const allowed = new Map<string, Map<number, number>>();
   if (scoped) {
     if (cities.length !== 1 || !cityName.safeParse(cities[0]).success)
       return c.json([], 200);
@@ -49,8 +49,13 @@ async function getFeaturedPagesHandler(c: Context<AppBindings>) {
         )
       )
         continue;
-      const publications = allowed.get(grant.pageId) ?? new Set<number>();
-      publications.add(Date.parse(grant.publishedAt));
+      const publications =
+        allowed.get(grant.pageId) ?? new Map<number, number>();
+      const version = Date.parse(grant.publishedAt);
+      publications.set(
+        version,
+        Math.max(publications.get(version) ?? 0, Date.parse(grant.expiresAt))
+      );
       allowed.set(grant.pageId, publications);
     }
     if (!allowed.size) return c.json([], 200);
@@ -71,12 +76,10 @@ async function getFeaturedPagesHandler(c: Context<AppBindings>) {
 
   const featuredPages = pages
     .map((featured) => {
-      if (
-        scoped &&
-        (!featured.publishedAt ||
-          !allowed.get(featured.id)?.has(featured.publishedAt.getTime()))
-      )
-        return null;
+      const expiresAt =
+        featured.publishedAt &&
+        allowed.get(featured.id)?.get(featured.publishedAt.getTime());
+      if (scoped && (!expiresAt || expiresAt <= Date.now())) return null;
       const headerBlock = featured.blocks[0];
 
       if (!headerBlock) {
@@ -86,6 +89,7 @@ async function getFeaturedPagesHandler(c: Context<AppBindings>) {
       const data = headerBlock.data as JsonObject | null;
 
       return {
+        ...(expiresAt ? { expiresAt } : {}),
         id: featured.id,
         slug: featured.slug,
         headerTitle: data?.title,

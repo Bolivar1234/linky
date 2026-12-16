@@ -1,3 +1,4 @@
+import { listingWindow } from '../src/app/explore/listing-window.ts';
 import { refreshOnReturn } from '../src/app/explore/refresh-on-return.ts';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
@@ -18,7 +19,13 @@ const { getFeaturedPages } =
   await import('../src/actions/get-featured-pages.ts');
 hooks.deregister();
 const pages = [
-  { id: 'one', slug: 'studio', headerTitle: 'Art', headerDescription: 'Demo' },
+  {
+    expiresAt: Date.now() + 300000,
+    id: 'one',
+    slug: 'studio',
+    headerTitle: 'Art',
+    headerDescription: 'Demo',
+  },
 ];
 function fixture(t, city, body = pages, status = 200) {
   const headers = city ? { 'X-Featured-City': city } : {};
@@ -38,6 +45,8 @@ test('empty NYC collection stays empty', async (t) => {
   assert.deepEqual(await getFeaturedPages(), []);
 });
 for (const [name, city, body, status] of [
+  ['missing expiry', 'nyc', [{ id: 'one', slug: 'missing' }], 200],
+  ['invalid expiry', 'nyc', [{ ...pages[0], expiresAt: 'never' }], 200],
   ['legacy global feed', null, pages, 200],
   ['wrong city', 'candidate', pages, 200],
   ['server failure', 'nyc', pages, 503],
@@ -105,4 +114,26 @@ test('background hydration waits for visibility', () => {
   assert.deepEqual(calls, ['hide']);
   visibility('visible');
   assert.deepEqual(calls, ['hide', 'refresh']);
+});
+
+test('a short grant expires ahead of routine refresh', () => {
+  assert.deepEqual(listingWindow(1000, 6000, 1400), {
+    hideAfter: 4600,
+    checkAfter: 5000,
+  });
+});
+test('visible results have a one-minute ceiling even with a slow clock', () => {
+  assert.deepEqual(listingWindow(1000, 80000, 0), {
+    hideAfter: 60000,
+    checkAfter: 55000,
+  });
+});
+test('a fast clock hides stale results without forcing a refresh loop', () => {
+  assert.deepEqual(listingWindow(1000, 90000, 70000), {
+    hideAfter: 0,
+    checkAfter: 55000,
+  });
+});
+test('past expiry offers no display time', () => {
+  assert.equal(listingWindow(3000, 2000, 3000).hideAfter, 0);
 });

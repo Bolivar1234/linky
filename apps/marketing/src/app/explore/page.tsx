@@ -25,7 +25,14 @@ export default async function ExploreLandingPage() {
           Follow a local artist, find a show or discover a new favorite spot
           through a New Yorker’s page.
         </p>
-        <FeaturedGrid>
+        <FeaturedGrid
+          checkedAt={Date.now()}
+          expiresAt={
+            pages?.length
+              ? Math.min(...pages.map((page) => page.expiresAt))
+              : null
+          }
+        >
           {pages?.map((page) => (
             <a
               key={page.id}
