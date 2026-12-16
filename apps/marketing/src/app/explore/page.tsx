@@ -29,7 +29,7 @@ export default async function ExploreLandingPage() {
             <a
               key={page.id}
               href={'/' + encodeURIComponent(page.slug)}
-              className="border-2 border-black bg-white p-6 shadow-[4px_4px_0_black] [overflow-wrap:anywhere] hover:bg-yellow-50"
+              className="border-2 border-black bg-white p-6 shadow-[4px_4px_0_black] [overflow-wrap:anywhere] hover:bg-yellow-50 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#0049b8]"
             >
               <span className="font-semibold text-[#0049b8]">@{page.slug}</span>
               <h2 className="mt-3 text-2xl font-bold">{page.headerTitle}</h2>
@@ -49,7 +49,7 @@ export default async function ExploreLandingPage() {
           )}
           <a
             href="/queens_studio_demo"
-            className="border-2 border-black bg-[#ffcb05] p-6 shadow-[4px_4px_0_black] hover:bg-yellow-300"
+            className="border-2 border-black bg-[#ffcb05] p-6 shadow-[4px_4px_0_black] hover:bg-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#0049b8]"
           >
             <span className="text-sm font-bold uppercase">
               Demo profile · Queens
@@ -59,7 +59,7 @@ export default async function ExploreLandingPage() {
           </a>
         </div>
         <a
-          className="inline-block bg-black px-6 py-4 font-bold text-white"
+          className="inline-flex min-h-12 items-center bg-black px-6 py-4 font-bold text-white underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#0049b8]"
           href="/signup"
         >
           Create your page
