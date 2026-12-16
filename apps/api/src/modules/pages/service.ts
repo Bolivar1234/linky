@@ -10,21 +10,23 @@ import {
 } from '@trylinky/common/slugs';
 import { block, page } from '@trylinky/db/schema';
 import { randomUUID } from 'crypto';
-import { and, count, desc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 type LayoutEntry = { i: string; [key: string]: unknown };
+
+function filterLayoutToWellFormedEntries(layout: unknown): LayoutEntry[] {
+  if (!Array.isArray(layout)) return [];
+  return (layout as LayoutEntry[]).filter(
+    (entry) => entry && typeof entry === 'object' && typeof entry.i === 'string'
+  );
+}
 
 function filterLayoutToBlockIds(
   layout: unknown,
   validIds: Set<string>
 ): LayoutEntry[] {
-  if (!Array.isArray(layout)) return [];
-  return (layout as LayoutEntry[]).filter(
-    (entry) =>
-      entry &&
-      typeof entry === 'object' &&
-      typeof entry.i === 'string' &&
-      validIds.has(entry.i)
+  return filterLayoutToWellFormedEntries(layout).filter((entry) =>
+    validIds.has(entry.i)
   );
 }
 
@@ -138,18 +140,57 @@ export async function getPageSettings(pageId: string) {
   return row ?? null;
 }
 
+/**
+ * The saved layout for one breakpoint, computed inside the UPDATE itself:
+ * the posted entries that are blocks on the page, in their posted order,
+ * followed by any block on the page the posted layout left out (placed at
+ * the bottom; the grid compacts it upward).
+ *
+ * Production reads go through Hyperdrive, which caches SELECT results (60s
+ * by default, plus 15s stale-while-revalidate) and does not invalidate them
+ * on writes. The old code read the page's block ids with a separate SELECT,
+ * got the list from before the block was inserted, and dropped the new block
+ * from the saved layout: the row existed but never rendered (LINKY-12).
+ * Hyperdrive never caches a write, so these subqueries see current rows.
+ * Appending missing blocks also means an editor holding a stale layout (for
+ * example after revalidating GET /layout through the same cache) cannot
+ * orphan a block by saving a move.
+ */
+function layoutForBlocksOf(entries: LayoutEntry[], pageId: string) {
+  const posted = sql`${JSON.stringify(entries)}::jsonb`;
+
+  return sql`coalesce((
+    select jsonb_agg(e.value order by e.ordinality)
+    from jsonb_array_elements(${posted}) with ordinality as e(value, ordinality)
+    where e.value->>'i' in (
+      select ${block.id} from ${block} where ${block.pageId} = ${pageId}
+    )
+  ), '[]'::jsonb) || coalesce((
+    select jsonb_agg(
+      jsonb_build_object('i', ${block.id}, 'x', 0, 'y', 10000, 'w', 12, 'h', 6)
+      order by ${block.createdAt}
+    )
+    from ${block}
+    where ${block.pageId} = ${pageId}
+      and ${block.id} not in (
+        select e.value->>'i' from jsonb_array_elements(${posted}) as e(value)
+      )
+  ), '[]'::jsonb)`;
+}
+
 export async function updatePageLayout(
   pageId: string,
   newLayout: { sm: any; xxs: any }
 ) {
-  const validIds = await getValidBlockIds(pageId);
-
-  const sm = filterLayoutToBlockIds(newLayout.sm, validIds);
-  const xxs = filterLayoutToBlockIds(newLayout.xxs, validIds);
+  const sm = filterLayoutToWellFormedEntries(newLayout.sm);
+  const xxs = filterLayoutToWellFormedEntries(newLayout.xxs);
 
   const [updatedPage] = await db
     .update(page)
-    .set({ config: sm, mobileConfig: xxs })
+    .set({
+      config: layoutForBlocksOf(sm, pageId),
+      mobileConfig: layoutForBlocksOf(xxs, pageId),
+    })
     .where(eq(page.id, pageId))
     .returning({
       id: page.id,

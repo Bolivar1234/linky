@@ -150,6 +150,42 @@ describe('deleteBlockById', () => {
     expect(updatedPage?.config).toEqual([survivingEntry]);
   });
 
+  // LINKY-12: the mobile layout kept the deleted block's entry, and the
+  // strip was a read-modify-write whose read could come from Hyperdrive's
+  // query cache. It is now one UPDATE that strips both breakpoints.
+  it('strips the entry from the mobile layout too', async () => {
+    const doomedPage = await createTestPage({
+      organizationId,
+      suffix: `blocks-svc-delete-mobile-${suffix}`,
+    });
+    pageIds.push(doomedPage.id);
+
+    const doomedBlock = await createTestBlock({
+      pageId: doomedPage.id,
+      type: 'content',
+    });
+    const survivingEntry = { i: 'unrelated-entry', x: 0, y: 1, w: 1, h: 1 };
+
+    await db
+      .update(page)
+      .set({
+        config: [{ i: doomedBlock.id, x: 0, y: 0, w: 1, h: 1 }, survivingEntry],
+        mobileConfig: [
+          survivingEntry,
+          { i: doomedBlock.id, x: 0, y: 0, w: 1, h: 1 },
+        ],
+      })
+      .where(eq(page.id, doomedPage.id));
+
+    await deleteBlockById(doomedBlock.id, ownerId);
+
+    const updatedPage = await db.query.page.findFirst({
+      where: (p, { eq }) => eq(p.id, doomedPage.id),
+    });
+    expect(updatedPage?.config).toEqual([survivingEntry]);
+    expect(updatedPage?.mobileConfig).toEqual([survivingEntry]);
+  });
+
   it('throws for a stranger and leaves the block in place', async () => {
     const doomedPage = await createTestPage({
       organizationId,
