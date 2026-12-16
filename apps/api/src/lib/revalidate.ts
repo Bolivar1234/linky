@@ -1,4 +1,5 @@
 import { captureException } from '@sentry/cloudflare';
+import { waitUntil } from 'cloudflare:workers';
 
 /**
  * Cache tags for the public page route. Must stay in sync with the tags set
@@ -36,8 +37,19 @@ const MAX_TAGS_PER_REQUEST = 20;
  * Fire-and-forget semantics: failures are reported but never thrown, so a
  * lost revalidation can never fail the mutation that triggered it. The
  * frontend's daily background revalidate is the backstop for missed calls.
+ *
+ * Callers `void` this and respond immediately, so the work is registered
+ * with the Workers `waitUntil`: without it the runtime cancels the pending
+ * subrequest once the response is sent and the public page keeps serving
+ * pre-edit content.
  */
-export async function revalidatePageCache(tags: string[]): Promise<void> {
+export function revalidatePageCache(tags: string[]): Promise<void> {
+  const work = sendRevalidation(tags);
+  waitUntil(work);
+  return work;
+}
+
+async function sendRevalidation(tags: string[]): Promise<void> {
   const frontendUrl = process.env.NEXT_PUBLIC_BASE_URL;
 
   if (!frontendUrl || tags.length === 0) {
