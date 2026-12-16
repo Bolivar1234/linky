@@ -66,3 +66,19 @@ export function uniqueById<T>(
   }
   return out;
 }
+
+/**
+ * What a click/tap on a block-picker tile does. Desktop tiles add blocks by
+ * drag only (upstream behaviour); the mobile list has no drag, so a tap adds.
+ * At the block limit either one opens the upgrade dialog instead.
+ */
+export function blockPickerClickAction({
+  surface,
+  atLimit,
+}: {
+  surface: 'desktop' | 'mobile';
+  atLimit: boolean;
+}): 'add' | 'upgrade' | 'none' {
+  if (atLimit) return 'upgrade';
+  return surface === 'mobile' ? 'add' : 'none';
+}
