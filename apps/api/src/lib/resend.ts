@@ -1,7 +1,18 @@
+import { validateEmail } from './email';
 import { config } from '@/modules/features';
 import { Resend } from 'resend';
 
-export const createResendClient = () => {
+export const createResendClient = (recipient?: string) => {
+  // Set only on an isolated test Worker. Never forward another user's
+  // login link to the test inbox. Audience writes have no recipient.
+  const testInbox = process.env.LINKY_TEST_EMAIL_ONLY;
+  if (
+    testInbox !== undefined &&
+    (!validateEmail(testInbox) || recipient !== testInbox)
+  ) {
+    return null;
+  }
+
   if (!config.resend.enabled) {
     console.info('Resend is not enabled, skipping client creation');
     return null;
