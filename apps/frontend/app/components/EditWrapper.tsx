@@ -100,13 +100,48 @@ export function EditWrapper({ children, layoutProps }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nextToAddBlock]);
 
+  // Every save failure ends here, so none of them can be silent: the user
+  // gets a toast and the console gets the status for debugging.
+  const reportSaveFailure = (
+    action: string,
+    error: { message?: string; status?: number; code?: string } | undefined
+  ) => {
+    console.error(
+      `[editor] ${action} failed` +
+        (error?.status !== undefined ? ` (HTTP ${error.status})` : ''),
+      error
+    );
+    // 402 UPGRADE_REQUIRED opens the UpgradeDialog via InternalApi's
+    // listener; don't stack a toast on top of it.
+    if (error?.code === 'UPGRADE_REQUIRED') return;
+    toast({
+      variant: 'error',
+      title: "Your change wasn't saved",
+      description: error?.message ?? 'Please try again.',
+    });
+  };
+
+  const removePendingAdd = (id: string) => {
+    setPendingAdds((prev) => {
+      const next = new Map(prev);
+      next.delete(id);
+      return next;
+    });
+  };
+
   const handleAddNewBlock = async (
     _newLayout: Layout[],
     layoutItem: any,
     _event: Event | null,
     isMobile?: boolean
   ) => {
-    if (!layout || !pageId) return;
+    if (!layout || !pageId || !Array.isArray(layout.sm)) {
+      reportSaveFailure('Adding a block', {
+        message:
+          'The editor has not finished loading this page. Refresh and try again.',
+      });
+      return;
+    }
 
     const newItemId = uuidv4();
     const blockType = isMobile ? layoutItem.type : draggingItem.type;
@@ -172,23 +207,11 @@ export function EditWrapper({ children, layoutProps }: Props) {
         pageSlug: params.slug,
       });
 
-      if (blockResponse.error) {
-        // 402 UPGRADE_REQUIRED opens the UpgradeDialog via InternalApi's
-        // listener; don't stack a toast on top of it.
-        if (blockResponse.error.code !== 'UPGRADE_REQUIRED') {
-          toast({
-            variant: 'error',
-            title: 'Something went wrong',
-            description: blockResponse.error.message,
-          });
-        }
+      if (blockResponse?.error || !blockResponse?.data?.block) {
+        reportSaveFailure('Adding a block', blockResponse?.error);
         // Roll back optimistic state so the ghost block doesn't linger.
         mutateLayout(layout, { revalidate: false });
-        setPendingAdds((prev) => {
-          const next = new Map(prev);
-          next.delete(newItemId);
-          return next;
-        });
+        removePendingAdd(newItemId);
         return;
       }
 
@@ -199,12 +222,13 @@ export function EditWrapper({ children, layoutProps }: Props) {
         newLayout: layoutWithNewBlock,
       });
 
-      if (layoutResponse.error) {
-        toast({
-          variant: 'error',
-          title: 'Something went wrong',
-          description: layoutResponse.error.message,
-        });
+      if (layoutResponse?.error) {
+        reportSaveFailure('Saving the layout', layoutResponse.error);
+        // The block row exists but the saved layout doesn't reference it, so
+        // it won't render after a reload. Roll back to the pre-drop layout so
+        // the editor shows what is actually saved.
+        mutateLayout(layout, { revalidate: false });
+        removePendingAdd(newItemId);
         return;
       }
 
@@ -217,6 +241,13 @@ export function EditWrapper({ children, layoutProps }: Props) {
       );
 
       router.refresh();
+    } catch (error) {
+      captureException(error);
+      reportSaveFailure('Adding a block', {
+        message: "We couldn't add that block",
+      });
+      mutateLayout(layout, { revalidate: false });
+      removePendingAdd(newItemId);
     } finally {
       dropInFlightRef.current = false;
     }
@@ -297,12 +328,11 @@ export function EditWrapper({ children, layoutProps }: Props) {
           newLayout: nextLayout,
         });
 
-        if (response.error) {
-          toast({
-            variant: 'error',
-            title: 'Something went wrong',
-            description: response.error.message,
-          });
+        if (response?.error) {
+          reportSaveFailure('Saving the layout', response.error);
+          // Snap back to the last saved layout, so the editor doesn't show
+          // positions that will be gone on reload.
+          mutateLayout(layout, { revalidate: false });
           return;
         }
 
@@ -318,11 +348,10 @@ export function EditWrapper({ children, layoutProps }: Props) {
         );
       } catch (error) {
         captureException(error);
-        toast({
-          variant: 'error',
-          title: 'Something went wrong',
-          description: "We couldn't update your page layout",
+        reportSaveFailure('Saving the layout', {
+          message: "We couldn't update your page layout",
         });
+        mutateLayout(layout, { revalidate: false });
       }
     }, 500);
   };
