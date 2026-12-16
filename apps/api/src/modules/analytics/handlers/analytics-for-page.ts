@@ -68,11 +68,34 @@ export async function getPageAnalyticsHandler(
     );
   }
 
+  // Analytics are served from Tinybird. A deployment without a key (or a
+  // Tinybird outage, which fetchStats swallows into null) used to answer 200
+  // with `stats: null`, which the editor dereferenced and crashed on. Answer
+  // with an explicit error code instead so the client can show a message.
+  const unavailable = () =>
+    c.json(
+      {
+        error: {
+          code: 'ANALYTICS_UNAVAILABLE',
+          message: 'Analytics are not available right now.',
+        },
+      },
+      503
+    );
+
+  if (!process.env.TINYBIRD_API_KEY) {
+    return unavailable();
+  }
+
   try {
     const [stats, topLocations] = await Promise.all([
       fetchStats(pageId),
       fetchTopLocations(pageId),
     ]);
+
+    if (!stats) {
+      return unavailable();
+    }
 
     // The old Fastify response schema listed `stats.data` and `locations` as
     // arrays of objects with an explicit property list
@@ -84,22 +107,22 @@ export async function getPageAnalyticsHandler(
     // raw rows through.
     return c.json(
       {
-        stats: stats
-          ? {
-              totals: stats.totals,
-              data: stats.data.map(
-                (row: {
-                  date: string;
-                  total_views: number;
-                  unique_visitors: number;
-                }) => ({
-                  date: row.date,
-                  total_views: row.total_views,
-                  unique_visitors: row.unique_visitors,
-                })
-              ),
-            }
-          : null,
+        stats: {
+          totals: stats.totals,
+          data: stats.data.map(
+            (row: {
+              date: string;
+              total_views: number;
+              unique_visitors: number;
+            }) => ({
+              date: row.date,
+              total_views: row.total_views,
+              unique_visitors: row.unique_visitors,
+            })
+          ),
+        },
+        // An empty list rather than null: the stats call succeeded, only the
+        // locations pipe did not, and the client renders this as a list.
         locations: Array.isArray(topLocations)
           ? topLocations.map(
               (row: { location: string; visits: number; hits: number }) => ({
@@ -108,7 +131,7 @@ export async function getPageAnalyticsHandler(
                 hits: row.hits,
               })
             )
-          : null,
+          : [],
       },
       200
     );

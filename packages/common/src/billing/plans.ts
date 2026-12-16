@@ -28,6 +28,28 @@ export interface Entitlements {
     verification: boolean;
   };
   trial: { active: boolean; daysLeft: number | null };
+  /**
+   * Whether this deployment enforces the paywall (PAYWALL_ENFORCED on the
+   * API). When false every feature is unlocked for every tier, so there is
+   * nothing to sell and upgrade prompts must stay hidden.
+   */
+  paywallEnforced: boolean;
+}
+
+/**
+ * Whether the UI should prompt this organisation to upgrade. Only a free
+ * tier on a deployment that enforces the paywall has anything to gain; with
+ * the paywall off (self-hosted, abtme.nyc) an upsell would sell features the
+ * user already has and send them into a checkout that may not be configured.
+ * Unknown (still loading / failed) entitlements never prompt.
+ */
+export function shouldOfferUpgrade(
+  entitlements:
+    | Pick<Entitlements, 'tier' | 'paywallEnforced'>
+    | null
+    | undefined
+): boolean {
+  return entitlements?.paywallEnforced === true && entitlements.tier === 'free';
 }
 
 export const UPGRADE_REQUIRED = 'UPGRADE_REQUIRED' as const;
