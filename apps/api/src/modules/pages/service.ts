@@ -1,5 +1,5 @@
 import db from '@/lib/db';
-import { userIsMemberOfOrg } from '@/lib/db-predicates';
+import { freshRead, userIsMemberOfOrg } from '@/lib/db-predicates';
 import { makeId } from '@/modules/pages/utils';
 import { captureException } from '@sentry/cloudflare';
 import { headerBlockDefaults } from '@trylinky/blocks';
@@ -34,14 +34,14 @@ async function getValidBlockIds(pageId: string): Promise<Set<string>> {
   const blocks = await db
     .select({ id: block.id })
     .from(block)
-    .where(eq(block.pageId, pageId));
+    .where(and(eq(block.pageId, pageId), freshRead()));
   return new Set(blocks.map((b) => b.id));
 }
 
 export async function getPageLayoutById(pageId: string) {
   const [row, validIds] = await Promise.all([
     db.query.page.findFirst({
-      where: (p, { eq }) => eq(p.id, pageId),
+      where: (p, { and, eq }) => and(eq(p.id, pageId), freshRead()),
       columns: {
         config: true,
         mobileConfig: true,
@@ -64,7 +64,7 @@ export async function getPageLayoutById(pageId: string) {
 export async function getPageThemeById(pageId: string) {
   const row = await db.query.page.findFirst({
     where: (p, { and, eq, isNull }) =>
-      and(eq(p.id, pageId), isNull(p.deletedAt)),
+      and(eq(p.id, pageId), isNull(p.deletedAt), freshRead()),
     columns: { publishedAt: true, organizationId: true },
     with: { theme: true },
   });
@@ -93,7 +93,7 @@ export async function getPageIdBySlugOrDomain(slug: string, domain: string) {
 export async function getPageBlocks(pageId: string) {
   const row = await db.query.page.findFirst({
     where: (p, { and, eq, isNull }) =>
-      and(eq(p.id, pageId), isNull(p.deletedAt)),
+      and(eq(p.id, pageId), isNull(p.deletedAt), freshRead()),
     columns: { organizationId: true, publishedAt: true },
     with: {
       blocks: {
