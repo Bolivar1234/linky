@@ -31,6 +31,16 @@ export default async function middleware(req: NextRequest) {
   // Create base URL once
   const baseUrl = new URL('', req.url);
 
+  // www is an alias of the root domain, not a customer custom domain:
+  // send it to the root domain so profile pages don't 404 there.
+  if (rootDomain && hostname === `www.${rootDomain}`) {
+    const target = new URL(
+      `${url.pathname}${url.search}`,
+      `${url.protocol}//${rootDomain}`
+    );
+    return NextResponse.redirect(target, 308);
+  }
+
   // Handle root domain
   if (hostname === rootDomain) {
     return handleRootDomain(req, url.pathname, baseUrl);

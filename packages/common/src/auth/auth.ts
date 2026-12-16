@@ -4,6 +4,12 @@ import {
 } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
+export {
+  DEFAULT_POST_LOGIN_PATH,
+  postLoginPath,
+  safeRedirectPath,
+} from './redirect';
+
 export const auth = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
   plugins: [organizationClient(), magicLinkClient()],
