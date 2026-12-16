@@ -1,3 +1,8 @@
+import {
+  hslColorToCss,
+  normalizeHslColor,
+  themeColorToHex,
+} from '@trylinky/common/theme';
 import { JsonValue } from '@trylinky/prisma/types';
 
 export {
@@ -54,27 +59,24 @@ export const themeFields = [
   },
 ];
 
-export type HSLColor = {
-  h: number;
-  s: number;
-  l: number;
+export type { HSLColor } from '@trylinky/common/theme';
+export {
+  normalizeHslColor,
+  resolveThemeColors,
+  themeCssVariables,
+} from '@trylinky/common/theme';
+
+/**
+ * Space-separated HSL for a stored theme colour (`"<h>deg <s>% <l>%"`), with
+ * 0..100-scale values normalised (seeded Purple/Forest store `l: 100`).
+ * Returns '' for a missing colour; RenderThemeStyle uses themeCssVariables(),
+ * which fills those gaps with readable fallbacks instead.
+ */
+export const themeColorToCssValue = (color?: JsonValue | null): string => {
+  const hsl = normalizeHslColor(color);
+  return hsl ? hslColorToCss(hsl) : '';
 };
 
-export const themeColorToCssValue = (color?: JsonValue): string => {
-  if (!color) return '';
-  const colorAsHsl = color as HSLColor;
-  return `${colorAsHsl.h}deg ${colorAsHsl.s * 100}% ${colorAsHsl.l * 100}%`;
-};
-
-export const hslToHex = ({ h, s, l }: HSLColor) => {
-  l /= 100;
-  const a = (s * Math.min(l, 1 - l)) / 100;
-  const f = (n: number) => {
-    const k = (n + h / 30) % 12;
-    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
-    return Math.round(255 * color)
-      .toString(16)
-      .padStart(2, '0'); // convert to Hex and prefix "0" if needed
-  };
-  return `#${f(0)}${f(8)}${f(4)}`;
-};
+/** `#rrggbb` for a stored theme colour (0..1 or 0..100 scale). */
+export const hslToHex = (color: unknown, fallback = '#000000') =>
+  themeColorToHex(color, fallback);

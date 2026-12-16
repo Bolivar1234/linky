@@ -23,6 +23,7 @@ import { withZodSchema } from 'formik-validator-zod';
 import { Loader2 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useSWRConfig } from 'swr';
 
 export type FormValues = {
   pageSlug: string;
@@ -39,6 +40,7 @@ export function EditPageSettingsGeneral({ initialValues, pageId }: Props) {
   const params = useParams();
   const router = useRouter();
   const { toast } = useToast();
+  const { mutate } = useSWRConfig();
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const [showVerificationDialog, setShowVerificationDialog] = useState(false);
 
@@ -74,6 +76,23 @@ export function EditPageSettingsGeneral({ initialValues, pageId }: Props) {
         }
         return;
       }
+
+      // Write the saved values into the SWR cache without revalidating: on
+      // production the API's reads go through Hyperdrive's query cache, so an
+      // immediate refetch can return the pre-save row and (enableReinitialize)
+      // reset the form to the old values, making the save look lost.
+      mutate(
+        `/pages/${pageId}/settings`,
+        (current: Record<string, unknown> | undefined) => ({
+          ...current,
+          slug: response.slug ?? values.pageSlug,
+          metaTitle: values.metaTitle,
+          publishedAt: values.published
+            ? (current?.publishedAt ?? new Date().toISOString())
+            : null,
+        }),
+        { revalidate: false }
+      );
 
       if (response.slug && response.slug !== params.slug) {
         router.push(`/e/${response.slug}/settings`);

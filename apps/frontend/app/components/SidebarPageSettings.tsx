@@ -11,7 +11,7 @@ export function SidebarPageSettings() {
   const pageId = cache.get('pageId');
 
   const { data: pageSettings } = useSWR<Partial<Page>>(
-    `/pages/${pageId}/settings`,
+    pageId ? `/pages/${pageId}/settings` : null,
     internalApiFetcher
   );
 

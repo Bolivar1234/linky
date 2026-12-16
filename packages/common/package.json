@@ -45,6 +45,10 @@
     "./editor": {
       "types": "./src/editor/index.ts",
       "default": "./src/editor/index.ts"
+    },
+    "./theme": {
+      "types": "./src/theme/index.ts",
+      "default": "./src/theme/index.ts"
     }
   }
 }
