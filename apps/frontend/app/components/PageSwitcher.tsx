@@ -46,7 +46,9 @@ export function PageSwitcher({ teamPages: teamPagesProp }: Props) {
   const { open: openUpgradeDialog } = useUpgradeDialog();
 
   const currentPage = teamPages.find((page) => page.slug === params.slug);
-  const label = currentPageLabel(teamPages, params.slug) ?? 'Create a page';
+  const label =
+    currentPageLabel(teamPages, params.slug) ??
+    (typeof params.slug === 'string' ? '/' + params.slug : 'Create a page');
 
   return (
     <>
@@ -56,8 +58,8 @@ export function PageSwitcher({ teamPages: teamPagesProp }: Props) {
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            aria-label="Select a team"
-            className="md:w-[200px] justify-between"
+            aria-label="Select a page"
+            className="max-w-[40vw] md:w-[200px] justify-between"
             id="tour-page-switcher"
           >
             <Avatar className="mr-2 h-5 w-5">
@@ -69,7 +71,7 @@ export function PageSwitcher({ teamPages: teamPagesProp }: Props) {
                 {currentPage?.slug?.slice(0, 1).toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            {label}
+            <span className="truncate">{label}</span>
             <CaretSortIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>

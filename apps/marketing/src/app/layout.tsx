@@ -96,7 +96,7 @@ export default async function RootLayout({
         />
       </body>
 
-      <Analytics />
+      {process.env.VERCEL === '1' && <Analytics />}
     </html>
   );
 }

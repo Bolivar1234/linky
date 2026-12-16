@@ -47,9 +47,8 @@ export async function POST(request: NextRequest) {
   }
 
   for (const tag of tags) {
-    // 'max' marks entries stale immediately and refreshes in the background
-    // (updateTag's read-your-own-writes form is server-action-only).
-    revalidateTag(tag, 'max');
+    // The next reader must not receive a stale copy of a withdrawn page.
+    revalidateTag(tag, { expire: 0 });
   }
 
   return new NextResponse(null, { status: 204 });

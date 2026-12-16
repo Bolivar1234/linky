@@ -1,6 +1,6 @@
 'use client';
 
-import { LoginForm, safeRedirectPath } from '@trylinky/common';
+import { LoginForm, loginCallback } from '@trylinky/common';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
@@ -8,10 +8,7 @@ export function LoginPageForm() {
   const searchParams = useSearchParams();
   const [sentTo, setSentTo] = useState<string | null>(null);
 
-  const redirectPath = safeRedirectPath(searchParams.get('redirectTo'));
-  const redirectTo = redirectPath
-    ? `${process.env.NEXT_PUBLIC_APP_URL ?? ''}${redirectPath}`
-    : undefined;
+  const redirectTo = loginCallback(searchParams.get('redirectTo'));
 
   if (sentTo) {
     return (

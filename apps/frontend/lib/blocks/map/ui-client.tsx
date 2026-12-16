@@ -1,17 +1,11 @@
 'use client';
 
 import { MapBlockConfig, mapThemes } from '@trylinky/blocks';
-import mapboxgl, { Map } from 'mapbox-gl';
+import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-// Missing token = maps not configured for this deploy. This chunk only loads
-// once a map block scrolls near the viewport, so throwing here crashed the
-// whole editor mid-scroll (LINKY-14). Render a placeholder instead.
-const accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
-if (accessToken) {
-  mapboxgl.accessToken = accessToken;
-}
+const accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN?.trim();
 
 export type Props = {
   className?: string;
@@ -19,23 +13,29 @@ export type Props = {
 
 export function MapboxMap({ className, mapTheme, coords }: Props) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const mapBoxRef = useRef<Map | null>(null);
+  const [failed, setFailed] = useState(false);
 
-  // Unknown themes fall back to the default theme object (not its string).
   const mapBoxMapTheme = mapThemes[mapTheme] ?? mapThemes.STREETS;
 
   useEffect(() => {
     const container = mapContainerRef.current;
-    if (!accessToken || !container || !coords) return;
+    if (!container || !coords || !accessToken || failed) return;
 
-    const map = new mapboxgl.Map({
-      container,
-      style: mapBoxMapTheme.value,
-      center: [coords.long, coords.lat],
-      zoom: 12,
-      interactive: false,
-    });
-    mapBoxRef.current = map;
+    let map: mapboxgl.Map;
+    try {
+      map = new mapboxgl.Map({
+        accessToken,
+        container,
+        style: mapBoxMapTheme.value,
+        center: [coords.long, coords.lat],
+        zoom: 12,
+        interactive: false,
+      });
+    } catch {
+      // WebGL can be unavailable in embedded browsers.
+      setFailed(true);
+      return;
+    }
 
     let timeoutId: number | undefined;
     const resizer = new ResizeObserver(() => {
@@ -48,11 +48,10 @@ export function MapboxMap({ className, mapTheme, coords }: Props) {
       clearTimeout(timeoutId);
       resizer.disconnect();
       map.remove();
-      mapBoxRef.current = null;
     };
-  }, [coords, mapBoxMapTheme]);
+  }, [coords, mapBoxMapTheme, failed]);
 
-  if (!accessToken) {
+  if (!accessToken || failed) {
     return (
       <div
         className={className}

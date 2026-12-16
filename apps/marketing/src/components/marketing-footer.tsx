@@ -60,7 +60,6 @@ const linkColumns = [
         label: 'What is a link in bio?',
         href: '/i/learn/what-is-a-link-in-bio',
       },
-      { label: 'Tino giveaway', href: '/i/tino' },
     ],
   },
 ];
@@ -90,7 +89,7 @@ export default function MarketingFooter() {
               your shop. One page with a .nyc address.
             </p>
             <Link
-              href="/i/auth/signup"
+              href="/signup"
               className="inline-flex w-fit rounded-sm bg-[#ffcb05] px-5 py-2.5 text-sm font-bold text-[#151515] transition-colors hover:bg-white"
             >
               Get started free

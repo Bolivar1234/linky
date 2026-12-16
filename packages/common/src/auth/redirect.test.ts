@@ -1,5 +1,5 @@
-import { postLoginPath, safeRedirectPath } from './redirect';
-import { describe, expect, it } from 'vitest';
+import { loginCallback, postLoginPath, safeRedirectPath } from './redirect';
+import { describe, expect, it, vi } from 'vitest';
 
 describe('safeRedirectPath', () => {
   it('keeps same-site paths', () => {
@@ -38,4 +38,18 @@ describe('postLoginPath', () => {
     expect(postLoginPath('/login/')).toBe('/edit');
     expect(postLoginPath('/loginhelp')).toBe('/loginhelp');
   });
+});
+
+it('returns to the frontend when only the base URL is configured', () => {
+  vi.stubEnv('NEXT_PUBLIC_APP_URL', undefined);
+  vi.stubEnv('NEXT_PUBLIC_BASE_URL', 'http://localhost:3000/');
+  try {
+    expect(loginCallback()).toBe('http://localhost:3000/edit');
+    expect(loginCallback('/new')).toBe('http://localhost:3000/new');
+    expect(loginCallback('//example.org')).toBe('http://localhost:3000/edit');
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://abtme.nyc');
+    expect(loginCallback()).toBe('https://abtme.nyc/edit');
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

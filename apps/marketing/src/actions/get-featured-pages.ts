@@ -10,9 +10,7 @@ type FeaturedPage = {
 export async function getFeaturedPages(): Promise<FeaturedPage[]> {
   const response = await apiServerFetch('/marketing/featured-pages', {
     method: 'GET',
-    next: {
-      revalidate: 600, // Revalidate every 10 minutes
-    },
+    cache: 'no-store',
   });
 
   if (!response.ok) {

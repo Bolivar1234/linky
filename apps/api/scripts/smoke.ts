@@ -8,7 +8,7 @@
  *   - the authenticated asset-upload round-trip
  *   - anything requiring a real logged-in session cookie
  *
- * Usage: pnpm smoke https://api-next.lin.ky
+ * Usage: pnpm smoke http://localhost:3001 http://localhost:3000
  */
 
 // Makes this a module rather than a script, which is what lets top-level
@@ -18,14 +18,12 @@ export {};
 const baseUrl = process.argv[2];
 
 if (!baseUrl) {
-  console.error('Usage: pnpm smoke <base-url>');
+  console.error('Usage: pnpm smoke <base-url> [frontend-origin]');
   process.exit(1);
 }
 
-// The production frontend origin. It must always be able to make credentialed
-// requests, no matter which physical Worker URL is under test — see the
-// positive-side CORS check below.
-const TRUSTED_ORIGIN = 'https://lin.ky';
+// Pass the actual frontend origin for local development or another city.
+const TRUSTED_ORIGIN = new URL(process.argv[3] ?? 'https://abtme.nyc').origin;
 
 const failures: string[] = [];
 
@@ -110,6 +108,10 @@ await check('CORS credentials the real first-party origin', async () => {
   const response = await fetch(`${baseUrl}/ping`, {
     headers: { origin: TRUSTED_ORIGIN },
   });
+  assert(
+    response.headers.get('access-control-allow-origin') === TRUSTED_ORIGIN,
+    `expected allow-origin for ${TRUSTED_ORIGIN}`
+  );
   assert(
     response.headers.get('access-control-allow-credentials') === 'true',
     `trusted origin did not receive allow-credentials (got ${response.headers.get(

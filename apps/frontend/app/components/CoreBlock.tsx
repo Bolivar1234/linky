@@ -126,7 +126,11 @@ function useContentClipping(
       observeChildren();
       measure();
     });
-    mutationObserver.observe(element, { childList: true, subtree: true });
+    mutationObserver.observe(element, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
 
     return () => {
       resizeObserver.disconnect();

@@ -12,10 +12,8 @@ import {
   AcademicCapIcon,
   Bars3Icon,
   BookOpenIcon,
-  PhotoIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
-import { LoginWidget } from '@trylinky/common';
 import {
   Button,
   cn,
@@ -29,7 +27,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 const NAV_LINKS = [
-  { href: '/i/pricing', label: 'Pricing' },
+  { href: '/i/explore', label: 'Explore NYC' },
   { href: '/i/templates', label: 'Templates' },
 ];
 
@@ -42,7 +40,6 @@ const INTEGRATIONS: { name: string; href: string; icon: StaticImageData }[] = [
 ];
 
 const RESOURCES = [
-  { href: '/i/explore', Icon: PhotoIcon, title: 'Explore' },
   { href: '/i/blog', Icon: BookOpenIcon, title: 'Blog' },
   { href: '/i/learn', Icon: AcademicCapIcon, title: 'Learn' },
 ];
@@ -68,10 +65,9 @@ export default function MarketingNavigation() {
       <a href="/edit">Dashboard →</a>
     </Button>
   ) : (
-    <LoginWidget
-      isSignup
-      trigger={<Button className={ctaClass}>Get started</Button>}
-    />
+    <Button asChild className={ctaClass}>
+      <a href="/signup">Get started</a>
+    </Button>
   );
 
   return (
@@ -199,7 +195,6 @@ export default function MarketingNavigation() {
                 {[
                   ...NAV_LINKS,
                   { href: '/i/integrations', label: 'Integrations' },
-                  { href: '/i/explore', label: 'Explore' },
                   { href: '/i/blog', label: 'Blog' },
                   { href: '/i/learn', label: 'Learn' },
                 ].map((link) => (

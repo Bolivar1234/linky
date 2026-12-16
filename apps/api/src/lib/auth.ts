@@ -2,7 +2,6 @@ import { ensureAppReviewUser, isAppReviewSignIn } from '@/lib/app-review-user';
 import db from '@/lib/db';
 import { userIsMemberOfOrg } from '@/lib/db-predicates';
 import { getTrustedOrigins } from '@/lib/origins';
-import { createContact } from '@/lib/resend';
 import { createUserInitialFlags, handleUserCreated } from '@/lib/user-created';
 import {
   sendMagicLinkEmail,
@@ -168,7 +167,7 @@ export function createAuth() {
             await handleUserCreated({ userId: user.id });
             await createUserInitialFlags(user.id);
             if (user.email) {
-              await createContact(user.email);
+              // Account creation does not imply marketing consent.
               await sendWelcomeEmail(user.email);
               await sendWelcomeFollowUpEmail(user.email);
             }

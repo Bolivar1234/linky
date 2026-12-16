@@ -29,7 +29,7 @@ export function ClaimBox() {
       size="xl"
       className="group rounded-none border-2 border-[#151515] bg-[#ffcb05] px-6 py-4 text-lg font-bold text-black shadow-[5px_5px_0_#151515] transition-transform hover:-translate-y-1 hover:bg-[#ffdb4d]"
     >
-      <a href="/i/auth/signup">
+      <a href="/signup">
         Get your free page <ArrowRightIcon className="ml-4 size-6" />
       </a>
     </Button>
@@ -63,7 +63,15 @@ export function NycHero() {
             Your next show, your booking link, your side hustle. Put it all on
             one page at <strong>abtme.nyc/you</strong>.
           </p>
-          <ClaimBox />
+          <div className="flex flex-wrap items-center gap-5">
+            <ClaimBox />
+            <a
+              className="py-3 font-bold underline underline-offset-4"
+              href="/i/explore"
+            >
+              Explore NYC
+            </a>
+          </div>
         </div>
         <figure className="relative mx-auto w-[94%] max-w-lg rotate-2 border-2 border-black bg-white p-2 shadow-[8px_8px_0_#151515]">
           <Image
@@ -532,7 +540,15 @@ export function NycCta() {
             Claim your page and have it live in minutes. Free, no credit card.
           </p>
           <div className="mx-auto mt-9 max-w-xl text-left">
-            <ClaimBox />
+            <div className="flex flex-wrap items-center gap-5">
+              <ClaimBox />
+              <a
+                className="py-3 font-bold underline underline-offset-4"
+                href="/i/explore"
+              >
+                Explore NYC
+              </a>
+            </div>
           </div>
         </div>
       </MarketingContainer>

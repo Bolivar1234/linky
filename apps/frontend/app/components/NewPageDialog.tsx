@@ -21,6 +21,7 @@ import {
 } from '@trylinky/ui';
 import { Formik, Form, FormikHelpers, useFormikContext } from 'formik';
 import { ArrowRight, Loader2 } from 'lucide-react';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useEffect, ReactNode } from 'react';
 import * as Yup from 'yup';
@@ -87,8 +88,9 @@ function useSlugAvailability(slug: string): SlugAvailability {
 function WelcomeScreen({ onNext }: { onNext: () => void }) {
   return (
     <div className="flex w-full flex-col items-center justify-center bg-linear-to-br from-slate-50 via-white to-slate-100 p-6 text-center dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
+        width={96}
+        height={96}
         src="/assets/logo.png"
         alt="abtme.nyc Logo"
         className="size-16 rounded-xl drop-shadow-lg md:size-24"
@@ -99,7 +101,6 @@ function WelcomeScreen({ onNext }: { onNext: () => void }) {
       <p className="mt-2 max-w-md text-base text-pretty text-slate-500 md:text-lg dark:text-slate-400">
         Let's build your first page together. It only takes a minute.
       </p>
-      <p className="mt-2 text-sm text-slate-400">Trusted by 3000+ creators.</p>
       <Button
         type="button"
         onClick={onNext}
@@ -196,7 +197,7 @@ function NewPageForm({
           <StepShell
             eyebrow={`Step ${themeStepNumber} of ${totalSteps}`}
             title="Pick your look"
-            description="Choose a starting theme — you can customize every detail later."
+            description="Your page goes public when you create it. Only add information you want everyone to see."
             preview={
               <PagePreview
                 pageSlug={values.pageSlug}
@@ -255,7 +256,7 @@ function NewPageForm({
           {currentStep === themeStepNumber && (
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="mr-2 size-4 animate-spin" />}
-              Create my page
+              Publish my page
             </Button>
           )}
         </div>

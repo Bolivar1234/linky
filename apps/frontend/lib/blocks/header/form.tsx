@@ -35,7 +35,7 @@ export function EditForm({
     { setSubmitting }: FormikHelpers<HeaderBlockConfig>
   ) => {
     setSubmitting(true);
-    onSave(values);
+    await onSave(values);
   };
 
   return (
@@ -128,7 +128,7 @@ export function EditForm({
             <Button type="button" variant="secondary" onClick={onClose}>
               ← Cancel
             </Button>
-            <Button type="submit">
+            <Button type="submit" disabled={isSubmitting}>
               {isSubmitting && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}

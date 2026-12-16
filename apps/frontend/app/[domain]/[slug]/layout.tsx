@@ -72,6 +72,25 @@ export default async function PageLayout(props: {
             </div>
             {children}
 
+            <div className="flex flex-wrap items-center justify-center gap-x-5 text-sm text-sys-title-primary">
+              {!page.customDomain && (
+                <a
+                  href={ROOT_URL + '/i/explore'}
+                  className="py-3 underline underline-offset-4"
+                >
+                  Explore NYC
+                </a>
+              )}
+              <a
+                className="py-3 underline underline-offset-4"
+                href={
+                  'mailto:hello@abtme.nyc?subject=' +
+                  encodeURIComponent('Report profile /' + page.slug)
+                }
+              >
+                Report profile
+              </a>
+            </div>
             <div className="w-full py-3 flex items-center justify-center">
               <Link
                 href={`${ROOT_URL}/?utm_source=page_footer&utm_campaign=${page.slug}`}

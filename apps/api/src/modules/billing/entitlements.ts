@@ -67,7 +67,8 @@ export function resolveEntitlements(
     limits: paid ? { ...PAID_LIMITS } : { ...FREE_LIMITS },
     features: {
       analytics: paid,
-      privatePages: paid,
+      // Owners must be able to take their public page offline at any tier.
+      privatePages: true,
       customDomain: paid,
       verification: paid,
     },

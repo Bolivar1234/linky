@@ -32,3 +32,10 @@ export function postLoginPath(redirectTo: string | null | undefined): string {
   }
   return path;
 }
+
+/** Both email and social sign-in must return to the frontend origin. */
+export function loginCallback(path?: string | null) {
+  const base =
+    process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_BASE_URL || '';
+  return base.replace(/\/+$/, '') + postLoginPath(path);
+}
