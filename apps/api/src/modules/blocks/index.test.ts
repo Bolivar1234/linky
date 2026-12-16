@@ -13,10 +13,9 @@ import { describe, expect, it } from 'vitest';
 // unauthenticated, so status code alone doesn't distinguish them. Their
 // *bodies* do: `getEnabledBlocksHandler` returns `c.json([], 401)`, while the
 // shadowing `getBlockHandler` throws `HTTPException(401, { message:
-// 'Unauthorized' })`, which Hono serializes as the plain-text body
-// "Unauthorized" — not valid JSON. If `/:blockId` is ever moved back above
-// `/enabled-blocks`, `response.json()` below throws a SyntaxError and this
-// test fails.
+// 'Unauthorized' })`, which the app's onError serializes as
+// `{ error: { message: 'Unauthorized' } }`. If `/:blockId` is ever moved back
+// above `/enabled-blocks`, the body below is not `[]` and this test fails.
 const env = {
   HYPERDRIVE: { connectionString: process.env.DATABASE_URL as string },
   AUTH_RATE_LIMIT: {
