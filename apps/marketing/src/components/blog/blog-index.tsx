@@ -113,6 +113,22 @@ export function BlogIndex({
       <div className="blog-wrap blog-wrap-narrow flex flex-col gap-10 pb-24 md:pb-32">
         <BlogHero page={page} pageCount={pageCount} />
 
+        {posts.length === 0 && (
+          <div className="text-center">
+            <p className="text-(--ink-soft)">
+              No posts yet. Browse our guides or meet New Yorkers on abtme.nyc.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <Link className="blog-btn blog-btn-primary" href="/i/learn">
+                Browse guides
+              </Link>
+              <Link className="blog-btn blog-btn-secondary" href="/i/explore">
+                Explore NYC
+              </Link>
+            </div>
+          </div>
+        )}
+
         {featured.length > 0 && (
           <section aria-labelledby="newest-heading">
             <h2 className="blog-eyebrow mb-3.5" id="newest-heading">
