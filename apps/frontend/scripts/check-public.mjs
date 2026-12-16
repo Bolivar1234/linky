@@ -32,6 +32,7 @@ const hero = [
   'nyc-taxi.png',
   'Your own',
   'Brooklyn',
+  'href="/login"',
   'href="/signup"',
   'href="/i/explore"',
 ];

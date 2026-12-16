@@ -8,6 +8,7 @@ const withMDX = createMDX({
 });
 
 const nextConfig: NextConfig = {
+  ...(process.env.LINKY_STANDALONE === '1' && { output: 'standalone' }),
   basePath: '/i',
   experimental: {
     manualClientBasePath: true,
