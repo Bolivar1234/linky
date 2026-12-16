@@ -60,7 +60,11 @@ export function EditForm({ onClose, blockId, blockType }: Props) {
       }
 
       await mutate(
-        { ...blockData, blockData: values, integration: blockData?.integration },
+        {
+          ...blockData,
+          blockData: values,
+          integration: blockData?.integration,
+        },
         { revalidate: false }
       );
 
