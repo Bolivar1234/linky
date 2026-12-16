@@ -83,13 +83,11 @@ export function EditBlockToolbar({ blockId, blockType }: Props) {
   };
   return (
     <>
-      <span className="isolate inline-flex rounded-full shadow-md z-40 absolute top-2 right-2 block-toolbar">
+      <span className="noDrag isolate inline-flex rounded-full shadow-md z-40 absolute top-2 right-2 block-toolbar">
         <button
           type="button"
           className="relative inline-flex items-center rounded-l-full bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-stone-100 focus:z-10"
-          onTouchStart={() => {
-            setCurrentEditingBlock({ id: blockId, type: blockType });
-          }}
+          aria-label="Edit block"
           onClick={() => {
             setCurrentEditingBlock({ id: blockId, type: blockType });
           }}
@@ -101,7 +99,7 @@ export function EditBlockToolbar({ blockId, blockType }: Props) {
           className="relative -ml-px inline-flex items-center rounded-r-full bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-stone-100 focus:z-10"
           disabled={blockType === 'header'}
           onClick={() => handleDeleteBlock(blockId, blockType)}
-          onTouchStart={() => handleDeleteBlock(blockId, blockType)}
+          aria-label="Delete block"
         >
           <TrashIcon width={16} height={16} className="text-slate-700" />
         </button>

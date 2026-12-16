@@ -59,9 +59,10 @@ export function EditForm({ onClose, blockId, blockType }: Props) {
         );
       }
 
-      mutate(values, {
-        optimisticData: values,
-      });
+      await mutate(
+        { ...blockData, blockData: values, integration: blockData?.integration },
+        { revalidate: false }
+      );
 
       toast({
         title: 'Saved!',
@@ -82,8 +83,12 @@ export function EditForm({ onClose, blockId, blockType }: Props) {
 
   const CurrentEditForm = editForms[blockType];
 
+  if (failedToLoad) return <p role="alert">Could not load this block.</p>;
+  if (!blockData) return <p role="status">Loading block…</p>;
+
   return (
     <CurrentEditForm
+      key={blockId}
       initialValues={blockData?.blockData}
       onSave={onSave}
       onClose={onClose}

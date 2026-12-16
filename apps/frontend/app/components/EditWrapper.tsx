@@ -36,7 +36,8 @@ interface Props {
 // Enable touch support for drag and drop
 enableDragDropTouch();
 export function EditWrapper({ children, layoutProps }: Props) {
-  const { draggingItem, editLayoutMode, nextToAddBlock } = useEditModeContext();
+  const { draggingItem, editLayoutMode, nextToAddBlock, setNextToAddBlock } =
+    useEditModeContext();
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
@@ -90,7 +91,8 @@ export function EditWrapper({ children, layoutProps }: Props) {
   const dropInFlightRef = useRef(false);
 
   useEffect(() => {
-    if (nextToAddBlock) {
+    if (nextToAddBlock && layout && pageId && !dropInFlightRef.current) {
+      setNextToAddBlock(undefined);
       handleAddNewBlock([], nextToAddBlock, null, true);
     }
     // handleAddNewBlock is intentionally omitted: it is redefined on every
@@ -98,7 +100,7 @@ export function EditWrapper({ children, layoutProps }: Props) {
     // again - on renders where nextToAddBlock has not changed. This should
     // fire only when a new block is queued.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nextToAddBlock]);
+  }, [nextToAddBlock, layout, pageId]);
 
   const handleAddNewBlock = async (
     _newLayout: Layout[],
@@ -107,6 +109,13 @@ export function EditWrapper({ children, layoutProps }: Props) {
     isMobile?: boolean
   ) => {
     if (!layout || !pageId) return;
+    if (dropInFlightRef.current) {
+      toast({
+        variant: 'error',
+        title: 'Please wait for the previous block to save.',
+      });
+      return;
+    }
 
     const newItemId = uuidv4();
     const blockType = isMobile ? layoutItem.type : draggingItem.type;
@@ -172,14 +181,16 @@ export function EditWrapper({ children, layoutProps }: Props) {
         pageSlug: params.slug,
       });
 
-      if (blockResponse.error) {
+      if (blockResponse?.data?.block?.id !== newItemId) {
         // 402 UPGRADE_REQUIRED opens the UpgradeDialog via InternalApi's
         // listener; don't stack a toast on top of it.
-        if (blockResponse.error.code !== 'UPGRADE_REQUIRED') {
+        if (blockResponse?.error?.code !== 'UPGRADE_REQUIRED') {
           toast({
             variant: 'error',
             title: 'Something went wrong',
-            description: blockResponse.error.message,
+            description:
+              blockResponse?.error?.message ??
+              'Could not save the block. Please try again.',
           });
         }
         // Roll back optimistic state so the ghost block doesn't linger.
@@ -199,11 +210,23 @@ export function EditWrapper({ children, layoutProps }: Props) {
         newLayout: layoutWithNewBlock,
       });
 
-      if (layoutResponse.error) {
+      if (
+        !layoutResponse?.sm?.some((item: Layout) => item.i === newItemId) ||
+        !layoutResponse?.xxs?.some((item: Layout) => item.i === newItemId)
+      ) {
+        setPendingAdds((prev) => {
+          const next = new Map(prev);
+          next.delete(newItemId);
+          return next;
+        });
+        await mutateLayout(layout, { revalidate: true });
+        router.refresh();
         toast({
           variant: 'error',
-          title: 'Something went wrong',
-          description: layoutResponse.error.message,
+          title: 'Could not confirm the block position',
+          description:
+            layoutResponse?.error?.message ??
+            'Check the refreshed page before trying again.',
         });
         return;
       }
@@ -241,7 +264,7 @@ export function EditWrapper({ children, layoutProps }: Props) {
     if (dropInFlightRef.current) return;
 
     const sortAndNormalizeLayout = (layout: Layout[]) => {
-      return layout
+      return [...layout]
         .sort((a, b) => a.i.localeCompare(b.i))
         .map((obj) =>
           Object.keys(obj)
@@ -297,11 +320,14 @@ export function EditWrapper({ children, layoutProps }: Props) {
           newLayout: nextLayout,
         });
 
-        if (response.error) {
+        if (!Array.isArray(response?.sm) || !Array.isArray(response?.xxs)) {
+          void mutateLayout();
           toast({
             variant: 'error',
             title: 'Something went wrong',
-            description: response.error.message,
+            description:
+              response?.error?.message ??
+              'Could not save the layout. Please try again.',
           });
           return;
         }
