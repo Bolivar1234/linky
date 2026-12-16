@@ -1,17 +1,35 @@
 // Lives here because apps/frontend has no test runner; exercises the
 // frontend middleware's host routing (www alias vs. custom domains).
 import { NextRequest } from 'next/server';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 let middleware: (req: NextRequest) => Promise<Response>;
+let matcher: RegExp;
 
 beforeAll(async () => {
   // The middleware reads the root domain at module load.
   process.env.NEXT_PUBLIC_ROOT_DOMAIN = 'abtme.nyc';
+  process.env.NEXT_PUBLIC_API_URL = 'https://api.abtme.nyc';
   // A non-literal specifier keeps tsc (rootDir) from pulling the app file in.
   const path = '../../../../apps/frontend/middleware';
-  middleware = (await import(/* @vite-ignore */ path)).default;
+  const mod = await import(/* @vite-ignore */ path);
+  middleware = mod.default;
+  matcher = new RegExp(`^${mod.config.matcher[0]}$`);
 });
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+/** Stub the API's slug-availability answer the middleware consults. */
+function slugAvailability(isAvailable: boolean | Error) {
+  const fetchMock = vi.fn(async () => {
+    if (isAvailable instanceof Error) throw isAvailable;
+    return Response.json({ isAvailable });
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
 
 function request(url: string) {
   return new NextRequest(url, { headers: { host: new URL(url).host } });
@@ -35,6 +53,7 @@ describe('middleware host routing', () => {
   });
 
   it('rewrites root-domain profile paths to the [domain]/[slug] route', async () => {
+    slugAvailability(false);
     const res = await middleware(request('https://abtme.nyc/somebody'));
     expect(res.headers.get('location')).toBeNull();
     expect(res.headers.get('x-middleware-rewrite')).toBe(
@@ -48,6 +67,71 @@ describe('middleware host routing', () => {
     expect(res.headers.get('x-middleware-rewrite')).toBe(
       'https://links.example.com/links.example.com/unknown'
     );
+  });
+});
+
+describe('root domain homepage and app routes', () => {
+  // The homepage used to fall through to a rewrite onto the marketing app's
+  // host, which renders a soft-404 / Cloudflare 1000 while it isn't deployed.
+  it('sends the root homepage to /login', async () => {
+    const res = await middleware(request('https://abtme.nyc/?ref=ig'));
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe('https://abtme.nyc/login?ref=ig');
+  });
+
+  // /signup was rewritten to the profile route and rendered "claim this
+  // username" with a 200.
+  it('leaves /signup to the app route instead of the profile rewrite', () => {
+    expect(matcher.test('/signup')).toBe(false);
+    expect(matcher.test('/signup/')).toBe(false);
+    expect(matcher.test('/login')).toBe(false);
+  });
+
+  it('still routes usernames that merely start with an app route', () => {
+    expect(matcher.test('/somebody')).toBe(true);
+    expect(matcher.test('/signupqueen')).toBe(true);
+  });
+});
+
+describe('unknown usernames', () => {
+  // The profile route streams its shell before notFound() runs, so in a
+  // production build an unknown username rendered the 404 card with a 200.
+  // A rewrite can't carry a 404 status, so it targets a path no route
+  // matches; Next then answers with a real 404 (checked on a prod build).
+  it('routes to an unmatched path when no page owns the slug', async () => {
+    const fetchMock = slugAvailability(true);
+    const res = await middleware(request('https://abtme.nyc/nobody-here'));
+    expect(res.headers.get('x-middleware-rewrite')).toBe(
+      'https://abtme.nyc/abtme.nyc/nobody-here/__no-such-page'
+    );
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.abtme.nyc/pages/internal/slug-availability?slug=nobody-here',
+      expect.anything()
+    );
+  });
+
+  it('renders normally when the slug is taken', async () => {
+    slugAvailability(false);
+    const res = await middleware(request('https://abtme.nyc/somebody'));
+    expect(res.status).toBe(200);
+  });
+
+  it('fails open when the API is unreachable', async () => {
+    slugAvailability(new Error('network down'));
+    const res = await middleware(request('https://abtme.nyc/somebody'));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('x-middleware-rewrite')).toBe(
+      'https://abtme.nyc/abtme.nyc/somebody'
+    );
+  });
+
+  it('does not look up nested profile paths', async () => {
+    const fetchMock = slugAvailability(true);
+    const res = await middleware(
+      request('https://abtme.nyc/somebody/opengraph-image')
+    );
+    expect(res.status).toBe(200);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

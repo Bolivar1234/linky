@@ -120,4 +120,26 @@ describe('editor reads bypass the Hyperdrive query cache', () => {
       vi.unstubAllEnvs();
     }
   });
+
+  // The frontend middleware answers 404 for a slug this says is free, so a
+  // cached "free" would 404 a page for a minute after it was created.
+  it('GET /pages/internal/slug-availability sends only queries containing now()', async () => {
+    const selects = await sqlSentBy(async () => {
+      const res = await createApp().request(
+        `/pages/internal/slug-availability?slug=${encodeURIComponent(slug)}`,
+        {},
+        {
+          HYPERDRIVE: { connectionString: process.env.DATABASE_URL },
+          AUTH_RATE_LIMIT: { limit: async () => ({ success: true }) },
+        } as never
+      );
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ isAvailable: false });
+    });
+
+    expect(selects.length).toBeGreaterThan(0);
+    for (const text of selects) {
+      expect(text).toMatch(/now\(\)/i);
+    }
+  });
 });

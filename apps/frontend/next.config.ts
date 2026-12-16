@@ -17,11 +17,9 @@ const nextConfig: NextConfig = {
   // data ('use cache' in page-actions) serves from cache, and only dynamic
   // Suspense-wrapped subtrees render per request.
   cacheComponents: true,
+  // `/` is not rewritten to the marketing app: middleware sends the root
+  // homepage to /login so it works without a marketing deploy.
   rewrites: async () => [
-    {
-      source: '/',
-      destination: `${process.env.NEXT_PUBLIC_MARKETING_URL}/i`,
-    },
     {
       source: '/sitemap.xml',
       destination: `${process.env.NEXT_PUBLIC_MARKETING_URL}/i/sitemap.xml`,
