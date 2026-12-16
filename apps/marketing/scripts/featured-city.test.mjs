@@ -1,3 +1,4 @@
+import { refreshOnReturn } from '../src/app/explore/refresh-on-return.ts';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
@@ -49,3 +50,59 @@ for (const [name, city, body, status] of [
     assert.equal(fetch.mock.callCount(), 1);
   });
 }
+
+function lifecycle(hidden = false) {
+  const doc = Object.assign(new EventTarget(), {
+    hidden,
+    visibilityState: hidden ? 'hidden' : 'visible',
+  });
+  const calls = [];
+  const win = Object.assign(new EventTarget(), {
+    location: { reload: () => calls.push('refresh') },
+  });
+  const cleanup = refreshOnReturn(doc, win, () => calls.push('hide'));
+  function visibility(state) {
+    doc.hidden = state === 'hidden';
+    doc.visibilityState = state;
+    doc.dispatchEvent(new Event('visibilitychange'));
+  }
+  function page(name, persisted = false) {
+    win.dispatchEvent(Object.assign(new Event(name), { persisted }));
+  }
+  return { calls, visibility, page, cleanup };
+}
+
+test('ordinary show and unmounted listeners cannot trigger a reload', () => {
+  const { calls, visibility, page, cleanup } = lifecycle();
+  page('pageshow');
+  page('pagehide', false);
+  visibility('visible');
+  cleanup();
+  visibility('hidden');
+  visibility('visible');
+  page('pagehide', true);
+  page('pageshow', true);
+  assert.deepEqual(calls, []);
+});
+test('tab return hides the old grid and refreshes exactly once', () => {
+  const { calls, visibility, page } = lifecycle();
+  visibility('hidden');
+  page('pagehide', true);
+  page('pageshow', true);
+  assert.deepEqual(calls, ['hide']);
+  visibility('visible');
+  page('pageshow', true);
+  assert.deepEqual(calls, ['hide', 'refresh']);
+});
+test('persisted page events suffice without a visibility event', () => {
+  const { calls, page } = lifecycle();
+  page('pagehide', true);
+  page('pageshow', true);
+  assert.deepEqual(calls, ['hide', 'refresh']);
+});
+test('background hydration waits for visibility', () => {
+  const { calls, visibility } = lifecycle(true);
+  assert.deepEqual(calls, ['hide']);
+  visibility('visible');
+  assert.deepEqual(calls, ['hide', 'refresh']);
+});
