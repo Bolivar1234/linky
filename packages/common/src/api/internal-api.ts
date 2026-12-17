@@ -200,7 +200,8 @@ export class InternalApi {
       error: {
         ...result.error,
         code: 'BLOCK_ADD_UNCONFIRMED',
-        message: 'This block may appear later. Pause editing and contact support before trying again.',
+        message:
+          'This block may appear later. Pause editing and contact support before trying again.',
       },
     };
   }
