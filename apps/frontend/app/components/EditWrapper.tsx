@@ -212,7 +212,7 @@ export function EditWrapper({ children, layoutProps }: Props) {
     });
 
     try {
-      const blockResponse = await InternalApi.post('/blocks/add', {
+      const blockResponse = await InternalApi.addBlock(String(pageId), {
         block: { id: newItemId, type: blockType },
         pageSlug: params.slug,
       });

@@ -164,6 +164,39 @@ export class InternalApi {
     return request('POST', path, body);
   }
 
+  // A dropped response can follow a committed insert. Never repeat the POST.
+  static async addBlock(
+    pageId: string,
+    input: {
+      pageSlug: string | string[] | undefined;
+      block: { id: string; type: string };
+    }
+  ) {
+    const result = await InternalApi.post('/blocks/add', input);
+    const status = result?.error?.status;
+    if (status !== 0 && !(status >= 500 && status < 600)) return result;
+
+    try {
+      const page = await InternalApi.get(
+        '/pages/' + encodeURIComponent(pageId) + '/blocks'
+      );
+      if (
+        !page?.error &&
+        page?.currentUserIsOwner === true &&
+        Array.isArray(page.blocks)
+      ) {
+        const block = page.blocks.find(
+          (b: { id: string; type: string }) =>
+            b?.id === input.block.id && b.type === input.block.type
+        );
+        if (block) return { data: { block } };
+      }
+    } catch {
+      // Keep the original save error if the confirmation read also fails.
+    }
+    return result;
+  }
+
   static put(path: string, body?: any) {
     return request('PUT', path, body);
   }

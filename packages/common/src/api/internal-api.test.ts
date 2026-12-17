@@ -115,3 +115,54 @@ describe('InternalApi.get', () => {
     );
   });
 });
+
+describe('confirming an uncertain block add', () => {
+  const block = { id: 'new-id', type: 'content' };
+  const add = () =>
+    InternalApi.addBlock('page-1', { pageSlug: 'studio', block });
+  const owned = { currentUserIsOwner: true, blocks: [block] };
+  it.each([0, 502])(
+    'confirms a committed insert after status %i without a second write',
+    async (status) => {
+      if (status) respond(status, 'Bad gateway');
+      else fetchMock.mockRejectedValueOnce(new Error('offline'));
+      respond(200, JSON.stringify(owned));
+      expect(await add()).toEqual({ data: { block } });
+      expect(fetchMock.mock.calls.map(([, opts]) => opts.method)).toEqual([
+        'POST',
+        'GET',
+      ]);
+      expect(fetchMock.mock.calls[1][0]).toMatch(/\/pages\/page-1\/blocks$/);
+    }
+  );
+  it.each([401, 402, 403, 400, 429])(
+    'keeps a definite rejection %i',
+    async (status) => {
+      respond(status, 'No');
+      expect((await add()).error.status).toBe(status);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    }
+  );
+  it.each([
+    { ...owned, currentUserIsOwner: false },
+    { ...owned, blocks: [] },
+    { ...owned, blocks: [{ ...block, type: 'header' }] },
+    { ...owned, blocks: [{ ...block, id: 'other' }] },
+    { ...owned, error: { message: 'failed' } },
+  ])('rejects an unconfirmed read %#', async (body) => {
+    respond(503, 'Unavailable');
+    respond(200, JSON.stringify(body));
+    expect((await add()).error.status).toBe(503);
+  });
+  it('keeps the original network failure if the read fails too', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockRejectedValueOnce(new Error('offline'));
+    expect((await add()).error.status).toBe(0);
+  });
+  it('does not read back a normal success', async () => {
+    respond(200, JSON.stringify({ data: { block } }));
+    expect(await add()).toEqual({ data: { block } });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
