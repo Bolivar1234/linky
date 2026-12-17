@@ -1,5 +1,5 @@
+import { DirectoryResults } from './directory-results';
 import { FeaturedGrid } from './featured-grid';
-import { FeaturedLink } from './featured-link';
 import { getFeaturedPages } from '@/actions/get-featured-pages';
 import { MarketingContainer } from '@/components/marketing-container';
 import { buildPageMetadata } from '@/lib/seo-metadata';
@@ -35,19 +35,20 @@ export default async function ExploreLandingPage() {
               : null
           }
         >
-          {pages?.map((page) => (
-            <FeaturedLink
-              key={page.id}
+          {pages && pages.length > 0 && (
+            <DirectoryResults
               checkedAt={checkedAt}
-              expiresAt={page.expiresAt}
-              href={'/' + encodeURIComponent(page.slug)}
-              className="border-2 border-black bg-white p-6 shadow-[4px_4px_0_black] [overflow-wrap:anywhere] hover:bg-yellow-50 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#0049b8]"
-            >
-              <span className="font-semibold text-[#0049b8]">@{page.slug}</span>
-              <h2 className="mt-3 text-2xl font-bold">{page.headerTitle}</h2>
-              <p className="mt-2">{page.headerDescription}</p>
-            </FeaturedLink>
-          ))}
+              pages={pages.map(
+                ({ id, slug, headerTitle, headerDescription, expiresAt }) => ({
+                  id,
+                  slug,
+                  headerTitle,
+                  headerDescription,
+                  expiresAt,
+                })
+              )}
+            />
+          )}
           {!pages && (
             <p role="status">
               The directory is temporarily unavailable. Please try again later.
