@@ -194,7 +194,15 @@ export class InternalApi {
     } catch {
       // Keep the original save error if the confirmation read also fails.
     }
-    return result;
+    // The original transaction can still commit after the confirmation read.
+    return {
+      ...result,
+      error: {
+        ...result.error,
+        code: 'BLOCK_ADD_UNCONFIRMED',
+        message: 'Wait a moment, then refresh and check the page before adding this block again.',
+      },
+    };
   }
 
   static put(path: string, body?: any) {

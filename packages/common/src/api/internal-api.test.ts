@@ -160,6 +160,20 @@ describe('confirming an uncertain block add', () => {
       .mockRejectedValueOnce(new Error('offline'));
     expect((await add()).error.status).toBe(0);
   });
+  it.each([0, 504])(
+    'warns before a manual retry when the insert may still commit (%i)',
+    async (status) => {
+      if (status) respond(status, 'Gateway timeout');
+      else fetchMock.mockRejectedValueOnce(new Error('offline'));
+      respond(200, JSON.stringify({ ...owned, blocks: [] }));
+      expect((await add()).error).toMatchObject({
+        status,
+        code: 'BLOCK_ADD_UNCONFIRMED',
+        message: expect.stringContaining('refresh and check the page'),
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    }
+  );
   it('does not read back a normal success', async () => {
     respond(200, JSON.stringify({ data: { block } }));
     expect(await add()).toEqual({ data: { block } });

@@ -119,7 +119,10 @@ export function EditWrapper({ children, layoutProps }: Props) {
     if (error?.code === 'UPGRADE_REQUIRED') return;
     toast({
       variant: 'error',
-      title: "Your change wasn't saved",
+      title:
+        error?.code === 'BLOCK_ADD_UNCONFIRMED'
+          ? "We couldn't confirm the new block"
+          : "Your change wasn't saved",
       description: error?.message ?? 'Please try again.',
     });
   };
