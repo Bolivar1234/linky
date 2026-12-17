@@ -233,7 +233,12 @@ export function DraggableBlockButton({ type }: Props) {
   const { data: pageBlocks } = useSWR<{
     blocks: { id: string }[];
     placedBlockCount?: number;
-  }>(pageId ? `/pages/${pageId}/blocks` : null, internalApiFetcher);
+  }>(pageId ? `/pages/${pageId}/blocks` : null, internalApiFetcher, {
+    // A second editor tab may have freed or claimed the last slot even
+    // when focus returns inside SWR's default five-second throttle.
+    focusThrottleInterval: 0,
+    dedupingInterval: 0,
+  });
 
   const atLimit =
     !!entitlements &&
