@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
+import { SpotifyCover } from './cover';
 import styles from './styles.module.css';
 import { fetchData } from './utils';
 import { cn } from '@trylinky/ui';
@@ -49,11 +49,7 @@ export const SpotifyPlayingNowServerUI: FunctionComponent<Props> = async ({
   return (
     <div className="flex gap-3">
       {data.imageUrl && (
-        <img
-          src={data.imageUrl}
-          className="w-16 h-16 object-cover rounded-lg"
-          alt=""
-        />
+        <SpotifyCover key={data.imageUrl} src={data.imageUrl} />
       )}
 
       <div className="flex flex-col justify-center">
