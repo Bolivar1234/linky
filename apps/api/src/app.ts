@@ -26,6 +26,7 @@ import instagramServiceRoutes from '@/modules/services/instagram';
 import spotifyServiceRoutes from '@/modules/services/spotify';
 import threadsServiceRoutes from '@/modules/services/threads';
 import tiktokServiceRoutes from '@/modules/services/tiktok';
+import sponsorsRoutes from '@/modules/sponsors';
 import themesRoutes from '@/modules/themes';
 import verificationRoutes from '@/modules/verification';
 import { captureException } from '@sentry/cloudflare';
@@ -86,6 +87,7 @@ export function createApp() {
   app.route('/marketing', marketingRoutes);
   app.route('/themes', themesRoutes);
   app.route('/reactions', reactionsRoutes);
+  app.route('/sponsors', sponsorsRoutes);
   app.route('/flags', flagsRoutes);
   app.route('/billing', billingRoutes);
   app.route('/blocks', blocksRoutes);

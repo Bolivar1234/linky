@@ -1,6 +1,7 @@
 import { MarketingContainer } from '@/components/marketing-container';
 import { BRAND_SUPPORT_EMAIL } from '@trylinky/common';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
 const GithubLogo = () => {
   return (
@@ -135,6 +136,11 @@ export default function MarketingFooter() {
           </div>
         </div>
       </MarketingContainer>
+
+      {/* Sponsor strip - active sponsors only; renders nothing when none */}
+      <Suspense fallback={null}>
+        <SponsorStrip />
+      </Suspense>
 
       {/* Tier 2 - bottom bar */}
       <div className="border-t border-white">

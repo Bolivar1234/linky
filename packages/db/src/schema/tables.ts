@@ -521,3 +521,24 @@ export const userFlag = pgTable(
       .onUpdate('cascade'),
   ]
 );
+
+/**
+ * Sponsors shown in the sponsor strip (LINKY-8). A sponsor is active while
+ * `startDate <= now < endDate`; the strip shows only active ones. `package`
+ * is free text (e.g. "gold") so new packages need no migration.
+ */
+export const sponsor = pgTable(
+  'Sponsor',
+  {
+    id: id(),
+    name: text('name').notNull(),
+    logo: text('logo').notNull(),
+    link: text('link').notNull(),
+    package: text('package').notNull(),
+    startDate: ts('startDate').notNull(),
+    endDate: ts('endDate').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('Sponsor_startDate_endDate_idx').on(t.startDate, t.endDate)]
+);
