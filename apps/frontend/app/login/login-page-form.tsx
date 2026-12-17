@@ -31,3 +31,18 @@ export function LoginPageForm() {
 
   return <LoginForm redirectTo={redirectTo} onEmailSent={setSentTo} />;
 }
+
+export function SessionRetry() {
+  return (
+    <div role="alert" className="text-center">
+      <p>We couldn’t check your sign-in status. Please try again.</p>
+      <button
+        type="button"
+        className="mt-3 min-h-12 rounded-lg bg-zinc-900 px-6 text-white"
+        onClick={() => window.location.reload()}
+      >
+        Try again
+      </button>
+    </div>
+  );
+}

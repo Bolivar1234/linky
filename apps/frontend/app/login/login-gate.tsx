@@ -1,7 +1,6 @@
-import { LoginPageForm } from './login-page-form';
-import { getSession } from '@/app/lib/auth';
+import { readOptionalSession } from '../lib/optional-session';
+import { LoginPageForm, SessionRetry } from './login-page-form';
 import { postLoginPath } from '@trylinky/common';
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 export type SearchParams = Promise<
@@ -17,11 +16,13 @@ export async function LoginGate({
 }: {
   searchParams: SearchParams;
 }) {
-  const session = await getSession({
-    fetchOptions: { headers: await headers() },
-  });
+  const session = await readOptionalSession();
 
-  if (session?.data?.user) {
+  if (!session) {
+    return <SessionRetry />;
+  }
+
+  if (session.data?.user) {
     const { redirectTo } = await searchParams;
     redirect(postLoginPath(typeof redirectTo === 'string' ? redirectTo : null));
   }

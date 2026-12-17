@@ -35,18 +35,27 @@ export function LoginForm({
     }
 
     setIsSending(true);
-    const { data, error } = await auth.signIn.magicLink({
-      email,
-      callbackURL: redirectTo,
-    });
-    setIsSending(false);
-
-    if (error || !data.status) {
+    try {
+      const { data, error } = await auth.signIn.magicLink({
+        email,
+        callbackURL: redirectTo,
+        fetchOptions: { timeout: 15000 },
+      });
+      if (error || !data?.status) {
+        toast({
+          title: "We couldn't send your sign-in link",
+          description: error?.message ?? 'Please try again.',
+        });
+        return;
+      }
+    } catch {
       toast({
-        title: "We couldn't send your sign-in link",
-        description: error?.message ?? 'Please try again.',
+        title: "We couldn't confirm your request",
+        description: 'Check your inbox before trying again.',
       });
       return;
+    } finally {
+      setIsSending(false);
     }
 
     if (onEmailSent) {

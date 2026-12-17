@@ -1,13 +1,12 @@
 import './globals.css';
+import { readOptionalSession } from './lib/optional-session';
 import './react-grid-layout.scss';
-import { getSession } from '@/app/lib/auth';
 import { PostHogIdentify, PostHogProvider } from '@/app/posthog-provider';
 import { ROOT_URL } from '@/lib/root-domain';
 import { Toaster } from '@trylinky/ui';
 import { Analytics } from '@vercel/analytics/react';
 import { Metadata } from 'next';
 import localFont from 'next/font/local';
-import { headers } from 'next/headers';
 import Script from 'next/script';
 import { Suspense } from 'react';
 
@@ -48,11 +47,9 @@ export const metadata: Metadata = {
 // lookup off the critical path of every route — public pages render their
 // shell without waiting for auth.
 async function PostHogIdentifyFromSession() {
-  const session = await getSession({
-    fetchOptions: { headers: await headers() },
-  });
+  const session = await readOptionalSession();
 
-  const sessionData = session.data;
+  const sessionData = session?.data;
   const { user } = sessionData ?? {};
 
   if (!user) {
