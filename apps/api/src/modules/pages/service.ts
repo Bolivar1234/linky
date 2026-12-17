@@ -21,7 +21,8 @@ function filterLayoutToWellFormedEntries(layout: unknown): LayoutEntry[] {
   // Keep the first position independently for each breakpoint.
   const seen = new Set<string>();
   return (layout as LayoutEntry[]).filter((entry) => {
-    if (!entry || typeof entry.i !== 'string' || seen.has(entry.i)) return false;
+    if (!entry || typeof entry.i !== 'string' || seen.has(entry.i))
+      return false;
     seen.add(entry.i);
     return true;
   });
