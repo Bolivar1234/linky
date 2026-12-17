@@ -327,7 +327,8 @@ export async function updatePageSettings({
       and(
         eq(p.id, pageId),
         isNull(p.deletedAt),
-        eq(p.organizationId, organizationId)
+        eq(p.organizationId, organizationId),
+        freshRead()
       ),
     columns: { id: true, slug: true },
   });
@@ -376,17 +377,47 @@ export async function updatePageSettings({
     }
   }
 
-  await db
-    .update(page)
-    .set({
-      metaTitle,
-      slug: pageSlug,
-      publishedAt: published ? new Date() : null,
-      // A later republish must not silently restore a withdrawn listing.
-      ...(!published ? { isFeatured: false } : {}),
-    })
-    .where(eq(page.id, current.id));
+  const updated = await db.transaction(async (tx) => {
+    const [saved] = await tx
+      .update(page)
+      .set({
+        metaTitle,
+        slug: pageSlug,
+        publishedAt: published ? new Date() : null,
+        // A later republish must not silently restore a withdrawn listing.
+        ...(!published ? { isFeatured: false } : {}),
+      })
+      .where(
+        and(
+          eq(page.id, current.id),
+          eq(page.slug, current.slug),
+          eq(page.organizationId, organizationId),
+          isNull(page.deletedAt)
+        )
+      )
+      .returning({ id: page.id });
 
+    if (!saved) return false;
+    if (current.slug !== pageSlug) {
+      // Only replace the exact starter template. An edited bio or title is creator content.
+      const original = { ...headerBlockDefaults, title: `@${current.slug}` };
+      await tx
+        .update(block)
+        .set({
+          data: sql`jsonb_set(${block.data}, '{title}', to_jsonb(${'@' + pageSlug}::text))`,
+        })
+        .where(
+          and(
+            eq(block.pageId, pageId),
+            eq(block.type, 'header'),
+            eq(block.data, original)
+          )
+        );
+    }
+    return true;
+  });
+  if (!updated)
+    return { error: { message: 'Page changed. Reload before saving again.' } };
   return { slug: pageSlug, previousSlug: current.slug };
 }
 
