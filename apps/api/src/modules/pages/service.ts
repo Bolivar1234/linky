@@ -11,7 +11,7 @@ import {
 } from '@trylinky/common/slugs';
 import { block, page } from '@trylinky/db/schema';
 import { randomUUID } from 'crypto';
-import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 
 type LayoutEntry = { i: string; [key: string]: unknown };
 
@@ -452,6 +452,11 @@ export async function updatePageSettings({
     if (current.slug !== pageSlug) {
       // Only replace the exact starter template. An edited bio or title is creator content.
       const original = { ...headerBlockDefaults, title: `@${current.slug}` };
+      const cleanStarter = {
+        ...original,
+        description: '',
+        avatar: { src: '' },
+      };
       await tx
         .update(block)
         .set({
@@ -461,7 +466,7 @@ export async function updatePageSettings({
           and(
             eq(block.pageId, pageId),
             eq(block.type, 'header'),
-            eq(block.data, original)
+            or(eq(block.data, original), eq(block.data, cleanStarter))
           )
         );
     }
