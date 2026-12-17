@@ -1,6 +1,6 @@
 {
-  "id": "51fad118-84d2-48f6-b5d7-10291303ac98",
-  "prevId": "e6f35ccf-ce7c-4593-b10d-041d82401d95",
+  "id": "490dc91d-5d71-4c78-a33e-95b691f00069",
+  "prevId": "0a34c68b-9099-432d-b540-10e82b002d16",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1039,6 +1039,30 @@
           "primaryKey": false,
           "notNull": false
         },
+        "customDomainCloudflareId": {
+          "name": "customDomainCloudflareId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "customDomainStatus": {
+          "name": "customDomainStatus",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "customDomainInfo": {
+          "name": "customDomainInfo",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "customDomainCheckedAt": {
+          "name": "customDomainCheckedAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "verifiedAt": {
           "name": "verifiedAt",
           "type": "timestamp (3)",
@@ -1213,6 +1237,79 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.PageReaction": {
+      "name": "PageReaction",
+      "schema": "",
+      "columns": {
+        "pageId": {
+          "name": "pageId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ipAddress": {
+          "name": "ipAddress",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reactionType": {
+          "name": "reactionType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "PageReaction_pageId_fkey": {
+          "name": "PageReaction_pageId_fkey",
+          "tableFrom": "PageReaction",
+          "tableTo": "Page",
+          "columnsFrom": [
+            "pageId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "PageReaction_pkey": {
+          "name": "PageReaction_pkey",
+          "columns": [
+            "pageId",
+            "ipAddress",
+            "reactionType"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
