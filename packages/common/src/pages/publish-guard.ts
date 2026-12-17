@@ -9,3 +9,11 @@ export function claimPublishAttempt(state: { current: boolean }): boolean {
   state.current = true;
   return true;
 }
+
+export function availabilityResult(
+  response: { isAvailable?: unknown; error?: unknown } | null
+) {
+  if (response?.error || typeof response?.isAvailable !== 'boolean')
+    return 'error';
+  return response.isAvailable ? 'available' : 'taken';
+}

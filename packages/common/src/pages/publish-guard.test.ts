@@ -1,4 +1,8 @@
-import { canContinueWithSlug, claimPublishAttempt } from './publish-guard';
+import {
+  availabilityResult,
+  canContinueWithSlug,
+  claimPublishAttempt,
+} from './publish-guard';
 import { describe, expect, it } from 'vitest';
 
 describe('page publishing guards', () => {
@@ -15,4 +19,12 @@ describe('page publishing guards', () => {
     state.current = false;
     expect(claimPublishAttempt(state)).toBe(true);
   });
+});
+
+it('distinguishes an unavailable API from a taken handle', () => {
+  expect(availabilityResult({ error: { status: 0 } })).toBe('error');
+  expect(availabilityResult(null)).toBe('error');
+  expect(availabilityResult({ isAvailable: 'false' })).toBe('error');
+  expect(availabilityResult({ isAvailable: false })).toBe('taken');
+  expect(availabilityResult({ isAvailable: true })).toBe('available');
 });

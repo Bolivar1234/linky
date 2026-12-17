@@ -8,8 +8,9 @@ import { captureException } from '@sentry/nextjs';
 import { InternalApi } from '@trylinky/common';
 import {
   canContinueWithSlug,
+  availabilityResult,
   claimPublishAttempt,
-} from '@trylinky/common/pages/publish-guard';
+} from '@trylinky/common/editor';
 import {
   isForbiddenSlug,
   isReservedSlug,
@@ -52,7 +53,7 @@ interface Props {
   onClose?: () => void;
 }
 
-function useSlugAvailability(slug: string): SlugAvailability {
+function useSlugAvailability(slug: string, attempt: number): SlugAvailability {
   const [status, setStatus] = useState<SlugAvailability>('idle');
 
   useEffect(() => {
@@ -70,10 +71,10 @@ function useSlugAvailability(slug: string): SlugAvailability {
     let cancelled = false;
     const timeout = setTimeout(async () => {
       try {
-        const { isAvailable } = await InternalApi.get(
+        const response = await InternalApi.get(
           `/pages/internal/slug-availability?slug=${slug}`
         );
-        if (!cancelled) setStatus(isAvailable ? 'available' : 'taken');
+        if (!cancelled) setStatus(availabilityResult(response));
       } catch (err) {
         captureException(err);
         if (!cancelled) setStatus('error');
@@ -84,7 +85,7 @@ function useSlugAvailability(slug: string): SlugAvailability {
       cancelled = true;
       clearTimeout(timeout);
     };
-  }, [slug]);
+  }, [slug, attempt]);
 
   return status;
 }
@@ -165,7 +166,8 @@ function NewPageForm({
 }) {
   const { values, errors, isSubmitting, setFieldValue } =
     useFormikContext<FormValues>();
-  const availability = useSlugAvailability(values.pageSlug);
+  const [attempt, retry] = useState(0);
+  const availability = useSlugAvailability(values.pageSlug, attempt);
 
   const totalSteps = isFreshOnboarding ? 3 : 2;
   const handleStepNumber = isFreshOnboarding ? 2 : 1;
@@ -195,6 +197,15 @@ function NewPageForm({
             }
           >
             <HandleStep availability={availability} error={errors.pageSlug} />
+            {availability === 'error' && (
+              <Button
+                type="button"
+                className="mt-2"
+                onClick={() => retry((i) => i + 1)}
+              >
+                Check again
+              </Button>
+            )}
           </StepShell>
         )}
         {currentStep === themeStepNumber && (
@@ -287,6 +298,8 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
     values: FormValues,
     { setSubmitting, setFieldError }: FormikHelpers<FormValues>
   ) => {
+    // Enter in the handle input must never skip the visibility warning.
+    if (currentStep !== (isFreshOnboarding ? 3 : 2)) return;
     if (!claimPublishAttempt(publishInFlight)) return;
     setSubmitting(true);
     try {
@@ -302,14 +315,13 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
           toast({
             variant: 'error',
             title: error.message,
-            description: error.label,
+            description:
+              error.status === 0 || error.status >= 500
+                ? 'Check your pages before trying again. Your request may have succeeded.'
+                : error.label,
           });
         }
-        if (
-          error.field === 'slug' ||
-          error.field === 'pageSlug' ||
-          error.code === 'SLUG_TAKEN'
-        ) {
+        if (error.field === 'slug' || error.field === 'pageSlug') {
           setFieldError('pageSlug', error.message);
           setCurrentStep(isFreshOnboarding ? 2 : 1);
         } else if (error.field === 'themeId') {
@@ -330,7 +342,7 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
         variant: 'error',
         title: "We couldn't publish your page",
         description:
-          'Your details are still here. Check your connection and try again.',
+          'Check your pages before trying again. Your request may have succeeded.',
       });
     } finally {
       publishInFlight.current = false;

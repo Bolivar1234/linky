@@ -124,3 +124,5 @@ export function blockPickerAvailability(
     return 'unknown';
   return count >= limit ? 'full' : 'available';
 }
+
+export * from '../pages/publish-guard';
