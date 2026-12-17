@@ -43,7 +43,7 @@ export function EditWrapper({ children, layoutProps }: Props) {
   const params = useParams();
   const { toast } = useToast();
 
-  const { cache } = useSWRConfig();
+  const { cache, mutate } = useSWRConfig();
 
   const pageId = cache.get(`pageId`);
 
@@ -273,6 +273,7 @@ export function EditWrapper({ children, layoutProps }: Props) {
         { revalidate: false }
       );
 
+      void mutate(`/pages/${pageId}/blocks`);
       if (blockResponse.data.block.config?.pendingContent) {
         toast({
           title: 'Only visible in the editor',

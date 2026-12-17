@@ -1,5 +1,6 @@
-import { privateBlock } from '../blocks/placement';
+import { pendingPlacement, privateBlock } from '../blocks/placement';
 import {
+  BlockLimitExceeded,
   checkUserHasAccessToPage,
   createNewPage,
   deletePage,
@@ -13,7 +14,7 @@ import {
 } from './service';
 import type { AppBindings } from '@/env';
 import db from '@/lib/db';
-import { userIsMemberOfOrg } from '@/lib/db-predicates';
+import { freshRead, userIsMemberOfOrg } from '@/lib/db-predicates';
 import { createPosthogClient } from '@/lib/posthog';
 import {
   pageIdCacheTag,
@@ -199,18 +200,37 @@ const updatePageLayoutHandlers = updatePageLayoutFactory.createHandlers(
     const posthog = createPosthogClient();
     const pageId = c.req.param('pageId');
 
-    const userHasAccess = await checkUserHasAccessToPage(
-      pageId,
+    const target = await db.query.page.findFirst({
+      columns: { organizationId: true },
+      where: (p, { and, eq, isNull }) =>
+        and(
+          eq(p.id, pageId),
+          isNull(p.deletedAt),
+          userIsMemberOfOrg(p.organizationId, session.user.id),
+          freshRead()
+        ),
+    });
+    if (!target?.organizationId) return c.json({}, 403);
+    const { newLayout } = c.req.valid('json');
+    const entitlements = await getEntitlementsForOrganization(
+      target.organizationId,
       session.user.id
     );
-
-    if (!userHasAccess) {
-      return c.json({}, 403);
+    let updatedPage;
+    try {
+      updatedPage = await updatePageLayout(
+        pageId,
+        newLayout,
+        entitlements.limits.blocksPerPage
+      );
+    } catch (error) {
+      if (!(error instanceof BlockLimitExceeded)) throw error;
+      return upgradeRequired(c, 'blocks', {
+        organizationId: target.organizationId,
+        userId: session.user.id,
+        tier: entitlements.tier,
+      });
     }
-
-    const { newLayout } = c.req.valid('json');
-
-    const updatedPage = await updatePageLayout(pageId, newLayout);
 
     void revalidatePageCache([pageIdCacheTag(pageId)]);
 
@@ -315,6 +335,12 @@ async function getPageBlocksHandler(
       blocks: currentUserIsOwner
         ? page.blocks
         : page.blocks.filter((b) => !privateBlock(b)),
+      ...(currentUserIsOwner
+        ? {
+            placedBlockCount: page.blocks.filter((b) => !pendingPlacement(b))
+              .length,
+          }
+        : {}),
       currentUserIsOwner,
     },
     200

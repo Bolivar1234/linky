@@ -181,9 +181,12 @@ function layoutForBlocksOf(entries: LayoutEntry[], pageId: string) {
   ), '[]'::jsonb)`;
 }
 
+export class BlockLimitExceeded extends Error {}
+
 export async function updatePageLayout(
   pageId: string,
-  newLayout: { sm: any; xxs: any }
+  newLayout: { sm: any; xxs: any },
+  blockLimit?: number
 ) {
   const sm = filterLayoutToWellFormedEntries(newLayout.sm);
   const xxs = filterLayoutToWellFormedEntries(newLayout.xxs);
@@ -194,7 +197,14 @@ export async function updatePageLayout(
   const placed = sm.map((entry) => entry.i).filter((id) => mobile.has(id));
   return db.transaction(async (tx) => {
     if (placed.length) {
+      // Serialize confirmations on this page. The add endpoint is only a
+      // preflight: two tabs can both reserve the last slot.
       await tx
+        .select({ id: page.id })
+        .from(page)
+        .where(eq(page.id, pageId))
+        .for('update');
+      const confirmed = await tx
         .update(block)
         .set({ config: sql`${block.config} - 'pendingPlacement'` })
         .where(
@@ -203,7 +213,19 @@ export async function updatePageLayout(
             inArray(block.id, placed),
             sql`${block.config}->>'pendingPlacement' = 'true'`
           )
-        );
+        )
+        .returning({ id: block.id });
+      // Over-limit pages may still be rearranged. Only a new placement
+      // consumes capacity, including placed but unedited templates.
+      if (confirmed.length && blockLimit !== undefined) {
+        const [usage] = await tx
+          .select({ total: count() })
+          .from(block)
+          .where(
+            and(eq(block.pageId, pageId), isPlaced(block.config), freshRead())
+          );
+        if (usage.total > blockLimit) throw new BlockLimitExceeded();
+      }
     }
     const [updatedPage] = await tx
       .update(page)

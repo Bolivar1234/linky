@@ -1,4 +1,4 @@
-import { privateBlock } from './placement';
+import { isPlaced, privateBlock } from './placement';
 import {
   checkUserHasAccessToBlock,
   createBlock,
@@ -10,7 +10,11 @@ import {
 } from './service';
 import type { AppBindings } from '@/env';
 import db from '@/lib/db';
-import { blockOwnedByUser, userIsMemberOfOrg } from '@/lib/db-predicates';
+import {
+  freshRead,
+  blockOwnedByUser,
+  userIsMemberOfOrg,
+} from '@/lib/db-predicates';
 import { createPosthogClient } from '@/lib/posthog';
 import {
   blockCacheTag,
@@ -108,10 +112,13 @@ const postCreateBlockHandlers = addBlockFactory.createHandlers(
         and(
           isNull(p.deletedAt),
           eq(p.slug, pageSlug),
+          freshRead(),
           eq(p.organizationId, session.activeOrganizationId),
           userIsMemberOfOrg(p.organizationId, session.user.id)
         ),
-      with: { blocks: { columns: { id: true } } },
+      with: {
+        blocks: { where: (b) => isPlaced(b.config), columns: { id: true } },
+      },
     });
 
     if (!target) {

@@ -137,3 +137,81 @@ describe('free plan limits', () => {
     expect(response.status).toBe(200);
   });
 });
+
+describe('placement quota', () => {
+  it('ignores unconfirmed inserts but allows only one concurrent final slot', async () => {
+    vi.stubEnv('PAYWALL_ENFORCED', 'true');
+    const fixture = await createTestPage({
+      organizationId,
+      suffix: 'race-' + suffix,
+    });
+    try {
+      const ids: string[] = [];
+      for (let i = 0; i < 5; i++) {
+        const b = await createTestBlock({
+          pageId: fixture.id,
+          type: i === 0 ? 'header' : 'content',
+        });
+        ids.push(b.id);
+      }
+      const app = createApp();
+      const post = (path: string, data: object) =>
+        app.request(
+          path,
+          {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(data),
+          },
+          testEnv(session())
+        );
+      const root = '/pages/' + fixture.id;
+      const add = (id: string) =>
+        post('/blocks/add', {
+          block: { id, type: 'content' },
+          pageSlug: fixture.slug,
+        });
+      const save = (list: string[]) => {
+        const items = list.map((i, y) => ({ i, x: 0, y, w: 12, h: 6 }));
+        return post(root + '/layout', { newLayout: { sm: items, xxs: items } });
+      };
+      const usage = async () => {
+        const response = await app.request(
+          root + '/blocks',
+          {},
+          testEnv(session())
+        );
+        return response.json() as Promise<{
+          placedBlockCount: number;
+          blocks: { config: { pendingPlacement?: boolean } }[];
+        }>;
+      };
+      const first = randomUUID(),
+        second = randomUUID();
+      expect((await add(first)).status).toBe(200);
+      expect((await usage()).placedBlockCount).toBe(5);
+      expect((await add(second)).status).toBe(200);
+      expect((await save([...ids, first, second])).status).toBe(402);
+      expect((await usage()).placedBlockCount).toBe(5);
+      const replies = await Promise.all([
+        save([...ids, first]),
+        save([...ids, second]),
+      ]);
+      expect(replies.map((r) => r.status).sort()).toEqual([200, 402]);
+      const denied = replies.find((r) => r.status === 402)!;
+      expect(await denied.json()).toMatchObject({
+        error: { feature: 'blocks', code: 'UPGRADE_REQUIRED' },
+      });
+      const result = await usage();
+      expect(result.placedBlockCount).toBe(6);
+      expect(
+        result.blocks.filter((b) => b.config.pendingPlacement)
+      ).toHaveLength(1);
+      expect((await add(randomUUID())).status).toBe(402);
+      const winner = replies[0].status === 200 ? first : second;
+      expect((await save([winner, ...ids])).status).toBe(200);
+    } finally {
+      await cleanupTestData({ pageIds: [fixture.id] });
+    }
+  });
+});

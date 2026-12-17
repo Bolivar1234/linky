@@ -230,15 +230,16 @@ export function DraggableBlockButton({ type }: Props) {
   const { open } = useUpgradeDialog();
   const { cache } = useSWRConfig();
   const pageId = cache.get('pageId') as string | undefined;
-  const { data: pageBlocks } = useSWR<{ blocks: { id: string }[] }>(
-    pageId ? `/pages/${pageId}/blocks` : null,
-    internalApiFetcher
-  );
+  const { data: pageBlocks } = useSWR<{
+    blocks: { id: string }[];
+    placedBlockCount?: number;
+  }>(pageId ? `/pages/${pageId}/blocks` : null, internalApiFetcher);
 
   const atLimit =
     !!entitlements &&
     !!pageBlocks &&
-    pageBlocks.blocks.length >= entitlements.limits.blocksPerPage;
+    (pageBlocks.placedBlockCount ?? pageBlocks.blocks.length) >=
+      entitlements.limits.blocksPerPage;
 
   // Desktop tiles add by drag only (upstream behaviour, restored for
   // LINKY-14); the mobile list has no drag, so a tap adds the block.
