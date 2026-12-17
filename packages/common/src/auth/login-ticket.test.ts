@@ -38,7 +38,22 @@ it('prevents native submission before the sign-in handlers are ready', () => {
   const fieldset = html.split('</fieldset>')[0];
   expect(fieldset).toMatch(/<fieldset[^>]*disabled=""/);
   expect(fieldset).toContain('aria-busy="true"');
+  expect(fieldset).toContain('aria-label="Sign in options"');
   expect(fieldset).toContain('type="email"');
   expect(fieldset).toContain('type="submit"');
-  expect(html).toContain('Enable JavaScript to sign in.');
+  expect(fieldset).not.toContain('<noscript>');
+});
+
+it('shows the JavaScript fallback outside the streamed form on login and signup', () => {
+  for (const mode of ['login', 'signup'] as const) {
+    const html = renderToStaticMarkup(createElement(LoginTicket, { mode }));
+    expect(html).toContain('<noscript>Enable JavaScript to sign in.</noscript>');
+  }
+});
+
+it('does not show the JavaScript sign-in fallback on the verify screen', () => {
+  const html = renderToStaticMarkup(
+    createElement(LoginTicket, { mode: 'verify' })
+  );
+  expect(html).not.toContain('<noscript>');
 });

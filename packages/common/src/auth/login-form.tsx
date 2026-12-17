@@ -73,9 +73,9 @@ export function LoginForm({
     <fieldset
       disabled={!ready}
       aria-busy={!ready}
+      aria-label="Sign in options"
       className="min-w-0 flex flex-col gap-2 w-full"
     >
-      <noscript>Enable JavaScript to sign in.</noscript>
       <form onSubmit={handleEmailSubmit}>
         <Input
           type="email"
@@ -174,6 +174,9 @@ export function LoginTicket({
               </a>
               .
             </p>
+          )}
+          {(signingIn || (!signingIn && !verifying)) && (
+            <noscript>Enable JavaScript to sign in.</noscript>
           )}
           {children && (
             <div className="mt-5 [&_input]:h-12 [&_input]:rounded-none [&_input]:border-2 [&_input]:border-[#151515] [&_input]:bg-white [&_input]:text-base [&_button]:min-h-11 [&_button]:rounded-none [&_button]:font-bold [&_form_button]:bg-[#ffcb05] [&_form_button]:text-base [&_form_button]:text-[#151515] [&_form_button:hover]:bg-[#ffd942] [&_button]:border [&_button]:border-[#151515]">
