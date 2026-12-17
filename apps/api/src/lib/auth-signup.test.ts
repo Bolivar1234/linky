@@ -1,6 +1,10 @@
 import { createApp } from '@/app';
 import db from '@/lib/db';
 import { createContact } from '@/lib/resend';
+import {
+  sendWelcomeEmail,
+  sendWelcomeFollowUpEmail,
+} from '@/modules/notifications/service';
 import { testEnv } from '@/test/env';
 import {
   account,
@@ -146,6 +150,9 @@ describe('magic-link sign-up', () => {
       .where(eq(user.email, email));
 
     expect(createContact).not.toHaveBeenCalled();
+    expect(sendWelcomeEmail).toHaveBeenCalledTimes(1);
+    expect(sendWelcomeEmail).toHaveBeenCalledWith(email);
+    expect(sendWelcomeFollowUpEmail).not.toHaveBeenCalled();
     expect(memberships).toHaveLength(1);
     expect(body.session.activeOrganizationId).toBe(
       memberships[0].organizationId

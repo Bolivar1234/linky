@@ -24,6 +24,7 @@ const suffix = randomUUID().slice(0, 8);
 let ownerId: string;
 let strangerId: string;
 let organizationId: string;
+let strangerOrganizationId: string;
 let themeId: string;
 
 // Ids of every page/theme this file creates, gathered as tests run so
@@ -38,6 +39,12 @@ beforeAll(async () => {
   organizationId = (
     await createTestOrganization({ suffix: `pages-svc-${suffix}`, ownerId })
   ).id;
+  strangerOrganizationId = (
+    await createTestOrganization({
+      suffix: `pages-svc-stranger-${suffix}`,
+      ownerId: strangerId,
+    })
+  ).id;
   const theme = await createTestTheme({ createdById: ownerId, organizationId });
   themeId = theme.id;
   themeIds.push(themeId);
@@ -46,7 +53,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await cleanupTestData({
     pageIds,
-    organizationIds: [organizationId],
+    organizationIds: [organizationId, strangerOrganizationId],
     userIds: [ownerId, strangerId],
     themeIds,
   });
@@ -85,6 +92,33 @@ describe('createNewPage', () => {
     expect((createdPage.mobileConfig as Array<{ i: string }>)[0].i).toBe(
       headerBlockId
     );
+  });
+
+  it('prevents another user from claiming an existing handle', async () => {
+    const slug = `pages_svc_other_owner_${suffix}`;
+    const first = await createNewPage({ slug, themeId, organizationId });
+    expect(first).toEqual({ slug });
+    const [ownedPage] = await db.select().from(page).where(eq(page.slug, slug));
+    pageIds.push(ownedPage.id);
+
+    const second = await createNewPage({
+      slug,
+      themeId,
+      organizationId: strangerOrganizationId,
+    });
+
+    expect(second).toEqual({
+      error: {
+        message: 'Page with this slug already exists',
+        field: 'pageSlug',
+      },
+    });
+    const [stillOwned] = await db
+      .select()
+      .from(page)
+      .where(eq(page.slug, slug));
+    expect(stillOwned.id).toBe(ownedPage.id);
+    expect(stillOwned.organizationId).toBe(organizationId);
   });
 
   it('returns an error object for a slug that already exists', async () => {

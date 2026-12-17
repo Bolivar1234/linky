@@ -17,11 +17,13 @@ export const metadata = buildPageMetadata({
 export default async function PricingPage() {
   const headersList = await headers();
 
-  const session = await auth.getSession({
-    fetchOptions: {
-      headers: headersList,
-    },
-  });
+  // An unavailable session is different from a confirmed anonymous visitor.
+  const session = await auth
+    .getSession({
+      fetchOptions: { headers: headersList, signal: AbortSignal.timeout(5000) },
+    })
+    .catch(() => null);
+  const isLoggedIn = !session || session.error ? null : !!session.data?.session;
 
   return (
     <div className="min-h-screen bg-white">
@@ -47,7 +49,16 @@ export default async function PricingPage() {
 
       {/* Plans */}
       <section className="py-16 md:py-20">
-        <PricingTable isLoggedIn={!!session?.data?.session} showFree />
+        {isLoggedIn === null && (
+          <p role="status" className="mb-6 text-center">
+            We couldn’t check your account. To choose a plan,{' '}
+            <a className="underline" href="/i/pricing">
+              try again
+            </a>
+            .
+          </p>
+        )}
+        <PricingTable isLoggedIn={isLoggedIn} showFree />
         <p className="mt-10 text-center text-sm text-zinc-400">
           No credit card to start · Cancel anytime · Your page stays live on
           every plan

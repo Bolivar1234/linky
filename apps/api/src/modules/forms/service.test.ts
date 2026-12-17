@@ -5,7 +5,7 @@ import {
   listSubmissions,
   submitFormResponse,
 } from './service';
-import db from '@/lib/db';
+import db, { runWithDb } from '@/lib/db';
 import {
   cleanupTestData,
   createTestBlock,
@@ -13,8 +13,9 @@ import {
   createTestPage,
   createTestUser,
 } from '@/test/fixtures';
+import { createDb } from '@trylinky/db';
 import { block, formSubmission } from '@trylinky/db/schema';
-import { count, eq } from 'drizzle-orm';
+import { count, eq, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -159,6 +160,41 @@ describe('submitFormResponse', () => {
     });
     expect(unknownField.status).toBe('invalid');
   });
+
+  it.each(['America/New_York', 'Asia/Tokyo'])(
+    'counts only the last hour in the %s database session',
+    async (zone) => {
+      const form = await createTestBlock({
+        pageId,
+        type: 'form',
+        data: testFormConfig,
+      });
+      const url = new URL(process.env.DATABASE_URL!);
+      url.searchParams.set('options', '-c timezone=' + zone);
+      const client = createDb({ connectionString: url.toString() });
+      try {
+        await runWithDb(client.db, async () => {
+          const submit = () =>
+            submitFormResponse({
+              blockId: form.id,
+              answers: { 'f-email': 'sample@example.com' },
+              honeypot: '',
+              ipAddress: IP,
+            });
+          for (let i = 0; i < 5; i++)
+            expect((await submit()).status).toBe('ok');
+          expect((await submit()).status).toBe('rate-limited');
+          await db
+            .update(formSubmission)
+            .set({ createdAt: sql`CURRENT_TIMESTAMP - interval '2 hours'` })
+            .where(eq(formSubmission.blockId, form.id));
+          expect((await submit()).status).toBe('ok');
+        });
+      } finally {
+        await client.close();
+      }
+    }
+  );
 
   it('rate limits the 6th submission from one IP within an hour', async () => {
     // Use a dedicated block so submissions from other tests don't count.

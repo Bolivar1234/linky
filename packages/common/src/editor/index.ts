@@ -83,6 +83,18 @@ export function blockPickerClickAction({
   return surface === 'mobile' ? 'add' : 'none';
 }
 
+// Tinybird returns a calendar day, not an instant in the viewer's time zone.
+const analyticsDay = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+export function formatAnalyticsDay(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : analyticsDay.format(date);
+}
+
 /** A pending or failed refresh can leave stale data in SWR. Never sell an upgrade on it. */
 export function blockPickerAvailability(
   page: { blocks?: unknown; placedBlockCount?: unknown } | undefined,

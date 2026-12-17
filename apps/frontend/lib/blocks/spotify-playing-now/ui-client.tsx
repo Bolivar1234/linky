@@ -17,7 +17,10 @@ export const SpotifyPlayingNow: FunctionComponent<BlockProps> = ({
       {...otherProps}
     >
       <Suspense fallback={<LoadingState />}>
-        <SpotifyPlayingNowServerUI blockId={blockId} />
+        <SpotifyPlayingNowServerUI
+          blockId={blockId}
+          isEditable={otherProps.isEditable}
+        />
       </Suspense>
     </CoreBlock>
   );
