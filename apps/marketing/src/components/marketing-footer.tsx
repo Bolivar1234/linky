@@ -1,4 +1,5 @@
 import { MarketingContainer } from '@/components/marketing-container';
+import { BRAND_SUPPORT_EMAIL } from '@trylinky/common';
 import Link from 'next/link';
 
 const GithubLogo = () => {
@@ -138,11 +139,20 @@ export default function MarketingFooter() {
       {/* Tier 2 - bottom bar */}
       <div className="border-t border-white">
         <MarketingContainer>
-          <div className="flex flex-col items-center justify-between gap-4 py-8 sm:flex-row">
+          <div className="flex flex-col items-center justify-between gap-4 py-8 lg:flex-row">
             <span className="text-xs text-zinc-300">
               © {new Date().getFullYear()} abtme.nyc · Made in New York City
             </span>
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              <a
+                href={`mailto:${BRAND_SUPPORT_EMAIL}?subject=Profile%20report`}
+                className="inline-flex min-h-11 flex-wrap items-center justify-center gap-x-1 text-sm text-zinc-300 hover:text-[#ffcb05]"
+              >
+                <span>Report a profile</span>
+                <span className="underline underline-offset-4">
+                  {BRAND_SUPPORT_EMAIL}
+                </span>
+              </a>
               {legalLinks.map((link) => (
                 <Link
                   key={link.label}

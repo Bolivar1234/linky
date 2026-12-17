@@ -1,3 +1,4 @@
+import { spotifyArtwork } from './artwork';
 import { decrypt, encrypt } from '@/lib/encrypt';
 import prisma from '@/lib/prisma';
 import { captureException, captureMessage } from '@sentry/nextjs';
@@ -150,7 +151,7 @@ const fetchSpotifyData = async (
       return {
         artistName: track?.artists?.[0]?.name,
         name: track?.name,
-        imageUrl: track?.album?.images?.[2]?.url,
+        imageUrl: spotifyArtwork(track?.album?.images),
         hyperlink: track?.external_urls?.spotify,
         isPlayingNow,
       };

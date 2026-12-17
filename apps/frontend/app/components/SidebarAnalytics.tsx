@@ -1,5 +1,6 @@
 import { useUpgradeDialog } from '@/app/components/UpgradeDialog';
 import { internalApiFetcher } from '@trylinky/common';
+import { formatAnalyticsDay } from '@trylinky/common/editor';
 import {
   ChartConfig,
   ChartContainer,
@@ -17,14 +18,14 @@ import { useSWRConfig } from 'swr';
 
 const dataPoints = [
   {
-    name: 'Unique visitors',
+    name: 'Daily unique visitors (sum)',
     key: 'unique_visitors',
-    description: 'Showing unique visitors for the last 7 days',
+    description: 'Returning visitors count once on each day they visit.',
   },
   {
     name: 'Page views',
     key: 'total_views',
-    description: 'Showing total views for the last 7 days',
+    description: 'Total views across the dates shown.',
   },
 ];
 
@@ -169,13 +170,7 @@ export function SidebarAnalytics() {
                         tickLine={false}
                         axisLine={false}
                         tickMargin={8}
-                        tickFormatter={(value) => {
-                          const date = new Date(value);
-                          return date.toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                          });
-                        }}
+                        tickFormatter={formatAnalyticsDay}
                       />
                       <ChartTooltip
                         cursor={false}

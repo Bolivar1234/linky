@@ -112,7 +112,8 @@ export function PricingTable({
   onComplete,
   showFree = false,
 }: {
-  isLoggedIn: boolean;
+  /** Null keeps prices visible without offering actions during a session outage. */
+  isLoggedIn: boolean | null;
   onComplete?: () => void;
   showFree?: boolean;
 }) {
@@ -471,7 +472,11 @@ export function PricingTable({
                 </div>
 
                 <div className="mt-6">
-                  {isLoggedIn ? (
+                  {isLoggedIn === null ? (
+                    <Button disabled size="lg" className="w-full rounded-full">
+                      Plan selection unavailable
+                    </Button>
+                  ) : isLoggedIn ? (
                     tierButton
                   ) : (
                     <LoginWidget
@@ -521,7 +526,8 @@ export function PricingTable({
         })}
       </div>
 
-      {subscriptionData?.status &&
+      {isLoggedIn &&
+        subscriptionData?.status &&
         !subscriptionData?.isTeamPremium &&
         !subscriptionData?.periodEnd &&
         subscriptionData?.plan !== 'freeLegacy' && (

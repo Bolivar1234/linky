@@ -14,6 +14,7 @@ import {
   lt,
   max,
   or,
+  sql,
   type SQL,
 } from 'drizzle-orm';
 
@@ -57,7 +58,9 @@ export async function submitFormResponse({
     return { status: 'ok' };
   }
 
-  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+  // Match createdAt's CURRENT_TIMESTAMP default in the database session's
+  // time zone. Binding a JS Date here compares a UTC clock to local timestamps.
+  const oneHourAgo = sql`(CURRENT_TIMESTAMP - interval '1 hour')::timestamp`;
   // Count-then-create is not atomic; acceptable at 5/hr.
   const [{ count: recentCount }] = await db
     .select({ count: count() })
