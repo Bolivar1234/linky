@@ -17,9 +17,14 @@ type LayoutEntry = { i: string; [key: string]: unknown };
 
 function filterLayoutToWellFormedEntries(layout: unknown): LayoutEntry[] {
   if (!Array.isArray(layout)) return [];
-  return (layout as LayoutEntry[]).filter(
-    (entry) => entry && typeof entry === 'object' && typeof entry.i === 'string'
-  );
+  // A replayed entry must not create a second position for one block.
+  // Keep the first position independently for each breakpoint.
+  const seen = new Set<string>();
+  return (layout as LayoutEntry[]).filter((entry) => {
+    if (!entry || typeof entry.i !== 'string' || seen.has(entry.i)) return false;
+    seen.add(entry.i);
+    return true;
+  });
 }
 
 function filterLayoutToBlockIds(

@@ -81,7 +81,9 @@ it('isolates a late insert across unrelated moves, retries and visitor reloads',
   const add = (id: string) =>
     request('/blocks/add', { block: { id, type: 'content' }, pageSlug });
   const list = '/pages/' + pageId + '/blocks';
-  await save([prior.id]);
+  const repeated = await save([prior.id, prior.id], [prior.id]);
+  expect(repeated.sm).toEqual(repeated.xxs);
+  expect(repeated.sm).toHaveLength(1);
   // The editor already checked for the failed request before it committed.
   expect(JSON.stringify(await request(list))).not.toContain(late);
   await add(late);
