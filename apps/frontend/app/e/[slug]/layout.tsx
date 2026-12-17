@@ -1,3 +1,4 @@
+import styles from './station.module.css';
 import { RenderPageTheme } from '@/app/[domain]/[slug]/render-page-theme';
 import { FreeDowngradeDialog } from '@/app/components/FreeDowngradeDialog';
 import { LinkyProviders } from '@/app/components/LinkyProviders';
@@ -29,12 +30,10 @@ export default async function EditorLayout(props: {
     fetchOptions: { headers: await headers() },
   });
 
-  // Auth gate (Spec §F). There is no standalone login route in this app — login
-  // is a widget surfaced from the root domain, and today's editor entry
-  // (app/edit/route.ts) redirects logged-out users to `/`. We mirror that, and
-  // carry the return path as `redirectTo` (the param name LoginForm already uses).
+  // Auth gate (Spec §F): signed-out users go to /login, carrying the return
+  // path as `redirectTo` (the param name LoginForm already uses).
   if (!session?.data?.user) {
-    redirect(`/?redirectTo=/e/${slug}`);
+    redirect(`/login?redirectTo=/e/${slug}`);
   }
 
   const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN!;
@@ -86,13 +85,15 @@ export default async function EditorLayout(props: {
         <EditModeContextProvider>
           <RenderPageTheme pageId={page.id} />
           <FreeDowngradeDialog />
-          <TrialBanner />
-          <Catalyst.StackedLayout
-            navbar={<EditorNavbar slug={slug} />}
-            sidebar={<EditorMobileSidebar slug={slug} />}
-          >
-            {props.children}
-          </Catalyst.StackedLayout>
+          <div className={styles.shell}>
+            <TrialBanner />
+            <Catalyst.StackedLayout
+              navbar={<EditorNavbar slug={slug} />}
+              sidebar={<EditorMobileSidebar slug={slug} />}
+            >
+              {props.children}
+            </Catalyst.StackedLayout>
+          </div>
         </EditModeContextProvider>
       </UpgradeDialogProvider>
     </LinkyProviders>

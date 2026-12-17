@@ -7,6 +7,7 @@ export * from './blocks/link-bar/config';
 export * from './blocks/link-box/config';
 export * from './blocks/map/config';
 export * from './blocks/reaction/config';
+export * from './blocks/embed/config';
 export * from './blocks/spotify-embed/config';
 export * from './blocks/spotify-playing-now/config';
 export * from './blocks/threads-follower-count/config';

@@ -1,3 +1,4 @@
+import { ROOT_URL } from '@/lib/root-domain';
 import { AI_CRAWLERS } from '@trylinky/seo';
 import type { MetadataRoute } from 'next';
 
@@ -22,6 +23,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOWED,
       })),
     ],
-    sitemap: 'https://lin.ky/sitemap.xml',
+    sitemap: `${ROOT_URL}/sitemap.xml`,
   };
 }

@@ -70,60 +70,70 @@ export async function syncSubscriptionFromStripe(
   // Set by Checkout-created subscriptions (subscription_data.metadata); signup trials have no metadata and fall through to the id lookups.
   const orgIdFromMetadata = sub.metadata?.organizationId;
 
-  const existing =
-    (orgIdFromMetadata
-      ? await db.query.subscription.findFirst({
-          where: (s, { eq }) => eq(s.referenceId, orgIdFromMetadata),
-        })
-      : undefined) ??
-    (await db.query.subscription.findFirst({
-      where: (s, { eq }) => eq(s.stripeSubscriptionId, sub.id),
-    })) ??
-    (await db.query.subscription.findFirst({
-      where: (s, { eq }) => eq(s.stripeCustomerId, customerId),
-    }));
+  // Serialize the read and write so concurrent retries cannot all observe
+  // the same free-to-paid transition. Keep notifications outside the lock.
+  const transition = await db.transaction(async (tx) => {
+    const findLocked = async (where: ReturnType<typeof eq>) => {
+      const [row] = await tx
+        .select()
+        .from(subscription)
+        .where(where)
+        .limit(1)
+        .for('update');
+      return row;
+    };
+    const existing =
+      (orgIdFromMetadata
+        ? await findLocked(eq(subscription.referenceId, orgIdFromMetadata))
+        : undefined) ??
+      (await findLocked(eq(subscription.stripeSubscriptionId, sub.id))) ??
+      (await findLocked(eq(subscription.stripeCustomerId, customerId)));
 
-  if (!existing) {
-    return null;
-  }
+    if (!existing) {
+      return null;
+    }
 
-  const priceId = sub.items?.data?.[0]?.price?.id;
-  const planFromPrice = priceId ? planFromPriceId(priceId) : null;
+    const priceId = sub.items?.data?.[0]?.price?.id;
+    const planFromPrice = priceId ? planFromPriceId(priceId) : null;
 
-  const statusKeepsPlan = PLAN_KEPT_ON_ROW_STATUSES.has(sub.status);
+    const statusKeepsPlan = PLAN_KEPT_ON_ROW_STATUSES.has(sub.status);
 
-  if (statusKeepsPlan && priceId && !planFromPrice) {
-    // Price-config drift (a price id not in lib/plans.ts) must never
-    // downgrade a paying org. Keep the plan the row already has and shout.
-    captureMessage(
-      `Unknown Stripe price ${priceId} on subscription ${sub.id}; keeping plan ${existing.plan}`
-    );
-  }
+    if (statusKeepsPlan && priceId && !planFromPrice) {
+      // Price-config drift (a price id not in lib/plans.ts) must never
+      // downgrade a paying org. Keep the plan the row already has and shout.
+      captureMessage(
+        `Unknown Stripe price ${priceId} on subscription ${sub.id}; keeping plan ${existing.plan}`
+      );
+    }
 
-  // A canceled/unpaid subscription is recorded as freeLegacy so the row
-  // reads correctly even to code that only looks at `plan`.
-  const plan: Plan = statusKeepsPlan
-    ? (planFromPrice ?? (existing.plan as Plan))
-    : 'freeLegacy';
+    // A canceled/unpaid subscription is recorded as freeLegacy so the row
+    // reads correctly even to code that only looks at `plan`.
+    const plan: Plan = statusKeepsPlan
+      ? (planFromPrice ?? (existing.plan as Plan))
+      : 'freeLegacy';
 
-  const previousTier = resolveTier(existing);
+    const previousTier = resolveTier(existing);
 
-  const [updated] = await db
-    .update(subscription)
-    .set({
-      plan,
-      status: sub.status,
-      stripeSubscriptionId: sub.id,
-      stripeCustomerId: customerId,
-      periodStart: toDate(sub.current_period_start),
-      periodEnd: toDate(sub.current_period_end),
-      cancelAtPeriodEnd: sub.cancel_at_period_end,
-      trialStart: toDate(sub.trial_start),
-      trialEnd: toDate(sub.trial_end),
-    })
-    .where(eq(subscription.id, existing.id))
-    .returning();
+    const [updated] = await tx
+      .update(subscription)
+      .set({
+        plan,
+        status: sub.status,
+        stripeSubscriptionId: sub.id,
+        stripeCustomerId: customerId,
+        periodStart: toDate(sub.current_period_start),
+        periodEnd: toDate(sub.current_period_end),
+        cancelAtPeriodEnd: sub.cancel_at_period_end,
+        trialStart: toDate(sub.trial_start),
+        trialEnd: toDate(sub.trial_end),
+      })
+      .where(eq(subscription.id, existing.id))
+      .returning();
 
+    return { existing, updated, previousTier, plan };
+  });
+  if (!transition) return null;
+  const { existing, updated, previousTier, plan } = transition;
   const tier = resolveTier(updated);
   const organizationId = existing.referenceId;
 

@@ -13,6 +13,7 @@ import assetsRoutes from '@/modules/assets';
 import billingRoutes from '@/modules/billing';
 import blocksRoutes from '@/modules/blocks';
 import coreRoutes from '@/modules/core';
+import domainsRoutes from '@/modules/domains';
 import flagsRoutes from '@/modules/flags';
 import formsRoutes from '@/modules/forms';
 import integrationsRoutes from '@/modules/integrations';
@@ -28,7 +29,9 @@ import tiktokServiceRoutes from '@/modules/services/tiktok';
 import sponsorsRoutes from '@/modules/sponsors';
 import themesRoutes from '@/modules/themes';
 import verificationRoutes from '@/modules/verification';
+import { captureException } from '@sentry/cloudflare';
 import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 
 export function createApp() {
   const app = new Hono<AppBindings>();
@@ -89,6 +92,7 @@ export function createApp() {
   app.route('/billing', billingRoutes);
   app.route('/blocks', blocksRoutes);
   app.route('/forms', formsRoutes);
+  app.route('/pages', domainsRoutes);
   app.route('/pages', pagesRoutes);
   app.route('/integrations', integrationsRoutes);
   app.route('/organizations', organizationsRoutes);
@@ -100,6 +104,33 @@ export function createApp() {
   app.route('/services/instagram', instagramServiceRoutes);
   app.route('/services/threads', threadsServiceRoutes);
   app.route('/services/spotify', spotifyServiceRoutes);
+
+  // Errors thrown out of a handler (requireSession's 401, requireApiKey's
+  // 401, a failed database write) used to reach Hono's default handler,
+  // which answers in plain text ("Unauthorized", "Internal Server Error").
+  // The editor's client only reads JSON `{ error: { message } }`, so those
+  // failures looked like successes to it. Answer in that shape instead.
+  app.onError((err, c) => {
+    if (err instanceof HTTPException) {
+      if (err.res) {
+        return err.getResponse();
+      }
+      return c.json(
+        { error: { message: err.message || 'Request failed' } },
+        err.status
+      );
+    }
+
+    console.error(
+      { err, method: c.req.method, path: c.req.path },
+      'Unhandled API error'
+    );
+    captureException(err);
+
+    return c.json({ error: { message: 'Internal server error' } }, 500);
+  });
+
+  app.notFound((c) => c.json({ error: { message: 'Not found' } }, 404));
 
   return app;
 }

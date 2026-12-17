@@ -48,6 +48,7 @@ const FREE_TIER: Tier = {
   billingPeriod: 'free forever',
   highlights: [
     { description: 'Your own page', icon: GlobeAltIcon },
+    { description: 'Unpublish anytime', icon: LockClosedIcon },
     { description: 'Add up to 5 blocks', icon: CubeIcon },
     { description: 'Instagram integration', icon: PuzzlePieceIcon },
     { description: 'Spotify integration', icon: PuzzlePieceIcon },
@@ -68,7 +69,6 @@ const tiers: Tier[] = [
       { description: 'Unlimited pages', icon: CubeTransparentIcon },
       { description: 'Unlimited blocks', icon: CubeIcon },
       { description: 'Verification badge', icon: CheckBadgeIcon },
-      { description: 'Private pages', icon: LockClosedIcon },
       { description: 'Analytics', icon: ArrowTrendingUpIcon },
     ],
   },
@@ -112,7 +112,8 @@ export function PricingTable({
   onComplete,
   showFree = false,
 }: {
-  isLoggedIn: boolean;
+  /** Null keeps prices visible without offering actions during a session outage. */
+  isLoggedIn: boolean | null;
   onComplete?: () => void;
   showFree?: boolean;
 }) {
@@ -214,7 +215,8 @@ export function PricingTable({
       if (res.success) {
         toast({
           title: 'Welcome to Premium!',
-          description: 'You can now access all of Linky’s premium features.',
+          description:
+            'You can now access all of abtme.nyc’s premium features.',
         });
         if (onComplete) {
           onComplete();
@@ -426,7 +428,7 @@ export function PricingTable({
             </AlertTitle>
             <AlertDescription>
               Your personal team has a premium subscription due to being
-              associated with a team on the Linky Team plan. There are no
+              associated with a team on the abtme.nyc Team plan. There are no
               further upgrades available for your personal team!
             </AlertDescription>
           </Alert>
@@ -470,7 +472,11 @@ export function PricingTable({
                 </div>
 
                 <div className="mt-6">
-                  {isLoggedIn ? (
+                  {isLoggedIn === null ? (
+                    <Button disabled size="lg" className="w-full rounded-full">
+                      Plan selection unavailable
+                    </Button>
+                  ) : isLoggedIn ? (
                     tierButton
                   ) : (
                     <LoginWidget
@@ -520,7 +526,8 @@ export function PricingTable({
         })}
       </div>
 
-      {subscriptionData?.status &&
+      {isLoggedIn &&
+        subscriptionData?.status &&
         !subscriptionData?.isTeamPremium &&
         !subscriptionData?.periodEnd &&
         subscriptionData?.plan !== 'freeLegacy' && (

@@ -27,7 +27,7 @@ export function MinimalCta({
 
           <div className="mx-auto mt-9 max-w-xl">
             <div className="flex items-center gap-2 rounded-full bg-white p-2 pl-5 shadow-sm ring-1 ring-zinc-950/10">
-              <span className="font-medium text-zinc-400">lin.ky/</span>
+              <span className="font-medium text-zinc-400">abtme.nyc/</span>
               <input
                 type="text"
                 placeholder="yourname"

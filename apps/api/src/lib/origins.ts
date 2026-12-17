@@ -9,6 +9,9 @@
  */
 
 const HOSTED_APP_ORIGINS = [
+  'https://abtme.nyc',
+  'https://www.abtme.nyc',
+  'https://admin.abtme.nyc',
   'https://lin.ky',
   'https://www.lin.ky',
   'https://admin.lin.ky',

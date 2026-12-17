@@ -1,9 +1,10 @@
 import { buildPageMetadata } from '@/lib/seo-metadata';
+import { BRAND_SUPPORT_EMAIL } from '@trylinky/common';
 
 export const metadata = buildPageMetadata({
-  title: 'Privacy Policy - Linky',
+  title: 'Privacy Policy - abtme.nyc',
   description:
-    'What personal information Linky collects when you sign up and use your account, how we use it, and your rights to access, correct or delete it.',
+    'What personal information abtme.nyc collects when you sign up and use your account, how we use it, and your rights to access, correct or delete it.',
   path: '/i/privacy',
 });
 
@@ -13,7 +14,7 @@ export default function LegalPrivacyPage() {
       <div className="mx-auto max-w-3xl text-base leading-7 text-zinc-600">
         <p className="flex items-center gap-2 text-sm font-medium text-zinc-500">
           <span className="inline-block h-px w-6 bg-zinc-300" />
-          Linky
+          abtme.nyc
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">
           Privacy Policy
@@ -22,15 +23,16 @@ export default function LegalPrivacyPage() {
         <div className="mt-10 max-w-2xl prose">
           <h2 className="font-srf">1. Introduction</h2>
           <p>
-            Welcome to Linky. We are committed to protecting your personal
+            Welcome to abtme.nyc. We are committed to protecting your personal
             information and your right to privacy. If you have any questions or
             concerns about this privacy policy, or our practices with regards to
-            your personal information, please contact us at support@lin.ky.
+            your personal information, please contact us at{' '}
+            {BRAND_SUPPORT_EMAIL}.
           </p>
           <p>
-            When you visit our web app lin.ky and use our services, you trust us
-            with your personal information. In this privacy policy, we seek to
-            explain to you in the clearest way possible what information we
+            When you visit our web app abtme.nyc and use our services, you trust
+            us with your personal information. In this privacy policy, we seek
+            to explain to you in the clearest way possible what information we
             collect, how we use it, and what rights you have in relation to it.
             We hope you take some time to read through it carefully.
           </p>
@@ -86,8 +88,8 @@ export default function LegalPrivacyPage() {
           <p>
             If you are a resident of the European Economic Area (EEA), you have
             certain rights under the General Data Protection Regulation (GDPR).
-            Linky aims to take reasonable steps to allow you to correct, amend,
-            delete, or limit the use of your Personal Data.
+            abtme.nyc aims to take reasonable steps to allow you to correct,
+            amend, delete, or limit the use of your Personal Data.
           </p>
           <h2 className="font-srf">7. CCPA Privacy Rights</h2>
           <p>
@@ -104,8 +106,8 @@ export default function LegalPrivacyPage() {
           <h2 className="font-srf">9. Deleting your data</h2>
           <p>
             You can request your account and all data to be deleted by
-            contacting as at support@lin.ky. Please include your email address
-            that you used to register for the Web App.
+            contacting us at {BRAND_SUPPORT_EMAIL}. Please include your email
+            address that you used to register for the Web App.
           </p>
           <h2 className="font-srf">10. Changes to This Privacy Policy</h2>
           <p>
@@ -115,7 +117,7 @@ export default function LegalPrivacyPage() {
           <h2 className="font-srf">11. Contact Us</h2>
           <p>
             If you have any questions or suggestions about our Privacy Policy,
-            do not hesitate to contact us at support@lin.ky
+            do not hesitate to contact us at {BRAND_SUPPORT_EMAIL}
           </p>
         </div>
       </div>

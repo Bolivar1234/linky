@@ -5,7 +5,13 @@ import { FontSelector } from '@/app/components/FontSelector';
 import { FormFileUpload } from '@/app/components/FormFileUpload';
 import { ThemeMockup } from '@/app/components/ThemeMockup';
 import { createTheme, updateTheme } from '@/app/lib/actions/themes';
-import { HSLColor, hslToHex, themeFields } from '@/lib/theme';
+import {
+  HSLColor,
+  hslToHex,
+  resolveThemeColors,
+  themeColorToCssValue,
+  themeFields,
+} from '@/lib/theme';
 import { ChevronDownIcon } from '@heroicons/react/24/solid';
 import { internalApiFetcher } from '@trylinky/common';
 import { Theme } from '@trylinky/prisma';
@@ -64,44 +70,29 @@ export function CreateEditThemeForm({
       setFont(currentTheme.font || undefined);
       setBackgroundImage(currentTheme.backgroundImage || undefined);
 
-      setColors({
-        colorBgBase: {
-          hsl: currentTheme.colorBgBase,
-          hex: hslToHex(currentTheme.colorBgBase as HSLColor),
-        } as ReactColorValue,
-        colorBgPrimary: {
-          hsl: currentTheme.colorBgPrimary,
-          hex: hslToHex(currentTheme.colorBgPrimary as HSLColor),
-        } as ReactColorValue,
-        colorBgSecondary: {
-          hsl: currentTheme.colorBgSecondary,
-          hex: hslToHex(currentTheme.colorBgSecondary as HSLColor),
-        } as ReactColorValue,
-        colorLabelPrimary: {
-          hsl: currentTheme.colorLabelPrimary,
-          hex: hslToHex(currentTheme.colorLabelPrimary as HSLColor),
-        } as ReactColorValue,
-        colorLabelSecondary: {
-          hsl: currentTheme.colorLabelSecondary,
-          hex: hslToHex(currentTheme.colorLabelSecondary as HSLColor),
-        } as ReactColorValue,
-        colorLabelTertiary: {
-          hsl: currentTheme.colorLabelTertiary,
-          hex: hslToHex(currentTheme.colorLabelTertiary as HSLColor),
-        } as ReactColorValue,
-        colorBorderPrimary: {
-          hsl: currentTheme.colorBorderPrimary,
-          hex: hslToHex(currentTheme.colorBorderPrimary as HSLColor),
-        } as ReactColorValue,
-        colorTitlePrimary: {
-          hsl: currentTheme.colorTitlePrimary,
-          hex: hslToHex(currentTheme.colorTitlePrimary as HSLColor),
-        } as ReactColorValue,
-        colorTitleSecondary: {
-          hsl: currentTheme.colorTitleSecondary,
-          hex: hslToHex(currentTheme.colorTitleSecondary as HSLColor),
-        } as ReactColorValue,
-      });
+      // Fill colours the theme leaves null (title colours on copies of the
+      // default themes) with the same fallbacks the page renders, and
+      // normalise 0..100-scale values; a null hsl crashed ColorField.
+      const resolved = resolveThemeColors(currentTheme);
+      const resolvedByField: Record<string, HSLColor> = {
+        colorBgBase: resolved.bgBase,
+        colorBgPrimary: resolved.bgPrimary,
+        colorBgSecondary: resolved.bgSecondary,
+        colorLabelPrimary: resolved.labelPrimary,
+        colorLabelSecondary: resolved.labelSecondary,
+        colorLabelTertiary: resolved.labelTertiary,
+        colorBorderPrimary: resolved.border,
+        colorTitlePrimary: resolved.titlePrimary,
+        colorTitleSecondary: resolved.titleSecondary,
+      };
+      setColors(
+        Object.fromEntries(
+          Object.entries(resolvedByField).map(([id, hsl]) => [
+            id,
+            { hsl, hex: hslToHex(hsl) },
+          ])
+        )
+      );
     }
   }, [currentTheme]);
 
@@ -319,7 +310,7 @@ function ColorField({
           <div
             className="w-8 h-8 rounded-l-md cursor-pointer"
             style={{
-              backgroundColor: `hsl(${value.hsl.h}deg ${value.hsl.s * 100}% ${value.hsl.l * 100}%)`,
+              backgroundColor: `hsl(${themeColorToCssValue(value.hsl)})`,
             }}
           />
           <span className="text-sm text-gray-500 pl-2">{value.hex}</span>

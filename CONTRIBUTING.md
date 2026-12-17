@@ -1,4 +1,4 @@
-# Contributing to Linky
+# Contributing to abtme.nyc
 
 Thanks for taking the time to contribute.
 

@@ -25,7 +25,10 @@ export const defaultThemes: { id: string; name: DefaultThemeNames }[] = [
   },
 ];
 
-// TODO - Fix the L/S color values to be in the correct format (divide by 100)
+// Colours are { h: 0..360, s: 0..1, l: 0..1 }. Purple/Forest used to store
+// colorLabelPrimary.l = 100 (0..100 scale); rows already seeded that way are
+// normalised at render time by @trylinky/common/theme. Title colours are
+// left unset here: the renderer derives readable ones from the label colours.
 
 export const defaultThemeSeeds: Record<DefaultThemeNames, any> = {
   Default: {
@@ -44,7 +47,7 @@ export const defaultThemeSeeds: Record<DefaultThemeNames, any> = {
     colorBgPrimary: { h: 255, l: 0.135, s: 0.29 },
     colorBgSecondary: { h: 0, l: 0, s: 0 },
     colorBorderPrimary: { h: 253.55, l: 0.2837, s: 0.1969 },
-    colorLabelPrimary: { h: 0, l: 100, s: 0 },
+    colorLabelPrimary: { h: 0, l: 1, s: 0 },
     colorLabelSecondary: { h: 293.33, l: 0.7627, s: 0.0744 },
     colorLabelTertiary: { h: 0, l: 0.9804, s: 0 },
   },
@@ -64,7 +67,7 @@ export const defaultThemeSeeds: Record<DefaultThemeNames, any> = {
     colorBgPrimary: { h: 140, l: 0.31, s: 0.0988 },
     colorBgSecondary: { h: 0, l: 0.902, s: 0 },
     colorBorderPrimary: { h: 140, l: 0.31, s: 0.0988 },
-    colorLabelPrimary: { h: 0, l: 100, s: 0 },
+    colorLabelPrimary: { h: 0, l: 1, s: 0 },
     colorLabelSecondary: { h: 141.18, l: 0.8392, s: 0.4146 },
     colorLabelTertiary: { h: 0, l: 0.9804, s: 0 },
   },

@@ -157,9 +157,11 @@ export function BlockIntegrationUI({
     router.refresh();
   }, [integration, router]);
 
-  const existingIntegrations = currentTeamIntegrations?.filter(
-    (integration) => integration.type === integrationType
-  );
+  // /integrations/me answers an error object (not an array) on 400/401, so
+  // calling .filter on it unguarded would crash the block's settings panel.
+  const existingIntegrations = (
+    Array.isArray(currentTeamIntegrations) ? currentTeamIntegrations : []
+  ).filter((integration) => integration.type === integrationType);
 
   const IntegrationIcon = integrationUIConfig[integrationType].icon;
 
@@ -178,7 +180,7 @@ export function BlockIntegrationUI({
             <div className="mt-4">
               <span className="font-normal text-stone-600 mt-1">
                 You already have an {integrationUIConfig[integrationType].name}{' '}
-                account connected to Linky. Select your account below, or
+                account connected to abtme.nyc. Select your account below, or
                 connect a new one.
               </span>
               <Select onValueChange={handleSelectIntegration}>

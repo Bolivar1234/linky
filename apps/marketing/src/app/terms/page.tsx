@@ -1,9 +1,10 @@
 import { buildPageMetadata } from '@/lib/seo-metadata';
+import { BRAND_SUPPORT_EMAIL } from '@trylinky/common';
 
 export const metadata = buildPageMetadata({
-  title: 'Terms of Service - Linky',
+  title: 'Terms of Service - abtme.nyc',
   description:
-    'The terms for using lin.ky: acceptable use, account responsibilities, intellectual property, and how disputes are handled under UK law.',
+    'The terms for using abtme.nyc: acceptable use, account responsibilities, intellectual property, and how disputes are handled under UK law.',
   path: '/i/terms',
 });
 
@@ -13,7 +14,7 @@ export default function LegalTermsPage() {
       <div className="mx-auto max-w-3xl text-base leading-7 text-zinc-600">
         <p className="flex items-center gap-2 text-sm font-medium text-zinc-500">
           <span className="inline-block h-px w-6 bg-zinc-300" />
-          Linky
+          abtme.nyc
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">
           Terms of Service
@@ -21,11 +22,11 @@ export default function LegalTermsPage() {
         <p className="mt-6 text-xl leading-8">Last updated: March 3rd 2025</p>
         <div className="mt-10 max-w-2xl prose">
           <h2 className="font-srf">1. Introduction</h2>
-          <p>Welcome to Linky (“Company”, “we”, “our”, “us”)!</p>
+          <p>Welcome to abtme.nyc (“Company”, “we”, “our”, “us”)!</p>
           <p>
             These Terms of Service (“Terms”, “Terms of Service”) govern your use
-            of our web application located at lin.ky (together or individually
-            “Service”) operated by Linky.
+            of our web application located at abtme.nyc (together or
+            individually “Service”) operated by abtme.nyc.
           </p>
           <p>
             Our Privacy Policy also governs your use of our Service and explains
@@ -40,8 +41,9 @@ export default function LegalTermsPage() {
           <p>
             If you do not agree with (or cannot comply with) Agreements, then
             you may not use the Service, but please let us know by emailing at
-            support@lin.ky so we can try to find a solution. These Terms apply
-            to all visitors, users and others who wish to access or use Service.
+            {BRAND_SUPPORT_EMAIL} so we can try to find a solution. These Terms
+            apply to all visitors, users and others who wish to access or use
+            Service.
           </p>
           <h2 className="font-srf">2. Communications</h2>
           <p>
@@ -49,7 +51,7 @@ export default function LegalTermsPage() {
             marketing or promotional materials and other information we may
             send. However, you may opt out of receiving any, or all, of these
             communications from us by following the unsubscribe link or by
-            emailing at support@lin.ky.
+            emailing at {BRAND_SUPPORT_EMAIL}.
           </p>
           <h2 className="font-srf">3. Purchases</h2>
           <p>
@@ -70,11 +72,11 @@ export default function LegalTermsPage() {
           </p>
           <h2 className="font-srf">5. Content</h2>
           <p>
-            Content found on or through this Service are the property of Linky
-            or used with permission. You may not distribute, modify, transmit,
-            reuse, download, repost, copy, or use said Content, whether in whole
-            or in part, for commercial purposes or for personal gain, without
-            express advance written permission from us.
+            Content found on or through this Service are the property of
+            abtme.nyc or used with permission. You may not distribute, modify,
+            transmit, reuse, download, repost, copy, or use said Content,
+            whether in whole or in part, for commercial purposes or for personal
+            gain, without express advance written permission from us.
           </p>
           <h2 className="font-srf">6. Prohibited Uses</h2>
           <p>
@@ -126,13 +128,14 @@ export default function LegalTermsPage() {
           <p>
             Service and its original content (excluding Content provided by
             users), features and functionality are and will remain the exclusive
-            property of Linky and its licensors.
+            property of abtme.nyc and its licensors.
           </p>
           <h2 className="font-srf">11. Error Reporting and Feedback</h2>
           <p>
-            You may provide us directly at support@lin.ky with information and
-            feedback concerning errors, suggestions for improvements, ideas,
-            problems, complaints, and other matters related to our Service.
+            You may provide us directly at {BRAND_SUPPORT_EMAIL} with
+            information and feedback concerning errors, suggestions for
+            improvements, ideas, problems, complaints, and other matters related
+            to our Service.
           </p>
           <h2 className="font-srf">12. Termination</h2>
           <p>
@@ -176,9 +179,9 @@ export default function LegalTermsPage() {
           <h2 className="font-srf">18. Contact Us</h2>
           <p>
             Please send your feedback, comments, requests for technical support
-            by email: support@lin.ky.
+            by email: {BRAND_SUPPORT_EMAIL}.
           </p>
-          <p>Linky - lin.ky</p>
+          <p>abtme.nyc - abtme.nyc</p>
         </div>
       </div>
     </div>

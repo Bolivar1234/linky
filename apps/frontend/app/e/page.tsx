@@ -1,5 +1,6 @@
+import { apiServerFetch } from '@/app/lib/api-server';
 import { getSession } from '@/app/lib/auth';
-import prisma from '@/lib/prisma';
+import { resolveEditorEntry } from '@trylinky/common/editor';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -28,25 +29,45 @@ export default async function EditorIndex({
   });
   const { user, session: s } = session?.data ?? {};
 
-  // Match the shell's auth gate: login is surfaced from the root domain with a
-  // `redirectTo` return path (NOT a standalone /i/auth/login route).
-  if (!user || !s?.activeOrganizationId) {
-    redirect('/?redirectTo=/e');
+  // Ask the API for the team's pages rather than querying Postgres from the
+  // frontend: every sign-in lands here, so it must not depend on the
+  // frontend having its own database connection.
+  const pageSlugs =
+    user && s?.activeOrganizationId ? await fetchTeamPageSlugs() : [];
+
+  // A brand-new account has no page yet: send it to page creation rather
+  // than an editor with nothing to load.
+  redirect(
+    resolveEditorEntry({
+      isSignedIn: !!user,
+      activeOrganizationId: s?.activeOrganizationId,
+      pageSlugs,
+      query: qs,
+    })
+  );
+}
+
+/**
+ * Slugs of the active team's pages, oldest first, so `/e` opens the team's
+ * first page. An error or unexpected body counts as no pages: page creation
+ * is a safe place to land.
+ */
+async function fetchTeamPageSlugs(): Promise<string[]> {
+  try {
+    const res = await apiServerFetch('/pages/me', { cache: 'no-store' });
+    if (!res.ok) {
+      return [];
+    }
+    const body: unknown = await res.json();
+    if (!Array.isArray(body)) {
+      return [];
+    }
+    // `/pages/me` lists the newest page first.
+    return body
+      .map((p) => (p as { slug?: unknown })?.slug)
+      .filter((slug): slug is string => typeof slug === 'string' && !!slug)
+      .reverse();
+  } catch {
+    return [];
   }
-
-  const pages = await prisma.page.findMany({
-    where: {
-      organizationId: s.activeOrganizationId,
-      deletedAt: null,
-    },
-    orderBy: { createdAt: 'asc' },
-    select: { slug: true },
-    take: 1,
-  });
-
-  if (!pages.length) {
-    redirect('/new?freshOnboarding=true');
-  }
-
-  redirect(`/e/${pages[0].slug}${qs ? `?${qs}` : ''}`);
 }

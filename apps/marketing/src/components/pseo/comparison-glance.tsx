@@ -1,7 +1,7 @@
 import type { ComparisonRow } from '@/content/pseo-types';
 import { CheckIcon } from '@heroicons/react/20/solid';
 
-/** Compact "what you get with Linky" snapshot for the alternative-page hero. */
+/** Compact "what you get with abtme.nyc" snapshot for the alternative-page hero. */
 export function ComparisonGlance({
   competitor,
   rows,
@@ -22,7 +22,7 @@ export function ComparisonGlance({
           At a glance
         </p>
         <h2 className="mt-1 text-base font-semibold text-zinc-900">
-          What you get with Linky
+          What you get with abtme.nyc
         </h2>
         <ul className="mt-3 divide-y divide-zinc-950/5">
           {top.map((row) => (

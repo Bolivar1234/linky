@@ -1,14 +1,20 @@
+import { isPlaced, privateBlock } from './placement';
 import {
   checkUserHasAccessToBlock,
   createBlock,
   deleteBlockById,
+  isOnlyHeaderOnPage,
   getBlockById,
   getEnabledBlocks,
   updateBlockData,
 } from './service';
 import type { AppBindings } from '@/env';
 import db from '@/lib/db';
-import { blockOwnedByUser, userIsMemberOfOrg } from '@/lib/db-predicates';
+import {
+  freshRead,
+  blockOwnedByUser,
+  userIsMemberOfOrg,
+} from '@/lib/db-predicates';
 import { createPosthogClient } from '@/lib/posthog';
 import {
   blockCacheTag,
@@ -77,7 +83,7 @@ async function getBlockHandler(c: Context<AppBindings, '/:blockId'>) {
 
   const block = await getBlockById(blockId);
 
-  if (!block?.page.publishedAt) {
+  if (!block?.page.publishedAt || privateBlock(block)) {
     if (session.activeOrganizationId !== block?.page.organizationId) {
       return c.json({ error: { message: 'Block not found' } }, 404);
     }
@@ -106,10 +112,13 @@ const postCreateBlockHandlers = addBlockFactory.createHandlers(
         and(
           isNull(p.deletedAt),
           eq(p.slug, pageSlug),
+          freshRead(),
           eq(p.organizationId, session.activeOrganizationId),
           userIsMemberOfOrg(p.organizationId, session.user.id)
         ),
-      with: { blocks: { columns: { id: true } } },
+      with: {
+        blocks: { where: (b) => isPlaced(b.config), columns: { id: true } },
+      },
     });
 
     if (!target) {
@@ -192,7 +201,12 @@ async function deleteBlockHandler(c: Context<AppBindings, '/:blockId'>) {
     return c.json({ error: { message: 'Block not found' } }, 400);
   }
 
-  if (target.type === 'header') {
+  // Only the page's last header is protected; a duplicate can go (LINKY-14).
+  if (
+    !privateBlock(target) &&
+    target.type === 'header' &&
+    (await isOnlyHeaderOnPage(target.pageId, blockId))
+  ) {
     return c.json(
       { error: { message: 'You cannot delete the header block' } },
       400

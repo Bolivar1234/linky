@@ -1,4 +1,5 @@
 import { ContentSchema, contentBlockDefaults } from './content/config';
+import { EmbedSchema, embedBlockDefaults } from './embed/config';
 import { FormBlockSchema, formBlockDefaults } from './form/config';
 import {
   GithubCommitsThisMonthSchema,
@@ -88,6 +89,7 @@ export const blocks: Record<
     defaults: linkBarBlockDefaults,
     schema: LinkBarSchema,
   },
+  embed: { defaults: embedBlockDefaults, schema: EmbedSchema },
   'spotify-embed': {
     defaults: spotifyEmbedBlockDefaults,
     schema: SpotifyEmbedSchema,

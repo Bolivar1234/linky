@@ -8,6 +8,7 @@ import {
   CheckIcon,
   PlusCircledIcon,
 } from '@radix-ui/react-icons';
+import { currentPageLabel } from '@trylinky/common/editor';
 import { Page } from '@trylinky/prisma';
 import {
   Avatar,
@@ -31,7 +32,10 @@ interface Props {
   teamPages?: Partial<Page>[] | null;
 }
 
-export function PageSwitcher({ teamPages }: Props) {
+export function PageSwitcher({ teamPages: teamPagesProp }: Props) {
+  // `/pages/me` answers with an error object, not an array, when the
+  // request fails; a new account has no pages at all.
+  const teamPages = Array.isArray(teamPagesProp) ? teamPagesProp : [];
   const [open, setOpen] = useState(false);
   const router = useRouter();
 
@@ -41,7 +45,10 @@ export function PageSwitcher({ teamPages }: Props) {
   const { entitlements } = useEntitlements();
   const { open: openUpgradeDialog } = useUpgradeDialog();
 
-  const currentPage = teamPages?.find((page) => page.slug === params.slug);
+  const currentPage = teamPages.find((page) => page.slug === params.slug);
+  const label =
+    currentPageLabel(teamPages, params.slug) ??
+    (typeof params.slug === 'string' ? '/' + params.slug : 'Create a page');
 
   return (
     <>
@@ -51,8 +58,8 @@ export function PageSwitcher({ teamPages }: Props) {
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            aria-label="Select a team"
-            className="md:w-[200px] justify-between"
+            aria-label="Select a page"
+            className="max-w-[40vw] md:w-[200px] justify-between"
             id="tour-page-switcher"
           >
             <Avatar className="mr-2 h-5 w-5">
@@ -64,7 +71,7 @@ export function PageSwitcher({ teamPages }: Props) {
                 {currentPage?.slug?.slice(0, 1).toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            /{currentPage?.slug}
+            <span className="truncate">{label}</span>
             <CaretSortIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
@@ -73,7 +80,7 @@ export function PageSwitcher({ teamPages }: Props) {
             <CommandList>
               <CommandInput placeholder="Search pages..." />
               <CommandEmpty>No page found.</CommandEmpty>
-              {teamPages?.map((page) => {
+              {teamPages.map((page) => {
                 return (
                   <CommandItem
                     key={page.id}
@@ -111,7 +118,7 @@ export function PageSwitcher({ teamPages }: Props) {
                   onSelect={() => {
                     if (
                       entitlements &&
-                      (teamPages?.length ?? 0) >= entitlements.limits.pages
+                      teamPages.length >= entitlements.limits.pages
                     ) {
                       openUpgradeDialog('pages', 'page-switcher');
                       return;

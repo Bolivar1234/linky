@@ -1,5 +1,6 @@
 import { createApp } from '@/app';
 import db from '@/lib/db';
+import { updatePageSettings } from '@/modules/pages/service';
 import {
   cleanupTestData,
   createTestBlock,
@@ -75,5 +76,61 @@ describe('GET /marketing/featured-pages', () => {
       headerTitle: 'A featured headline',
       headerDescription: 'A featured description',
     });
+  });
+
+  it('keeps a withdrawn listing out of discovery after republication', async () => {
+    const listed = async () => {
+      const response = await app.request('/marketing/featured-pages', {}, env);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('cache-control')).toContain('no-store');
+      const entries = (await response.json()) as { id: string }[];
+      return entries.some((entry) => entry.id === pageId);
+    };
+    const publish = (published: boolean) =>
+      updatePageSettings({
+        pageId,
+        organizationId,
+        pageSlug,
+        metaTitle: 'Queens Studio',
+        published,
+      });
+
+    try {
+      expect(await listed()).toBe(true);
+      expect(await publish(false)).toMatchObject({ slug: pageSlug });
+      expect(await listed()).toBe(false);
+      expect(await publish(true)).toMatchObject({ slug: pageSlug });
+      const [saved] = await db.select().from(page).where(eq(page.id, pageId));
+      expect(saved.publishedAt).not.toBeNull();
+      expect(saved.isFeatured).toBe(false);
+      expect(await listed()).toBe(false);
+    } finally {
+      await db
+        .update(page)
+        .set({ isFeatured: true, publishedAt: new Date() })
+        .where(eq(page.id, pageId));
+    }
+  });
+
+  it.each([
+    { isFeatured: false },
+    { publishedAt: null },
+    { deletedAt: new Date() },
+  ])('omits ineligible profiles %o', async (change) => {
+    const update = (values: Partial<typeof page.$inferInsert>) =>
+      db.update(page).set(values).where(eq(page.id, pageId));
+    try {
+      await update(change);
+      const response = await app.request('/marketing/featured-pages', {}, env);
+      expect(response.status).toBe(200);
+      const body = (await response.json()) as { id: string }[];
+      expect(body.some((entry) => entry.id === pageId)).toBe(false);
+    } finally {
+      await update({
+        isFeatured: true,
+        publishedAt: new Date(),
+        deletedAt: null,
+      });
+    }
   });
 });

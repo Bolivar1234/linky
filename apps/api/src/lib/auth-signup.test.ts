@@ -1,5 +1,10 @@
 import { createApp } from '@/app';
 import db from '@/lib/db';
+import { createContact } from '@/lib/resend';
+import {
+  sendWelcomeEmail,
+  sendWelcomeFollowUpEmail,
+} from '@/modules/notifications/service';
 import { testEnv } from '@/test/env';
 import {
   account,
@@ -64,6 +69,9 @@ beforeAll(() => {
     'APP_FRONTEND_URL',
     process.env.APP_FRONTEND_URL ?? 'http://localhost:3000'
   );
+  // Sign-up skips Stripe without a key; the Stripe calls are mocked, so any
+  // value exercises the configured path this test asserts on.
+  vi.stubEnv('STRIPE_API_SECRET_KEY', 'sk_test_signup');
 });
 
 afterAll(async () => {
@@ -141,6 +149,10 @@ describe('magic-link sign-up', () => {
       .innerJoin(user, eq(user.id, member.userId))
       .where(eq(user.email, email));
 
+    expect(createContact).not.toHaveBeenCalled();
+    expect(sendWelcomeEmail).toHaveBeenCalledTimes(1);
+    expect(sendWelcomeEmail).toHaveBeenCalledWith(email);
+    expect(sendWelcomeFollowUpEmail).not.toHaveBeenCalled();
     expect(memberships).toHaveLength(1);
     expect(body.session.activeOrganizationId).toBe(
       memberships[0].organizationId

@@ -6,23 +6,24 @@ import { MinimalCta } from '@/components/pseo/pseo-minimal-cta';
 import { buildPageMetadata } from '@/lib/seo-metadata';
 import { PricingTable, auth } from '@trylinky/common';
 import { headers } from 'next/headers';
-import Image from 'next/image';
 
 export const metadata = buildPageMetadata({
-  title: 'Linky pricing - free, Premium, and Team plans',
+  title: 'abtme.nyc pricing - free, Premium, and Team plans',
   description:
-    'Linky is free to start. Premium unlocks custom domains, unlimited pages and blocks, and analytics; Team adds shared pages and seats. Compare plans and pricing.',
+    'abtme.nyc is free to start. Premium unlocks custom domains, unlimited pages and blocks, and analytics; Team adds shared pages and seats. Compare plans and pricing.',
   path: '/i/pricing',
 });
 
 export default async function PricingPage() {
   const headersList = await headers();
 
-  const session = await auth.getSession({
-    fetchOptions: {
-      headers: headersList,
-    },
-  });
+  // An unavailable session is different from a confirmed anonymous visitor.
+  const session = await auth
+    .getSession({
+      fetchOptions: { headers: headersList, signal: AbortSignal.timeout(5000) },
+    })
+    .catch(() => null);
+  const isLoggedIn = !session || session.error ? null : !!session.data?.session;
 
   return (
     <div className="min-h-screen bg-white">
@@ -48,38 +49,20 @@ export default async function PricingPage() {
 
       {/* Plans */}
       <section className="py-16 md:py-20">
-        <PricingTable isLoggedIn={!!session?.data?.session} showFree />
+        {isLoggedIn === null && (
+          <p role="status" className="mb-6 text-center">
+            We couldn’t check your account. To choose a plan,{' '}
+            <a className="underline" href="/i/pricing">
+              try again
+            </a>
+            .
+          </p>
+        )}
+        <PricingTable isLoggedIn={isLoggedIn} showFree />
         <p className="mt-10 text-center text-sm text-zinc-400">
           No credit card to start · Cancel anytime · Your page stays live on
           every plan
         </p>
-      </section>
-
-      {/* Testimonial */}
-      <section className="border-t border-zinc-950/5 bg-[#FAFAF9] py-20 md:py-24">
-        <MarketingContainer>
-          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <blockquote className="text-2xl font-semibold leading-snug text-zinc-900 text-balance md:text-3xl">
-              &ldquo;I really value how Linky compliments my aesthetic while
-              giving me the flexibility I need to showcase my work.&rdquo;
-            </blockquote>
-            <div className="mt-8 flex items-center gap-3">
-              <Image
-                src="https://cdn.glow.as/block-7c7149ca-6cc6-4975-be45-94af3eeb8c2f/f7b2b41b-eb7d-47c4-960a-5a21283a9aa4.webp"
-                alt="de LVCɅ"
-                width={48}
-                height={48}
-                className="rounded-full"
-              />
-              <div className="text-left">
-                <div className="text-base font-semibold text-zinc-900">
-                  de LVCɅ
-                </div>
-                <div className="text-sm text-zinc-500">lin.ky/delucax99</div>
-              </div>
-            </div>
-          </div>
-        </MarketingContainer>
       </section>
 
       {/* FAQ */}

@@ -1,5 +1,7 @@
+import { isPlaced, isPublicBlock } from '../../blocks/placement';
 import type { AppBindings } from '@/env';
 import db from '@/lib/db';
+import { freshRead } from '@/lib/db-predicates';
 import { resolveTier } from '@/modules/billing/entitlements';
 import type { Context } from 'hono';
 
@@ -19,7 +21,7 @@ export async function getPageLoadHandler(
 
   const row = await db.query.page.findFirst({
     where: (p, { and, eq, isNull }) =>
-      and(isNull(p.deletedAt), eq(p.id, pageId)),
+      and(isNull(p.deletedAt), eq(p.id, pageId), freshRead()),
     columns: {
       id: true,
       publishedAt: true,
@@ -35,7 +37,13 @@ export async function getPageLoadHandler(
       // Explicit column list: the old Fastify response schema stripped
       // pageId/integrationId/createdAt/updatedAt off every block, and Hono
       // has no such trimming step.
-      blocks: { columns: { id: true, type: true, config: true, data: true } },
+      blocks: {
+        where: (b) =>
+          c.req.query('editor') === '1'
+            ? isPlaced(b.config)
+            : isPublicBlock(b.config),
+        columns: { id: true, type: true, config: true, data: true },
+      },
       organization: {
         columns: { id: true },
         with: {

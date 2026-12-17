@@ -73,9 +73,9 @@ export async function generateMetadata(
       ],
     },
     // A template literal is always truthy, so `|| parentMeta...` never ran and
-    // a page without a metaTitle rendered the string "null - Linky".
+    // a page without a metaTitle rendered the string "null - abtme.nyc".
     title: page?.metaTitle
-      ? `${page.metaTitle} - Linky`
+      ? `${page.metaTitle} - abtme.nyc`
       : parentMeta.title?.absolute,
     description: page?.metaDescription || parentMeta.description,
     alternates: {

@@ -151,28 +151,34 @@ model Subscription {
 }
 
 model Page {
-  id                   String                @id @default(uuid())
-  createdAt            DateTime              @default(now())
-  updatedAt            DateTime              @updatedAt
-  publishedAt          DateTime?
-  deletedAt            DateTime?
-  slug                 String                @unique
-  config               Json
-  mobileConfig         Json?
-  blocks               Block[]
-  metaTitle            String?
-  metaDescription      String?
-  themeId              String?
-  theme                Theme?                @relation(fields: [themeId], references: [id])
-  backgroundImage      String?
-  customDomain         String?               @unique
-  verifiedAt           DateTime?
-  verificationRequests VerificationRequest[]
-  orchestrations       Orchestration[]
-  formSubmissions      FormSubmission[]
-  isFeatured           Boolean               @default(false)
-  organization         Organization?         @relation(fields: [organizationId], references: [id])
-  organizationId       String?
+  id                       String                @id @default(uuid())
+  createdAt                DateTime              @default(now())
+  updatedAt                DateTime              @updatedAt
+  publishedAt              DateTime?
+  deletedAt                DateTime?
+  slug                     String                @unique
+  config                   Json
+  mobileConfig             Json?
+  blocks                   Block[]
+  metaTitle                String?
+  metaDescription          String?
+  themeId                  String?
+  theme                    Theme?                @relation(fields: [themeId], references: [id])
+  backgroundImage          String?
+  customDomain             String?               @unique
+  // Columns from migration 0002_custom_hostnames (PR #3), mirrored for parity.
+  customDomainCloudflareId String?
+  customDomainStatus       String?
+  customDomainInfo         Json?
+  customDomainCheckedAt    DateTime?
+  verifiedAt               DateTime?
+  verificationRequests     VerificationRequest[]
+  orchestrations           Orchestration[]
+  formSubmissions          FormSubmission[]
+  reactions                PageReaction[]
+  isFeatured               Boolean               @default(false)
+  organization             Organization?         @relation(fields: [organizationId], references: [id])
+  organizationId           String?
 
   @@index([organizationId])
   @@index([organizationId, deletedAt])
@@ -198,6 +204,20 @@ model Block {
 }
 
 // Submissions are immutable write-once records — no updatedAt by design.
+// Mirror of the Drizzle PageReaction table (migration 0003), kept only for the
+// schema parity check until Phase 2 deletes this file.
+model PageReaction {
+  page         Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  pageId       String
+  ipAddress    String
+  reactionType String
+  count        Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@id([pageId, ipAddress, reactionType])
+}
+
 model FormSubmission {
   id             String   @id @default(uuid())
   createdAt      DateTime @default(now())

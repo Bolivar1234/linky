@@ -1,14 +1,15 @@
+import { isPublicBlock, sampleFields, hasCreatorContent } from './placement';
 import db from '@/lib/db';
-import { pageOwnedByUser } from '@/lib/db-predicates';
+import { freshRead, pageOwnedByUser } from '@/lib/db-predicates';
 import { isAdminUser } from '@/lib/roles';
 import { blocks, Blocks } from '@trylinky/blocks';
 import type { User } from '@trylinky/db';
 import { block, page } from '@trylinky/db/schema';
-import { and, count, eq } from 'drizzle-orm';
+import { and, type AnyColumn, count, eq, sql } from 'drizzle-orm';
 
 export async function getBlockById(blockId: string) {
   const row = await db.query.block.findFirst({
-    where: (b, { eq }) => eq(b.id, blockId),
+    where: (b, { and, eq }) => and(eq(b.id, blockId), freshRead()),
     columns: { id: true, type: true, data: true, config: true },
     with: {
       page: { columns: { organizationId: true, publishedAt: true } },
@@ -41,7 +42,10 @@ export async function createBlock(
       .values({
         type: newBlock.type,
         id: newBlock.id,
-        config: {},
+        config: {
+          pendingPlacement: true,
+          ...(sampleFields.has(newBlock.type) ? { pendingContent: true } : {}),
+        },
         data: defaultData,
         pageId: target.id,
       })
@@ -83,6 +87,14 @@ export async function checkUserHasAccessToBlock(
   return matches > 0;
 }
 
+function layoutWithout(column: AnyColumn, blockId: string) {
+  return sql`case when jsonb_typeof(${column}) = 'array' then coalesce((
+    select jsonb_agg(e.value order by e.ordinality)
+    from jsonb_array_elements(${column}) with ordinality as e(value, ordinality)
+    where e.value->>'i' is distinct from ${blockId}
+  ), '[]'::jsonb) else ${column} end`;
+}
+
 export async function deleteBlockById(id: string, userId: string) {
   const userHasAccess = await checkUserHasAccessToBlock(id, userId);
 
@@ -103,21 +115,17 @@ export async function deleteBlockById(id: string, userId: string) {
       return;
     }
 
-    const owner = await tx.query.page.findFirst({
-      where: (p, { eq }) => eq(p.id, deleted.pageId),
-      columns: { id: true, config: true },
-    });
-
-    if (owner?.config && Array.isArray(owner.config)) {
-      await tx
-        .update(page)
-        .set({
-          config: (owner.config as unknown[]).filter(
-            (entry) => (entry as { i?: unknown })?.i !== id
-          ),
-        })
-        .where(eq(page.id, owner.id));
-    }
+    // Strip the entry in the UPDATE itself, from both breakpoints. Reading
+    // the layout with a SELECT first went through Hyperdrive's query cache,
+    // so a stale layout (missing a block added in the last minute) could be
+    // written back over the real one (LINKY-12).
+    await tx
+      .update(page)
+      .set({
+        config: layoutWithout(page.config, id),
+        mobileConfig: layoutWithout(page.mobileConfig, id),
+      })
+      .where(eq(page.id, deleted.pageId));
   });
 }
 
@@ -141,7 +149,18 @@ export async function updateBlockData(blockId: string, newData: object) {
 
     const [updatedBlock] = await db
       .update(block)
-      .set({ data: parsedData })
+      .set({
+        data: parsedData,
+        ...(hasCreatorContent(
+          existing.type,
+          parsedData,
+          blocks[existing.type as Blocks].defaults
+        )
+          ? {
+              config: sql`case when ${block.config}->>'pendingContent' = 'true' then ${block.config} - 'pendingContent' else ${block.config} end`,
+            }
+          : {}),
+      })
       .where(eq(block.id, blockId))
       .returning();
 
@@ -149,4 +168,28 @@ export async function updateBlockData(blockId: string, newData: object) {
   } catch {
     throw new Error('Error updating block data');
   }
+}
+
+/**
+ * True when `blockId` is the page's last header. Only that one is protected
+ * from deletion (LINKY-14): failed adds left duplicate headers on some pages,
+ * and refusing every header delete meant they could only be removed in SQL.
+ */
+export async function isOnlyHeaderOnPage(
+  pageId: string,
+  blockId: string
+): Promise<boolean> {
+  const [{ others }] = await db
+    .select({ others: count() })
+    .from(block)
+    .where(
+      and(
+        eq(block.pageId, pageId),
+        eq(block.type, 'header'),
+        isPublicBlock(block.config),
+        sql`${block.id} <> ${blockId}`,
+        freshRead()
+      )
+    );
+  return others === 0;
 }

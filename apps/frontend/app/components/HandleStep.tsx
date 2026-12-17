@@ -1,5 +1,6 @@
 'use client';
 
+import { ROOT_DOMAIN } from '@/lib/root-domain';
 import { cn } from '@trylinky/ui';
 import { useFormikContext } from 'formik';
 import { Check, Loader2, X } from 'lucide-react';
@@ -44,7 +45,7 @@ export function HandleStep({ availability, error }: HandleStepProps) {
         )}
       >
         <span className="pl-4 text-lg font-medium text-slate-400 select-none dark:text-slate-500">
-          lin.ky/
+          {ROOT_DOMAIN}/
         </span>
         <input
           id="pageSlug"

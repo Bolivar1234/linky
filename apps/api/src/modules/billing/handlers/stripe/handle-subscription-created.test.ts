@@ -58,51 +58,63 @@ afterAll(async () => {
 });
 
 describe('handleSubscriptionCreated (premium via Checkout)', () => {
-  it('flips a free org to premium and emails its members', async () => {
-    const owner = await createTestUser(`created-${suffix}`);
-    userIds.push(owner.id);
-    const org = await createTestOrganization({
-      suffix: `created-${suffix}`,
-      ownerId: owner.id,
-    });
-    organizationIds.push(org.id);
-    const [row] = await db
-      .insert(subscription)
-      .values({
-        plan: 'freeLegacy',
-        status: 'canceled',
-        referenceId: org.id,
-        stripeCustomerId: `cus_created_${suffix}`,
-      })
-      .returning();
-    subscriptionIds.push(row.id);
+  it.each([1, 8])(
+    'upgrades once across %i concurrent deliveries and a retry',
+    async (copies) => {
+      const owner = await createTestUser(`created-${copies}-${suffix}`);
+      userIds.push(owner.id);
+      const org = await createTestOrganization({
+        suffix: `created-${copies}-${suffix}`,
+        ownerId: owner.id,
+      });
+      organizationIds.push(org.id);
+      const [row] = await db
+        .insert(subscription)
+        .values({
+          plan: 'freeLegacy',
+          status: 'canceled',
+          referenceId: org.id,
+          stripeCustomerId: `cus_created_${copies}_${suffix}`,
+        })
+        .returning();
+      subscriptionIds.push(row.id);
 
-    await handleSubscriptionCreated({
-      type: 'customer.subscription.created',
-      data: {
-        object: {
-          id: `sub_created_${suffix}`,
-          customer: `cus_created_${suffix}`,
-          status: 'active',
-          items: { data: [{ price: { id: prices.development.premium } }] },
-          current_period_start: 1_800_000_000,
-          current_period_end: 1_802_592_000,
-          cancel_at_period_end: false,
-          trial_start: null,
-          trial_end: null,
-          ended_at: null,
-          metadata: { organizationId: org.id },
+      const event = {
+        type: 'customer.subscription.created',
+        data: {
+          object: {
+            id: `sub_created_${copies}_${suffix}`,
+            customer: `cus_created_${copies}_${suffix}`,
+            status: 'active',
+            items: { data: [{ price: { id: prices.development.premium } }] },
+            current_period_start: 1_800_000_000,
+            current_period_end: 1_802_592_000,
+            cancel_at_period_end: false,
+            trial_start: null,
+            trial_end: null,
+            ended_at: null,
+            metadata: { organizationId: org.id },
+          },
         },
-      },
-    } as unknown as Stripe.Event);
+      } as unknown as Stripe.Event;
+      await Promise.all(
+        Array.from({ length: copies }, () => handleSubscriptionCreated(event))
+      );
+      await handleSubscriptionCreated(event);
+      const rows = await db.query.subscription.findMany({
+        where: (s, { eq }) => eq(s.referenceId, org.id),
+      });
+      expect(rows).toHaveLength(1);
+      expect(sendSubscriptionUpgradedPremiumEmail).toHaveBeenCalledTimes(1);
 
-    const updated = await db.query.subscription.findFirst({
-      where: (s, { eq }) => eq(s.id, row.id),
-    });
-    expect(updated?.plan).toBe('premium');
-    expect(updated?.status).toBe('active');
-    expect(sendSubscriptionUpgradedPremiumEmail).toHaveBeenCalledWith({
-      email: owner.email,
-    });
-  });
+      const updated = await db.query.subscription.findFirst({
+        where: (s, { eq }) => eq(s.id, row.id),
+      });
+      expect(updated?.plan).toBe('premium');
+      expect(updated?.status).toBe('active');
+      expect(sendSubscriptionUpgradedPremiumEmail).toHaveBeenCalledWith({
+        email: owner.email,
+      });
+    }
+  );
 });

@@ -6,6 +6,7 @@ import { CoreBlock } from '@/components/CoreBlock';
 import { enableDragDropTouch } from '@/lib/polyfills/drag-drop-touch.esm.min.js';
 import { captureException } from '@sentry/nextjs';
 import { InternalApi, internalApiFetcher } from '@trylinky/common';
+import { uniqueById } from '@trylinky/common/editor';
 import { Skeleton, useToast, cn } from '@trylinky/ui';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -36,12 +37,13 @@ interface Props {
 // Enable touch support for drag and drop
 enableDragDropTouch();
 export function EditWrapper({ children, layoutProps }: Props) {
-  const { draggingItem, editLayoutMode, nextToAddBlock } = useEditModeContext();
+  const { draggingItem, editLayoutMode, nextToAddBlock, setNextToAddBlock } =
+    useEditModeContext();
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
 
-  const { cache } = useSWRConfig();
+  const { cache, mutate } = useSWRConfig();
 
   const pageId = cache.get(`pageId`);
 
@@ -90,7 +92,8 @@ export function EditWrapper({ children, layoutProps }: Props) {
   const dropInFlightRef = useRef(false);
 
   useEffect(() => {
-    if (nextToAddBlock) {
+    if (nextToAddBlock && layout && pageId && !dropInFlightRef.current) {
+      setNextToAddBlock(undefined);
       handleAddNewBlock([], nextToAddBlock, null, true);
     }
     // handleAddNewBlock is intentionally omitted: it is redefined on every
@@ -98,7 +101,39 @@ export function EditWrapper({ children, layoutProps }: Props) {
     // again - on renders where nextToAddBlock has not changed. This should
     // fire only when a new block is queued.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nextToAddBlock]);
+  }, [nextToAddBlock, layout, pageId]);
+
+  // Every save failure ends here, so none of them can be silent: the user
+  // gets a toast and the console gets the status for debugging.
+  const reportSaveFailure = (
+    action: string,
+    error: { message?: string; status?: number; code?: string } | undefined
+  ) => {
+    console.error(
+      `[editor] ${action} failed` +
+        (error?.status !== undefined ? ` (HTTP ${error.status})` : ''),
+      error
+    );
+    // 402 UPGRADE_REQUIRED opens the UpgradeDialog via InternalApi's
+    // listener; don't stack a toast on top of it.
+    if (error?.code === 'UPGRADE_REQUIRED') return;
+    toast({
+      variant: 'error',
+      title:
+        error?.code === 'BLOCK_ADD_UNCONFIRMED'
+          ? "We couldn't confirm the new block"
+          : "Your change wasn't saved",
+      description: error?.message ?? 'Please try again.',
+    });
+  };
+
+  const removePendingAdd = (id: string) => {
+    setPendingAdds((prev) => {
+      const next = new Map(prev);
+      next.delete(id);
+      return next;
+    });
+  };
 
   const handleAddNewBlock = async (
     _newLayout: Layout[],
@@ -106,7 +141,20 @@ export function EditWrapper({ children, layoutProps }: Props) {
     _event: Event | null,
     isMobile?: boolean
   ) => {
-    if (!layout || !pageId) return;
+    if (!layout || !pageId || !Array.isArray(layout.sm)) {
+      reportSaveFailure('Adding a block', {
+        message:
+          'The editor has not finished loading this page. Refresh and try again.',
+      });
+      return;
+    }
+    if (dropInFlightRef.current) {
+      toast({
+        variant: 'error',
+        title: 'Please wait for the previous block to save.',
+      });
+      return;
+    }
 
     const newItemId = uuidv4();
     const blockType = isMobile ? layoutItem.type : draggingItem.type;
@@ -167,28 +215,24 @@ export function EditWrapper({ children, layoutProps }: Props) {
     });
 
     try {
-      const blockResponse = await InternalApi.post('/blocks/add', {
+      const blockResponse = await InternalApi.addBlock(String(pageId), {
         block: { id: newItemId, type: blockType },
         pageSlug: params.slug,
       });
 
-      if (blockResponse.error) {
-        // 402 UPGRADE_REQUIRED opens the UpgradeDialog via InternalApi's
-        // listener; don't stack a toast on top of it.
-        if (blockResponse.error.code !== 'UPGRADE_REQUIRED') {
-          toast({
-            variant: 'error',
-            title: 'Something went wrong',
-            description: blockResponse.error.message,
-          });
-        }
+      if (
+        blockResponse?.error ||
+        blockResponse?.data?.block?.id !== newItemId
+      ) {
+        reportSaveFailure(
+          'Adding a block',
+          blockResponse?.error ?? {
+            message: 'Could not save the block. Please try again.',
+          }
+        );
         // Roll back optimistic state so the ghost block doesn't linger.
         mutateLayout(layout, { revalidate: false });
-        setPendingAdds((prev) => {
-          const next = new Map(prev);
-          next.delete(newItemId);
-          return next;
-        });
+        removePendingAdd(newItemId);
         return;
       }
 
@@ -199,12 +243,25 @@ export function EditWrapper({ children, layoutProps }: Props) {
         newLayout: layoutWithNewBlock,
       });
 
-      if (layoutResponse.error) {
-        toast({
-          variant: 'error',
-          title: 'Something went wrong',
-          description: layoutResponse.error.message,
-        });
+      if (
+        layoutResponse?.error ||
+        !layoutResponse?.sm?.some((item: Layout) => item.i === newItemId) ||
+        !layoutResponse?.xxs?.some((item: Layout) => item.i === newItemId)
+      ) {
+        reportSaveFailure(
+          'Saving the layout',
+          layoutResponse?.error ?? {
+            message:
+              'Could not confirm the block position. Check the refreshed page before trying again.',
+          }
+        );
+        // The block row exists but the saved layout doesn't reference it, so
+        // it won't render after a reload. Roll back to the pre-drop layout so
+        // the editor shows what is actually saved.
+        mutateLayout(layout, { revalidate: false });
+        removePendingAdd(newItemId);
+        void mutateLayout();
+        router.refresh();
         return;
       }
 
@@ -216,7 +273,22 @@ export function EditWrapper({ children, layoutProps }: Props) {
         { revalidate: false }
       );
 
+      void mutate(`/pages/${pageId}/blocks`);
+      if (blockResponse.data.block.config?.pendingContent) {
+        toast({
+          title: 'Only visible in the editor',
+          description:
+            'Replace the sample content to show this block on your public page.',
+        });
+      }
       router.refresh();
+    } catch (error) {
+      captureException(error);
+      reportSaveFailure('Adding a block', {
+        message: "We couldn't add that block",
+      });
+      mutateLayout(layout, { revalidate: false });
+      removePendingAdd(newItemId);
     } finally {
       dropInFlightRef.current = false;
     }
@@ -241,7 +313,7 @@ export function EditWrapper({ children, layoutProps }: Props) {
     if (dropInFlightRef.current) return;
 
     const sortAndNormalizeLayout = (layout: Layout[]) => {
-      return layout
+      return [...layout]
         .sort((a, b) => a.i.localeCompare(b.i))
         .map((obj) =>
           Object.keys(obj)
@@ -297,12 +369,21 @@ export function EditWrapper({ children, layoutProps }: Props) {
           newLayout: nextLayout,
         });
 
-        if (response.error) {
-          toast({
-            variant: 'error',
-            title: 'Something went wrong',
-            description: response.error.message,
-          });
+        if (
+          response?.error ||
+          !Array.isArray(response?.sm) ||
+          !Array.isArray(response?.xxs)
+        ) {
+          reportSaveFailure(
+            'Saving the layout',
+            response?.error ?? {
+              message: 'Could not save the layout. Please try again.',
+            }
+          );
+          // Snap back to the last saved layout, so the editor doesn't show
+          // positions that will be gone on reload.
+          mutateLayout(layout, { revalidate: false });
+          void mutateLayout();
           return;
         }
 
@@ -318,11 +399,10 @@ export function EditWrapper({ children, layoutProps }: Props) {
         );
       } catch (error) {
         captureException(error);
-        toast({
-          variant: 'error',
-          title: 'Something went wrong',
-          description: "We couldn't update your page layout",
+        reportSaveFailure('Saving the layout', {
+          message: "We couldn't update your page layout",
         });
+        mutateLayout(layout, { revalidate: false });
       }
     }, 500);
   };
@@ -337,6 +417,19 @@ export function EditWrapper({ children, layoutProps }: Props) {
     resizeHandles: ['se'],
   };
 
+  // One entry and one element per block id: a duplicated layout entry or a
+  // skeleton that outlived its real block must not hand the grid duplicate
+  // keys (LINKY-14).
+  const smLayout = uniqueById(layout?.sm ?? [], (item) => item.i);
+  const xxsLayout = uniqueById(layout?.xxs ?? [], (item) => item.i);
+  // Keys are kept as-is (no Children.toArray re-keying): the grid matches
+  // each child to its layout entry by key.
+  const gridChildren = uniqueById(
+    [...children, ...pendingAdds.values()],
+    (child) =>
+      isValidElement(child) && child.key != null ? String(child.key) : null
+  );
+
   return (
     <>
       <div
@@ -349,14 +442,14 @@ export function EditWrapper({ children, layoutProps }: Props) {
           {...editableLayoutProps}
           className="overflow-auto! w-full min-h-screen"
           layouts={{
-            lg: layout?.sm ?? [],
-            md: layout?.sm ?? [],
-            sm: layout?.sm ?? [],
-            xs: layout?.sm ?? [],
-            xxs: layout?.xxs ?? [],
+            lg: smLayout,
+            md: smLayout,
+            sm: smLayout,
+            xs: smLayout,
+            xxs: xxsLayout,
           }}
         >
-          {[...children, ...pendingAdds.values()]}
+          {gridChildren}
         </ResponsiveReactGridLayout>
       </div>
     </>

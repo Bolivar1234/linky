@@ -1,7 +1,7 @@
 # Copy to .dev.vars for `wrangler dev`. Mirrors the API-relevant subset of
 # the repo-root .env.local. Never commit .dev.vars.
 #
-# This lists every `process.env.*` read under apps/api/src (43 total) except
+# This lists every `process.env.*` read under apps/api/src (46 total) except
 # NODE_ENV, which wrangler's bundler defines at build time and is never read
 # from here. Empty values are secrets/credentials — fill them in locally; do
 # not commit real values into this .example file.
@@ -33,12 +33,28 @@ PAYWALL_ENFORCED=true
 # Resend - transactional email
 RESEND_API_KEY=
 RESEND_AUDIENCE_ID=
+# Optional. Overrides the sender of every outgoing email, e.g.
+# EMAIL_FROM=abtme.nyc <hello@example.com>. Unset sends as abtme.nyc <team@notifications.abtme.nyc>.
+EMAIL_FROM=
 
-# AWS - asset uploads (S3) and the reactions table (DynamoDB)
+# AWS - asset uploads (S3, or any S3-compatible store such as Cloudflare R2)
 AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
 AWS_REGION=
-REACTIONS_TABLE_NAME=
+# Optional. Custom S3 endpoint, e.g. Cloudflare R2; set AWS_REGION=auto with it.
+S3_ENDPOINT=
+# Optional. Upload bucket name. Unset uses `<APP_ENV>.glow.user-uploads`.
+# R2 bucket names cannot contain dots.
+S3_BUCKET=
+# Optional. Public base URL for uploaded assets, e.g. https://assets.example.com.
+# Unset uses https://cdn.lin.ky (https://cdn.dev.lin.ky in development).
+ASSETS_PUBLIC_URL=
+
+# Cloudflare for SaaS Custom Hostnames - custom domains (all three required;
+# when any is unset the /pages/:pageId/domain routes return 501 NOT_CONFIGURED)
+CLOUDFLARE_API_TOKEN=
+CLOUDFLARE_ZONE_ID=
+CLOUDFLARE_FALLBACK_ORIGIN=
 
 # Sentry, PostHog, Slack, Tinybird
 SENTRY_DSN=

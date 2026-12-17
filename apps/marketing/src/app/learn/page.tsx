@@ -7,9 +7,9 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Link in bio guides and answers | Linky Learn',
+  title: 'Link in bio guides and answers | abtme.nyc Learn',
   description:
-    'Short, practical answers about link-in-bio pages: adding links on Instagram, TikTok, X and more, getting more clicks, and how Linky works.',
+    'Short, practical answers about link-in-bio pages: adding links on Instagram, TikTok, X and more, getting more clicks, and how abtme.nyc works.',
   path: '/i/learn',
 });
 
@@ -20,7 +20,7 @@ const learnPostCategories: Record<
   }
 > = {
   linky: {
-    title: 'Linky',
+    title: 'abtme.nyc',
   },
   'link-in-bio': {
     title: 'Link in Bio',
@@ -48,7 +48,7 @@ export default async function LearnLandingPage() {
         hideCta
         eyebrow="Learn"
         h1="Learn"
-        answer="Common questions and answers about Linky and link-in-bio."
+        answer="Common questions and answers about abtme.nyc and link-in-bio."
       />
       <MarketingContainer className="py-16 md:py-24">
         <div className="divide-y divide-zinc-950/5">

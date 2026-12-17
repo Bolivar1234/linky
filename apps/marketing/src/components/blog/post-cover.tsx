@@ -1,8 +1,8 @@
-import { LinkyMark } from '@/components/linky-mark';
+import { BrandMark } from '@/components/brand-mark';
 import { cn } from '@trylinky/ui';
 import Image from 'next/image';
 
-// A post's featured image filling its box, or a tinted tile with the Linky
+// A post's featured image filling its box, or a tinted tile with the abtme.nyc
 // mark for posts that don't have one.
 export function PostCover({
   src,
@@ -28,7 +28,7 @@ export function PostCover({
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center text-(--accent)/40">
-          <LinkyMark className="size-1/4 max-h-12 max-w-12" />
+          <BrandMark className="size-1/4 max-h-12 max-w-12" />
         </div>
       )}
     </div>

@@ -21,7 +21,7 @@ export function EditBlockToolbar({ blockId, blockType }: Props) {
 
   const { setCurrentEditingBlock } = useEditModeContext();
 
-  const { cache } = useSWRConfig();
+  const { cache, mutate: revalidate } = useSWRConfig();
 
   const pageId = cache.get(`pageId`);
 
@@ -31,15 +31,9 @@ export function EditBlockToolbar({ blockId, blockType }: Props) {
     internalApiFetcher
   );
 
-  const handleDeleteBlock = async (blockId: string, blockType: Blocks) => {
-    if (blockType === 'header') {
-      toast({
-        variant: 'error',
-        title: 'You cannot delete the header block',
-      });
-      return;
-    }
-
+  // The API refuses only a page's last header (a duplicate header can be
+  // removed, LINKY-14) and its message is shown below.
+  const handleDeleteBlock = async (blockId: string) => {
     try {
       const response = await InternalApi.delete(`/blocks/${blockId}`);
 
@@ -53,6 +47,8 @@ export function EditBlockToolbar({ blockId, blockType }: Props) {
       }
 
       mutate();
+      // The picker reads the placed-block count separately from the layout.
+      void revalidate(`/pages/${pageId}/blocks`);
 
       if (layout) {
         const newSmLayout = layout.sm.filter((item) => {
@@ -83,13 +79,11 @@ export function EditBlockToolbar({ blockId, blockType }: Props) {
   };
   return (
     <>
-      <span className="isolate inline-flex rounded-full shadow-md z-40 absolute top-2 right-2 block-toolbar">
+      <span className="noDrag isolate inline-flex rounded-full shadow-md z-40 absolute top-2 right-2 block-toolbar">
         <button
           type="button"
           className="relative inline-flex items-center rounded-l-full bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-stone-100 focus:z-10"
-          onTouchStart={() => {
-            setCurrentEditingBlock({ id: blockId, type: blockType });
-          }}
+          aria-label="Edit block"
           onClick={() => {
             setCurrentEditingBlock({ id: blockId, type: blockType });
           }}
@@ -100,8 +94,8 @@ export function EditBlockToolbar({ blockId, blockType }: Props) {
           type="button"
           className="relative -ml-px inline-flex items-center rounded-r-full bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-stone-100 focus:z-10"
           disabled={blockType === 'header'}
-          onClick={() => handleDeleteBlock(blockId, blockType)}
-          onTouchStart={() => handleDeleteBlock(blockId, blockType)}
+          onClick={() => handleDeleteBlock(blockId)}
+          aria-label="Delete block"
         >
           <TrashIcon width={16} height={16} className="text-slate-700" />
         </button>

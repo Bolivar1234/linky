@@ -21,7 +21,11 @@ import { useEntitlements } from '@/lib/hooks/use-entitlements';
 import { LockClosedIcon } from '@heroicons/react/24/outline';
 import { Blocks } from '@trylinky/blocks';
 import { internalApiFetcher } from '@trylinky/common';
-import { cn } from '@trylinky/ui';
+import {
+  blockPickerClickAction,
+  blockPickerAvailability,
+} from '@trylinky/common/editor';
+import { cn, useToast } from '@trylinky/ui';
 import Image from 'next/image';
 import useSWR, { useSWRConfig } from 'swr';
 
@@ -90,6 +94,12 @@ export const config: Record<
       w: 12,
       h: 4,
     },
+  },
+  embed: {
+    title: 'Embed',
+    label: 'Embed a wall of love or another website',
+    icon: blockLinkBoxIcon,
+    drag: { w: 12, h: 8 },
   },
   'spotify-embed': {
     title: 'Spotify Embed',
@@ -219,19 +229,65 @@ export function DraggableBlockButton({ type }: Props) {
 
   const blockConfig = config[type];
 
-  const { entitlements } = useEntitlements();
+  const { toast } = useToast();
+  const {
+    entitlements,
+    error: planError,
+    mutate: refreshPlan,
+  } = useEntitlements();
   const { open } = useUpgradeDialog();
   const { cache } = useSWRConfig();
   const pageId = cache.get('pageId') as string | undefined;
-  const { data: pageBlocks } = useSWR<{ blocks: { id: string }[] }>(
-    pageId ? `/pages/${pageId}/blocks` : null,
-    internalApiFetcher
-  );
+  const {
+    data: pageBlocks,
+    error: countError,
+    isValidating: checkingCount,
+    mutate: refreshCount,
+  } = useSWR<{
+    blocks: { id: string }[];
+    placedBlockCount?: number;
+  }>(pageId ? `/pages/${pageId}/blocks` : null, internalApiFetcher, {
+    // A second editor tab may have freed or claimed the last slot even
+    // when focus returns inside SWR's default five-second throttle.
+    focusThrottleInterval: 0,
+    dedupingInterval: 0,
+  });
 
-  const atLimit =
-    !!entitlements &&
-    !!pageBlocks &&
-    pageBlocks.blocks.length >= entitlements.limits.blocksPerPage;
+  const availability = blockPickerAvailability(
+    pageBlocks,
+    entitlements?.limits?.blocksPerPage,
+    Boolean(planError || countError),
+    checkingCount
+  );
+  const atLimit = availability === 'full';
+  const canDrag = availability === 'available';
+
+  // Desktop tiles add by drag only (upstream behaviour, restored for
+  // LINKY-14); the mobile list has no drag, so a tap adds the block.
+  const handleClick = (surface: 'desktop' | 'mobile') => {
+    if (availability === 'unknown') {
+      toast({
+        title: 'Checking block availability',
+        description: 'Check your connection, then try again.',
+      });
+      if (!checkingCount) void refreshCount();
+      void refreshPlan();
+      return;
+    }
+    const action = blockPickerClickAction({ surface, atLimit });
+    if (action === 'upgrade') {
+      open('blocks', 'block-picker');
+      return;
+    }
+    if (action === 'add') {
+      setNextToAddBlock({
+        i: 'tmp-block',
+        w: blockConfig.drag.w,
+        h: blockConfig.drag.h,
+        type,
+      });
+    }
+  };
 
   const content = (
     <>
@@ -269,17 +325,13 @@ export function DraggableBlockButton({ type }: Props) {
         type="button"
         className={cn(
           'hidden md:flex w-full bg-[var(--glass-card)] backdrop-blur-sm rounded-md shadow-[0_0_0_1px_#2000241c,0_2px_2px_#2000240d] hover:shadow-[0_0_0_1px_#2000241c,0_10px_20px_-8px_#0000001f] dark:shadow-[0_0_0_1px_#ffffff1f,0_2px_2px_#00000040] dark:hover:shadow-[0_0_0_1px_#ffffff2e,0_10px_20px_-8px_#00000066] items-center justify-start text-left px-3 py-3 hover:translate-y-[-2px] transition-[box-shadow,transform]',
-          atLimit ? 'cursor-not-allowed' : 'cursor-move'
+          canDrag ? 'cursor-move' : 'cursor-not-allowed'
         )}
-        draggable={!atLimit}
+        draggable={canDrag}
         unselectable="on"
-        onClick={() => {
-          if (atLimit) {
-            open('blocks', 'block-picker');
-          }
-        }}
+        onClick={() => handleClick('desktop')}
         onDragStart={(e) => {
-          if (atLimit) {
+          if (!canDrag) {
             return;
           }
 
@@ -299,18 +351,7 @@ export function DraggableBlockButton({ type }: Props) {
       <button
         type="button"
         className="flex md:hidden w-full bg-[var(--glass-card)] backdrop-blur-sm rounded-md shadow-[0_0_0_1px_#2000241c,0_2px_2px_#2000240d] dark:shadow-[0_0_0_1px_#ffffff1f,0_2px_2px_#00000040] items-center justify-start text-left px-3 py-3 hover:shadow-[0_0_0_1px_#2000241c,0_10px_20px_-8px_#0000001f] dark:hover:shadow-[0_0_0_1px_#ffffff2e,0_10px_20px_-8px_#00000066] transition-shadow"
-        onClick={() => {
-          if (atLimit) {
-            open('blocks', 'block-picker');
-            return;
-          }
-          setNextToAddBlock({
-            i: 'tmp-block',
-            w: blockConfig.drag.w,
-            h: blockConfig.drag.h,
-            type,
-          });
-        }}
+        onClick={() => handleClick('mobile')}
       >
         {content}
       </button>

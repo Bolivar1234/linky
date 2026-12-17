@@ -226,8 +226,7 @@ describe('syncSubscriptionFromStripe', () => {
   };
 
   it('downgrades the row but applies no side effects when the paywall is off', async () => {
-    // PAYWALL_ENFORCED is unset in the test environment.
-    vi.unstubAllEnvs();
+    vi.stubEnv('PAYWALL_ENFORCED', 'false');
     await resetToPremium();
 
     const result = await syncSubscriptionFromStripe(

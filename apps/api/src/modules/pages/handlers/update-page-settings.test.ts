@@ -7,7 +7,8 @@ import {
   createTestPage,
   createTestUser,
 } from '@/test/fixtures';
-import { subscription } from '@trylinky/db/schema';
+import { page, subscription } from '@trylinky/db/schema';
+import { eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import {
   afterAll,
@@ -100,7 +101,7 @@ describe('POST /pages/:pageId/settings', () => {
     expect(row?.publishedAt).not.toBeNull();
   });
 
-  it('refuses to unpublish on the free tier', async () => {
+  it('lets a free owner take their page offline without checkout', async () => {
     vi.stubEnv('PAYWALL_ENFORCED', 'true');
 
     const response = await post({
@@ -109,10 +110,20 @@ describe('POST /pages/:pageId/settings', () => {
       published: false,
     });
 
-    expect(response.status).toBe(402);
-    const body = (await response.json()) as Record<string, any>;
-    expect(body.error.feature).toBe('privatePages');
-    expect((await currentPage())?.publishedAt).not.toBeNull();
+    expect(response.status).toBe(200);
+    expect((await currentPage())?.publishedAt).toBeNull();
+  });
+
+  it('withdraws a featured page and requires a fresh listing after republish', async () => {
+    vi.stubEnv('PAYWALL_ENFORCED', 'false');
+    await db.update(page).set({ isFeatured: true }).where(eq(page.id, pageId));
+    for (const published of [false, true]) {
+      const res = await post({ pageSlug: slug, metaTitle: 'Pilot', published });
+      expect(res.status).toBe(200);
+      const saved = await currentPage();
+      expect(Boolean(saved?.publishedAt)).toBe(published);
+      expect(saved?.isFeatured).toBe(false);
+    }
   });
 
   it('rejects a slug already in use with a field error', async () => {

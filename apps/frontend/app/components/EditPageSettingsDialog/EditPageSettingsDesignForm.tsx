@@ -58,6 +58,7 @@ export function EditPageSettingsDesign({ initialValues, pageId }: Props) {
           title: 'Something went wrong',
           description: response.error.message,
         });
+        return;
       }
 
       toast({

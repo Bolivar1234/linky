@@ -37,6 +37,18 @@
     "./billing": {
       "types": "./src/billing/plans.ts",
       "default": "./src/billing/plans.ts"
+    },
+    "./teams": {
+      "types": "./src/teams/index.ts",
+      "default": "./src/teams/index.ts"
+    },
+    "./editor": {
+      "types": "./src/editor/index.ts",
+      "default": "./src/editor/index.ts"
+    },
+    "./theme": {
+      "types": "./src/theme/index.ts",
+      "default": "./src/theme/index.ts"
     }
   }
 }

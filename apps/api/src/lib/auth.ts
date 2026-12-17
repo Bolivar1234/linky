@@ -2,13 +2,11 @@ import { ensureAppReviewUser, isAppReviewSignIn } from '@/lib/app-review-user';
 import db from '@/lib/db';
 import { userIsMemberOfOrg } from '@/lib/db-predicates';
 import { getTrustedOrigins } from '@/lib/origins';
-import { createContact } from '@/lib/resend';
 import { createUserInitialFlags, handleUserCreated } from '@/lib/user-created';
 import {
   sendMagicLinkEmail,
   sendOrganizationInvitationEmail,
   sendWelcomeEmail,
-  sendWelcomeFollowUpEmail,
 } from '@/modules/notifications/service';
 import {
   ensurePersonalOrganization,
@@ -93,6 +91,21 @@ export function createAuth() {
         // redirectURI: `${process.env.API_BASE_URL}/api/auth/callback/tiktok`,
       },
     },
+    /**
+     * A sign-in whose email matches an existing user links to that user
+     * instead of trying to create a second one (LINKY-11: an X sign-up, then
+     * Google with the same email). Only Google is trusted to vouch for an
+     * email on its own; X and TikTok must not be added — they do not reliably
+     * return verified emails, so trusting them would let anyone who sets a
+     * victim's address on those accounts take over the victim's user.
+     * `allowDifferentEmails` stays off.
+     */
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ['google'],
+      },
+    },
     advanced: {
       database: {
         generateId: false, // Drizzle's $defaultFn fills the UUID on insert
@@ -101,7 +114,10 @@ export function createAuth() {
         process.env.NODE_ENV === 'production'
           ? {
               enabled: true,
-              domain: '.lin.ky',
+              // Cookie scope for the root domain; AUTH_COOKIE_DOMAIN overrides it.
+              domain:
+                process.env.AUTH_COOKIE_DOMAIN ??
+                `.${process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'abtme.nyc'}`,
             }
           : {
               enabled: false,
@@ -150,9 +166,8 @@ export function createAuth() {
             await handleUserCreated({ userId: user.id });
             await createUserInitialFlags(user.id);
             if (user.email) {
-              await createContact(user.email);
+              // Send only the welcome until users can opt in and cancel reminders.
               await sendWelcomeEmail(user.email);
-              await sendWelcomeFollowUpEmail(user.email);
             }
             await sendNewUserSlackMessage(user);
           },

@@ -39,6 +39,7 @@ const blocks: Blocks[] = [
   'map',
   'github-commits-this-month',
   'spotify-playing-now',
+  'embed',
   'spotify-embed',
   'waitlist-email',
 ];

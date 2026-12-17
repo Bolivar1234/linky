@@ -36,28 +36,28 @@ export const generateMetadata = async ({
   if (!blogPost) notFound();
 
   return {
-    title: `${blogPost.title} | Linky`,
+    title: `${blogPost.title} | abtme.nyc`,
     description: blogPost.description,
-    alternates: { canonical: `https://lin.ky/i/blog/${blogPost.slug}` },
+    alternates: { canonical: `https://abtme.nyc/i/blog/${blogPost.slug}` },
     openGraph: {
       type: 'article',
-      url: `https://lin.ky/i/blog/${blogPost.slug}`,
-      siteName: 'Linky',
+      url: `https://abtme.nyc/i/blog/${blogPost.slug}`,
+      siteName: 'abtme.nyc',
       publishedTime: blogPost.publishedAt,
       title: blogPost.title,
       description: blogPost.description,
       images: [
         {
           url: blogPost.featuredImage
-            ? new URL(blogPost.featuredImage, 'https://lin.ky').toString()
-            : 'https://lin.ky/assets/og.png',
+            ? new URL(blogPost.featuredImage, 'https://abtme.nyc').toString()
+            : 'https://abtme.nyc/assets/og.png',
         },
       ],
     },
   };
 };
 
-// "https://lin.ky/jack" -> "lin.ky/jack"
+// "https://abtme.nyc/jack" -> "abtme.nyc/jack"
 const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 
 function AuthorByline({ author }: { author?: Author }) {
@@ -178,7 +178,7 @@ export default async function BlogPostPage({
       ]
     : [];
 
-  const postUrl = `https://lin.ky/i/blog/${blogPost.slug}`;
+  const postUrl = `https://abtme.nyc/i/blog/${blogPost.slug}`;
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -187,7 +187,7 @@ export default async function BlogPostPage({
     url: postUrl,
     mainEntityOfPage: postUrl,
     ...(blogPost.featuredImage && {
-      image: new URL(blogPost.featuredImage, 'https://lin.ky').toString(),
+      image: new URL(blogPost.featuredImage, 'https://abtme.nyc').toString(),
     }),
     author: {
       '@type': 'Person',
@@ -196,10 +196,10 @@ export default async function BlogPostPage({
     },
     publisher: {
       '@type': 'Organization',
-      name: 'Linky',
+      name: 'abtme.nyc',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://lin.ky/assets/logo.png',
+        url: 'https://abtme.nyc/assets/logo.png',
       },
     },
     datePublished: blogPost.publishedAt,
@@ -287,7 +287,7 @@ export default async function BlogPostPage({
                     {author.name}
                   </p>
                   <p className="mt-1.5 text-sm leading-[1.55] text-(--ink-soft)">
-                    {author.position} at Linky.
+                    {author.position} at abtme.nyc.
                   </p>
                 </div>
                 <ul className="flex flex-wrap gap-2">
@@ -334,8 +334,8 @@ export default async function BlogPostPage({
         dangerouslySetInnerHTML={{
           __html: serializeJsonLd(
             buildBreadcrumbSchema([
-              { name: 'Home', url: 'https://lin.ky' },
-              { name: 'Blog', url: 'https://lin.ky/i/blog' },
+              { name: 'Home', url: 'https://abtme.nyc' },
+              { name: 'Blog', url: 'https://abtme.nyc/i/blog' },
               { name: blogPost.title, url: postUrl },
             ])
           ),

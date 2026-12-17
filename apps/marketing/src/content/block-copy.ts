@@ -1,5 +1,5 @@
 /**
- * Canonical display name + one-line description per Linky block, used to render
+ * Canonical display name + one-line description per abtme.nyc block, used to render
  * block showcases on niche pages. Descriptions must be accurate to real block
  * behavior (e.g. Spotify = currently/recently playing, NOT 'latest release';
  * GitHub = rolling ~30-day commit count).

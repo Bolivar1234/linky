@@ -5,7 +5,7 @@ import {
   getPageBlocks,
   updatePageLayout,
 } from './service';
-import db from '@/lib/db';
+import db, { resolveClient } from '@/lib/db';
 import {
   cleanupTestData,
   createTestBlock,
@@ -17,13 +17,14 @@ import {
 import { block, page } from '@trylinky/db/schema';
 import { and, eq, isNull } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const suffix = randomUUID().slice(0, 8);
 
 let ownerId: string;
 let strangerId: string;
 let organizationId: string;
+let strangerOrganizationId: string;
 let themeId: string;
 
 // Ids of every page/theme this file creates, gathered as tests run so
@@ -38,6 +39,12 @@ beforeAll(async () => {
   organizationId = (
     await createTestOrganization({ suffix: `pages-svc-${suffix}`, ownerId })
   ).id;
+  strangerOrganizationId = (
+    await createTestOrganization({
+      suffix: `pages-svc-stranger-${suffix}`,
+      ownerId: strangerId,
+    })
+  ).id;
   const theme = await createTestTheme({ createdById: ownerId, organizationId });
   themeId = theme.id;
   themeIds.push(themeId);
@@ -46,7 +53,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await cleanupTestData({
     pageIds,
-    organizationIds: [organizationId],
+    organizationIds: [organizationId, strangerOrganizationId],
     userIds: [ownerId, strangerId],
     themeIds,
   });
@@ -85,6 +92,33 @@ describe('createNewPage', () => {
     expect((createdPage.mobileConfig as Array<{ i: string }>)[0].i).toBe(
       headerBlockId
     );
+  });
+
+  it('prevents another user from claiming an existing handle', async () => {
+    const slug = `pages_svc_other_owner_${suffix}`;
+    const first = await createNewPage({ slug, themeId, organizationId });
+    expect(first).toEqual({ slug });
+    const [ownedPage] = await db.select().from(page).where(eq(page.slug, slug));
+    pageIds.push(ownedPage.id);
+
+    const second = await createNewPage({
+      slug,
+      themeId,
+      organizationId: strangerOrganizationId,
+    });
+
+    expect(second).toEqual({
+      error: {
+        message: 'Page with this slug already exists',
+        field: 'pageSlug',
+      },
+    });
+    const [stillOwned] = await db
+      .select()
+      .from(page)
+      .where(eq(page.slug, slug));
+    expect(stillOwned.id).toBe(ownedPage.id);
+    expect(stillOwned.organizationId).toBe(organizationId);
   });
 
   it('returns an error object for a slug that already exists', async () => {
@@ -209,6 +243,46 @@ describe('getPageBlocks', () => {
 });
 
 describe('updatePageLayout', () => {
+  it('persists independent desktop and mobile positions after a repeated drag save', async () => {
+    const testPage = await createTestPage({
+      organizationId,
+      suffix: `pages-svc-drag-${suffix}`,
+    });
+    pageIds.push(testPage.id);
+    const first = await createTestBlock({
+      pageId: testPage.id,
+      type: 'content',
+    });
+    const second = await createTestBlock({
+      pageId: testPage.id,
+      type: 'content',
+    });
+    const top = { i: first.id, x: 0, y: 0, w: 12, h: 6 };
+    const bottom = { ...top, i: second.id, y: 6 };
+    const initial = [top, bottom];
+    await updatePageLayout(testPage.id, { sm: initial, xxs: initial });
+    const moved = {
+      sm: [
+        { ...top, y: 6 },
+        { ...bottom, y: 0 },
+      ],
+      xxs: initial,
+    };
+    await updatePageLayout(testPage.id, moved);
+    await updatePageLayout(testPage.id, moved);
+
+    const [stored] = await db
+      .select()
+      .from(page)
+      .where(eq(page.id, testPage.id));
+    expect(stored.config).toEqual(moved.sm);
+    expect(stored.mobileConfig).toEqual(initial);
+    const reloaded = await getPageBlocks(testPage.id);
+    expect(reloaded?.blocks.map((item) => item.id).sort()).toEqual(
+      [first.id, second.id].sort()
+    );
+  });
+
   it('filters out layout entries whose id is not a real block on the page', async () => {
     const testPage = await createTestPage({
       organizationId,
@@ -233,7 +307,9 @@ describe('updatePageLayout', () => {
 
     expect(result.id).toBe(testPage.id);
     expect(result.sm).toEqual([{ i: realBlock.id, x: 0, y: 0, w: 12, h: 6 }]);
-    expect(result.xxs).toEqual([]);
+    // The posted mobile layout left the real block out, so it is appended.
+    const appended = { i: realBlock.id, x: 0, y: 10000, w: 12, h: 6 };
+    expect(result.xxs).toEqual([appended]);
 
     const [stored] = await db
       .select()
@@ -242,6 +318,87 @@ describe('updatePageLayout', () => {
     expect(stored.config).toEqual([
       { i: realBlock.id, x: 0, y: 0, w: 12, h: 6 },
     ]);
-    expect(stored.mobileConfig).toEqual([]);
+    expect(stored.mobileConfig).toEqual([appended]);
+  });
+
+  // LINKY-12: on production every SELECT goes through Hyperdrive's query
+  // cache, which is not invalidated by writes. Right after /blocks/add, a
+  // plain SELECT of the page's block ids still returns the list from before
+  // the insert. The layout save must not trust such a read, or it drops the
+  // block that was just added.
+  it('keeps a just-added block even when plain SELECTs return a stale, pre-insert list', async () => {
+    const testPage = await createTestPage({
+      organizationId,
+      suffix: `pages-svc-stale-${suffix}`,
+    });
+    pageIds.push(testPage.id);
+
+    const existing = await createTestBlock({
+      pageId: testPage.id,
+      type: 'header',
+    });
+    const justAdded = await createTestBlock({
+      pageId: testPage.id,
+      type: 'content',
+    });
+
+    // Every standalone SELECT now answers as if only `existing` exists,
+    // which is what a cached Hyperdrive result returns. Writes are untouched.
+    const client = resolveClient();
+    const staleSelect = vi.spyOn(client, 'select').mockImplementation((() => ({
+      from: () => ({
+        where: async () => [{ id: existing.id }],
+      }),
+    })) as never);
+
+    const entries = [
+      { i: existing.id, x: 0, y: 0, w: 12, h: 6 },
+      { i: justAdded.id, x: 0, y: 6, w: 12, h: 6 },
+    ];
+
+    let result: Awaited<ReturnType<typeof updatePageLayout>>;
+    try {
+      result = await updatePageLayout(testPage.id, {
+        sm: entries,
+        xxs: entries,
+      });
+    } finally {
+      staleSelect.mockRestore();
+    }
+
+    expect(result.sm).toEqual(entries);
+    expect(result.xxs).toEqual(entries);
+
+    const [stored] = await db
+      .select()
+      .from(page)
+      .where(eq(page.id, testPage.id));
+    expect(stored.config).toEqual(entries);
+  });
+
+  // LINKY-12: an editor holding a stale layout (e.g. revalidated through the
+  // same query cache) must not be able to orphan a block by saving a move.
+  it('appends blocks on the page that the posted layout left out', async () => {
+    const testPage = await createTestPage({
+      organizationId,
+      suffix: `pages-svc-append-${suffix}`,
+    });
+    pageIds.push(testPage.id);
+
+    const kept = await createTestBlock({ pageId: testPage.id, type: 'header' });
+    const leftOut = await createTestBlock({
+      pageId: testPage.id,
+      type: 'content',
+    });
+
+    const posted = [{ i: kept.id, x: 0, y: 0, w: 12, h: 6 }];
+    const result = await updatePageLayout(testPage.id, {
+      sm: posted,
+      xxs: posted,
+    });
+
+    const appended = { i: leftOut.id, x: 0, y: 10000, w: 12, h: 6 };
+    expect(result.sm).toEqual([...posted, appended]);
+    expect(result.xxs).toEqual([...posted, appended]);
   });
 });

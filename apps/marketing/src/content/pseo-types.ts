@@ -79,7 +79,7 @@ export interface AlternativeContent {
   competitor: string;
   h1: string;
   answer: string;
-  /** Full <title> (<=60 chars, brand once). Falls back to `${h1} | Linky`. */
+  /** Full <title> (<=60 chars, brand once). Falls back to `${h1} | abtme.nyc`. */
   metaTitle?: string;
   /** SERP description (<=160 chars). Falls back to `answer` when omitted. */
   metaDescription?: string;

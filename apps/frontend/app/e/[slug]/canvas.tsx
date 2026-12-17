@@ -71,10 +71,17 @@ export function EditorCanvas({ children }: { children: ReactNode[] }) {
   const glassCard = `hsl(${h}deg ${sp}% ${(cardL * 100).toFixed(1)}% / ${isDarkTheme ? 0.55 : 0.85})`;
 
   return (
-    // Full-bleed out of the StackedLayout content card's p-6/lg:p-10 padding so
-    // the theme background reaches the container edges (no white frame), then
-    // re-add inner padding.
-    <div className="app-page bg-sys-bg-base -m-6 flex flex-col gap-6 p-6 md:flex-row lg:-m-10 lg:rounded-lg lg:p-10">
+    // station.module.css strips the StackedLayout content card (padding,
+    // white background, rounding), so this fills the area under the navbar
+    // edge to edge and top to bottom, like the public page. The text color is
+    // a fallback for theme colors that are unset (e.g. a null
+    // colorTitlePrimary makes `text-sys-title-primary` invalid, so the text
+    // inherited the shell's dark zinc on a dark theme background).
+    <div
+      className={`app-page bg-sys-bg-base flex flex-1 flex-col gap-6 p-6 md:flex-row lg:p-10 ${
+        isDarkTheme ? 'text-white' : 'text-zinc-950'
+      }`}
+    >
       {/* Docked, non-modal block palette so HTML5 drag-to-add still works
           (a modal would block dragging onto the grid). Stacked above the grid
           on mobile (click-to-add), docked rail on desktop (drag-to-add). */}
@@ -96,7 +103,7 @@ export function EditorCanvas({ children }: { children: ReactNode[] }) {
           <h2 className="shrink-0 border-b border-black/5 p-4 text-xl font-bold text-zinc-950 dark:border-white/10 dark:text-white">
             Blocks
           </h2>
-          <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto p-4">
+          <div className="min-h-0 max-h-[32svh] flex-1 overflow-y-auto p-4 md:max-h-none">
             <SidebarBlocks />
           </div>
         </div>

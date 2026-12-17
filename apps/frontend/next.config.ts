@@ -1,7 +1,13 @@
 import { withSentryConfig } from '@sentry/nextjs';
 import type { NextConfig } from 'next';
 
+// Public host that serves uploaded assets. Read at build time; staging value
+// is the default so a later move to another asset host is config only.
+const assetsHost =
+  process.env.NEXT_PUBLIC_ASSETS_HOST || 'assets.linky.qwntik.com';
+
 const nextConfig: NextConfig = {
+  ...(process.env.LINKY_STANDALONE === '1' && { output: 'standalone' }),
   transpilePackages: [
     '@trylinky/ui',
     '@trylinky/common',
@@ -12,11 +18,8 @@ const nextConfig: NextConfig = {
   // data ('use cache' in page-actions) serves from cache, and only dynamic
   // Suspense-wrapped subtrees render per request.
   cacheComponents: true,
+  // Middleware handles the signed-out root before profile routing.
   rewrites: async () => [
-    {
-      source: '/',
-      destination: `${process.env.NEXT_PUBLIC_MARKETING_URL}/i`,
-    },
     {
       source: '/sitemap.xml',
       destination: `${process.env.NEXT_PUBLIC_MARKETING_URL}/i/sitemap.xml`,
@@ -42,12 +45,22 @@ const nextConfig: NextConfig = {
     },
     {
       source: '/i/learn/what-is-glow',
-      destination: '/i/learn/what-is-linky',
+      destination: '/i/learn/what-is-abtme',
       permanent: true,
     },
     {
       source: '/i/learn/is-glow-free',
-      destination: '/i/learn/is-linky-free',
+      destination: '/i/learn/is-abtme-free',
+      permanent: true,
+    },
+    {
+      source: '/i/learn/what-is-linky',
+      destination: '/i/learn/what-is-abtme',
+      permanent: true,
+    },
+    {
+      source: '/i/learn/is-linky-free',
+      destination: '/i/learn/is-abtme-free',
       permanent: true,
     },
   ],
@@ -63,6 +76,11 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: assetsHost,
+        port: '',
+      },
       {
         protocol: 'https',
         hostname: 'cdn.dev.glow.as',

@@ -25,6 +25,7 @@ let userId: string;
 let subscriptionId: string;
 const extraOrganizationIds: string[] = [];
 const extraSubscriptionIds: string[] = [];
+const extraUserIds: string[] = [];
 
 beforeAll(async () => {
   userId = (await createTestUser(`ent-${suffix}`)).id;
@@ -48,7 +49,7 @@ afterAll(async () => {
   await cleanupTestData({
     subscriptionIds: [subscriptionId, ...extraSubscriptionIds],
     organizationIds: [organizationId, ...extraOrganizationIds],
-    userIds: [userId],
+    userIds: [userId, ...extraUserIds],
   });
 });
 
@@ -128,5 +129,40 @@ describe('GET /billing/entitlements', () => {
     expect(body.limits).toEqual({ pages: 100, blocksPerPage: 100 });
     expect(body.features.analytics).toBe(true);
     expect(body.features.verification).toBe(true);
+  });
+
+  // The editor hides every upgrade prompt when the paywall is off; it can
+  // only do that if the API says so. Before this flag existed a free org on
+  // an unenforced deployment was indistinguishable from an enforced one by
+  // `tier`, so the "Upgrade to Premium" upsell showed for features the user
+  // already had.
+  it('reports whether the paywall is enforced', async () => {
+    // A user of their own: the shared one belongs to a team org above,
+    // which would make every org of theirs premium.
+    const freeUserId = (await createTestUser(`ent-pw-${suffix}`)).id;
+    extraUserIds.push(freeUserId);
+    const freeOrg = await createTestOrganization({
+      suffix: `ent-pw-${suffix}`,
+      ownerId: freeUserId,
+    });
+    extraOrganizationIds.push(freeOrg.id);
+    const request = () =>
+      createApp().request(
+        '/billing/entitlements',
+        {},
+        testEnv({ user: { id: freeUserId }, activeOrganizationId: freeOrg.id })
+      );
+
+    vi.stubEnv('PAYWALL_ENFORCED', '');
+    const off = (await (await request()).json()) as Record<string, any>;
+    expect(off.tier).toBe('free');
+    expect(off.paywallEnforced).toBe(false);
+    expect(off.features.analytics).toBe(true);
+
+    vi.stubEnv('PAYWALL_ENFORCED', 'true');
+    const on = (await (await request()).json()) as Record<string, any>;
+    expect(on.tier).toBe('free');
+    expect(on.paywallEnforced).toBe(true);
+    expect(on.features.analytics).toBe(false);
   });
 });

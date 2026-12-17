@@ -14,7 +14,7 @@ export async function GET() {
 
   const items = posts
     .map((post) => {
-      const url = `https://lin.ky/i/blog/${post.slug}`;
+      const url = `https://abtme.nyc/i/blog/${post.slug}`;
       return `    <item>
       <title>${escapeXml(post.title)}</title>
       <link>${url}</link>
@@ -28,11 +28,11 @@ export async function GET() {
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Linky blog</title>
-    <link>https://lin.ky/i/blog</link>
+    <title>abtme.nyc blog</title>
+    <link>https://abtme.nyc/i/blog</link>
     <description>Product updates, tutorials, and advice on getting more from your link in bio.</description>
     <language>en</language>
-    <atom:link href="https://lin.ky/i/blog/rss.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://abtme.nyc/i/blog/rss.xml" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
 </rss>

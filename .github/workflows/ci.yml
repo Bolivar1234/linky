@@ -1,13 +1,19 @@
 name: CI
 
 on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: Full main commit SHA cleared by Muse and Cloud Ops
+        required: true
+        type: string
   pull_request:
   push:
     branches: [main]
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   verify:
@@ -16,7 +22,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:15.1
+        image: mirror.gcr.io/library/postgres:15.1@sha256:02547253a07e6edd0c070caba1d2a019b7dc7df98b948dc9a909e1808eb77024
         env:
           POSTGRES_USER: glow_user
           POSTGRES_PASSWORD: postgres
@@ -73,6 +79,15 @@ jobs:
         run: pnpm prisma:generate
         working-directory: packages/prisma
 
+      - name: Verify NYC marketing pages and promotion hold
+        if: github.event_name == 'pull_request'
+        working-directory: apps/marketing
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          pnpm exec next build
+          node scripts/check-promo-hold.mjs
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -85,12 +100,14 @@ jobs:
   deploy:
     name: Deploy the API worker
     needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Repository variables default to empty. Both clearances expire on a new SHA.
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.release_sha == github.sha &&
+      vars.MUSE_CLEARED_SHA == github.sha &&
+      vars.CLOUD_OPS_CLEARED_SHA == github.sha
     runs-on: ubuntu-latest
-    # CLOUDFLARE_API_TOKEN is an environment secret, not a repository secret,
-    # so the job has to bind to the environment to see it. Until the cutover
-    # adds the api.lin.ky route, each deploy only uploads a new version of
-    # linky-api-production that nothing routes to (workers_dev is off).
     environment: Production
 
     steps:
@@ -105,6 +122,14 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Verify the approved revision is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" = "$GITHUB_SHA"
 
       # Runs any migration newer than the last journal entry, against the
       # direct (non-pooled) URL. A no-op when nothing is pending.

@@ -54,7 +54,7 @@ export function PseoCtaCard({
           {/* Oversized claim field */}
           <div className="mx-auto mt-9 max-w-xl">
             <div className="flex items-center gap-2 rounded-full bg-white p-2 pl-5 shadow-2xl shadow-black/40 ring-1 ring-white/10">
-              <span className="font-medium text-zinc-500">lin.ky/</span>
+              <span className="font-medium text-zinc-500">abtme.nyc/</span>
               <input
                 type="text"
                 placeholder="yourname"

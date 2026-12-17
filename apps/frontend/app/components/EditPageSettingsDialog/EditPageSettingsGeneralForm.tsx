@@ -1,9 +1,11 @@
 'use client';
 
+import { HandleChangeNotice } from './HandleChangeNotice';
 import { generalPageSettingsSchema } from './shared';
 import { useUpgradeDialog } from '@/app/components/UpgradeDialog';
 import VerificationRequestDialog from '@/app/components/VerificationRequestDialog';
 import { useEntitlements } from '@/lib/hooks/use-entitlements';
+import { ROOT_DOMAIN } from '@/lib/root-domain';
 import { captureException } from '@sentry/nextjs';
 import { InternalApi } from '@trylinky/common';
 import {
@@ -22,6 +24,7 @@ import { withZodSchema } from 'formik-validator-zod';
 import { Loader2 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useSWRConfig } from 'swr';
 
 export type FormValues = {
   pageSlug: string;
@@ -38,12 +41,12 @@ export function EditPageSettingsGeneral({ initialValues, pageId }: Props) {
   const params = useParams();
   const router = useRouter();
   const { toast } = useToast();
+  const { mutate } = useSWRConfig();
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const [showVerificationDialog, setShowVerificationDialog] = useState(false);
 
   const { entitlements } = useEntitlements();
   const { open } = useUpgradeDialog();
-  const canUnpublish = entitlements?.features.privatePages ?? true;
 
   const onSubmit = async (
     values: FormValues,
@@ -73,6 +76,23 @@ export function EditPageSettingsGeneral({ initialValues, pageId }: Props) {
         }
         return;
       }
+
+      // Write the saved values into the SWR cache without revalidating: on
+      // production the API's reads go through Hyperdrive's query cache, so an
+      // immediate refetch can return the pre-save row and (enableReinitialize)
+      // reset the form to the old values, making the save look lost.
+      mutate(
+        `/pages/${pageId}/settings`,
+        (current: Record<string, unknown> | undefined) => ({
+          ...current,
+          slug: response.slug ?? values.pageSlug,
+          metaTitle: values.metaTitle,
+          publishedAt: values.published
+            ? (current?.publishedAt ?? new Date().toISOString())
+            : null,
+        }),
+        { revalidate: false }
+      );
 
       if (response.slug && response.slug !== params.slug) {
         router.push(`/e/${response.slug}/settings`);
@@ -150,7 +170,7 @@ export function EditPageSettingsGeneral({ initialValues, pageId }: Props) {
                       <Catalyst.Label htmlFor="pageSlug">Handle</Catalyst.Label>
                       <div className="mt-3 flex">
                         <span className="inline-flex items-center rounded-l-lg border border-r-0 border-zinc-950/10 bg-zinc-50 px-3 text-sm text-zinc-500 dark:border-white/10 dark:bg-white/5 dark:text-zinc-400">
-                          lin.ky/
+                          {ROOT_DOMAIN}/
                         </span>
                         <FormikField name="pageSlug">
                           {({ field }: { field: { value: string } }) => (
@@ -164,6 +184,10 @@ export function EditPageSettingsGeneral({ initialValues, pageId }: Props) {
                           )}
                         </FormikField>
                       </div>
+                      <HandleChangeNotice
+                        saved={initialValues.pageSlug}
+                        draft={values.pageSlug}
+                      />
                       {errors.pageSlug && (
                         <Catalyst.ErrorMessage className="mt-2">
                           {errors.pageSlug}
@@ -195,22 +219,14 @@ export function EditPageSettingsGeneral({ initialValues, pageId }: Props) {
                     <Catalyst.SwitchField>
                       <Catalyst.Label>Published</Catalyst.Label>
                       <Catalyst.Description>
-                        Disabling this will turn your page into a draft and only
-                        you will be able to see it.
-                        {!canUnpublish && (
-                          <span className="ml-2 inline-flex items-center rounded-full bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-700">
-                            Premium
-                          </span>
-                        )}
+                        Turn this off to remove your page from public view and
+                        Explore. Publishing again will not restore a feature
+                        automatically.
                       </Catalyst.Description>
                       <Catalyst.Switch
                         name="published"
                         checked={values.published}
                         onChange={(newVal: boolean) => {
-                          if (!newVal && !canUnpublish) {
-                            open('privatePages', 'settings-publish-toggle');
-                            return;
-                          }
                           setFieldValue('published', newVal);
                         }}
                       />

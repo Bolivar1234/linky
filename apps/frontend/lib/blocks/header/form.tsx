@@ -35,7 +35,7 @@ export function EditForm({
     { setSubmitting }: FormikHelpers<HeaderBlockConfig>
   ) => {
     setSubmitting(true);
-    onSave(values);
+    await onSave(values);
   };
 
   return (
@@ -85,8 +85,8 @@ export function EditForm({
               <div className="flex flex-col gap-1">
                 <Label htmlFor="showVerifiedBadge">Show verified badge</Label>
                 <span className="text-sm text-stone-500">
-                  Your page has been verified by Linky. You can choose to show
-                  this badge on your page.
+                  Your page has been verified by abtme.nyc. You can choose to
+                  show this badge on your page.
                 </span>
               </div>
             </div>
@@ -128,7 +128,7 @@ export function EditForm({
             <Button type="button" variant="secondary" onClick={onClose}>
               ← Cancel
             </Button>
-            <Button type="submit">
+            <Button type="submit" disabled={isSubmitting}>
               {isSubmitting && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}

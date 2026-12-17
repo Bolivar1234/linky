@@ -21,8 +21,8 @@ export const generateMetadata = async ({
 }): Promise<Metadata> => {
   const { page } = await params;
   return {
-    title: `Blog - Page ${page} | Linky`,
-    alternates: { canonical: `https://lin.ky/i/blog/page/${page}` },
+    title: `Blog - Page ${page} | abtme.nyc`,
+    alternates: { canonical: `https://abtme.nyc/i/blog/page/${page}` },
   };
 };
 

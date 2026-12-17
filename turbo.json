@@ -36,6 +36,7 @@
         "NEXT_PUBLIC_APP_ENV",
         "NEXT_PUBLIC_BASE_URL",
         "NEXT_PUBLIC_ROOT_DOMAIN",
+        "NEXT_PUBLIC_ASSETS_HOST",
         "NEXT_PUBLIC_API_URL",
         "NEXT_PUBLIC_APP_URL",
         "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY",
@@ -93,6 +94,10 @@
 
         "BETTER_AUTH_URL",
 
+        "CLOUDFLARE_API_TOKEN",
+        "CLOUDFLARE_FALLBACK_ORIGIN",
+        "CLOUDFLARE_ZONE_ID",
+
         "ENCRYPTION_KEY",
 
         "INSTAGRAM_CALLBACK_URL",
@@ -109,7 +114,7 @@
 
         "POSTHOG_API_KEY",
 
-        "REACTIONS_TABLE_NAME",
+        "S3_ENDPOINT",
 
         "RESEND_API_KEY",
         "RESEND_AUDIENCE_ID",
@@ -167,7 +172,7 @@
         "AWS_ACCESS_KEY_ID",
         "AWS_SECRET_ACCESS_KEY",
         "AWS_REGION",
-        "REACTIONS_TABLE_NAME",
+        "S3_ENDPOINT",
         "POSTHOG_API_KEY",
         "STRIPE_API_SECRET_KEY",
         "RESEND_API_KEY",

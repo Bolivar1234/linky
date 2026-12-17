@@ -46,14 +46,14 @@ describe('resolveTier', () => {
 });
 
 describe('resolveEntitlements', () => {
-  it('gives free the free limits and no features when enforced', () => {
+  it('keeps withdrawal available when free limits are enforced', () => {
     const e = resolveEntitlements(null, { enforced: true, now });
 
     expect(e.tier).toBe('free');
     expect(e.limits).toEqual(FREE_LIMITS);
     expect(e.features).toEqual({
       analytics: false,
-      privatePages: false,
+      privatePages: true,
       customDomain: false,
       verification: false,
     });

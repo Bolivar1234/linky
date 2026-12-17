@@ -1,6 +1,8 @@
 import type { AuthenticatedSession } from '@/middleware/authenticate';
 
 export interface Env {
+  /** Optional server-side JSON binding. Absent grants disable city results. */
+  FEATURED_CITY_GRANTS?: unknown;
   HYPERDRIVE: { connectionString: string };
   // Cloudflare's native Rate Limiting binding (wrangler.jsonc's `ratelimits`
   // entry) — not a KV namespace. See the comment on `rateLimit` in

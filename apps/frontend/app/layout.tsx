@@ -2,6 +2,7 @@ import './globals.css';
 import './react-grid-layout.scss';
 import { getSession } from '@/app/lib/auth';
 import { PostHogIdentify, PostHogProvider } from '@/app/posthog-provider';
+import { ROOT_URL } from '@/lib/root-domain';
 import { Toaster } from '@trylinky/ui';
 import { Analytics } from '@vercel/analytics/react';
 import { Metadata } from 'next';
@@ -16,28 +17,26 @@ const seasonFont = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Linky - A delightfully rich link-in-bio.',
+  title: 'abtme.nyc - About me, made in New York.',
   description:
-    'Create your own dynamic link in bio page effortlessly with Linky, the personal page builder designed to help you stand out and connect with your audience.',
-  metadataBase: new URL('https://lin.ky'),
+    "abtme.nyc is the link-in-bio for New Yorkers. Build your page from blocks - your portfolio, Instagram, Spotify and more - on a .nyc address that says you're from here.",
+  metadataBase: new URL(ROOT_URL),
   openGraph: {
     images: [
       {
-        url: 'https://lin.ky/assets/og.png',
+        url: `${ROOT_URL}/assets/og.png`,
       },
     ],
     type: 'website',
-    url: 'https://lin.ky',
-    title: 'Linky',
+    url: ROOT_URL,
+    title: 'abtme.nyc',
     description:
-      'Create your own dynamic link in bio page effortlessly with Linky, the personal page builder designed to help you stand out and connect with your audience.',
-    siteName: 'Linky',
+      "abtme.nyc is the link-in-bio for New Yorkers. Build your page from blocks - your portfolio, Instagram, Spotify and more - on a .nyc address that says you're from here.",
+    siteName: 'abtme.nyc',
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@trylinky',
-    creator: '@trylinky',
-    images: 'https://lin.ky/assets/og.png',
+    images: `${ROOT_URL}/assets/og.png`,
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
@@ -98,7 +97,7 @@ export default function RootLayout({
         data-id="5c0xpxpjkfdf"
         strategy="afterInteractive"
       />
-      <Analytics />
+      {process.env.VERCEL === '1' && <Analytics />}
     </html>
   );
 }

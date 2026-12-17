@@ -18,9 +18,9 @@ export default function SubscriptionUpgradedEmail({
 }) {
   const title =
     planName === 'team'
-      ? 'Welcome to Linky Teams'
+      ? 'Welcome to abtme.nyc Teams'
       : planName === 'premium'
-        ? 'Welcome to Linky Premium'
+        ? 'Welcome to abtme.nyc Premium'
         : 'Your subscription has been upgraded';
   return (
     <Html>
@@ -39,18 +39,18 @@ export default function SubscriptionUpgradedEmail({
               {planName === 'team' && (
                 <>
                   <Text style={styles.paragraph}>
-                    Welcome to Linky Teams! You can now invite up to 5 team
-                    members to join, each of which will receive Linky Premium
-                    access.
+                    Welcome to abtme.nyc Teams! You can now invite up to 5 team
+                    members to join, each of which will receive abtme.nyc
+                    Premium access.
                   </Text>
                   <Text style={styles.paragraph}>
                     If you had an existing personal subscription, we've
-                    cancelled this as it is now included in your Linky Teams
+                    cancelled this as it is now included in your abtme.nyc Teams
                     plan.
                   </Text>
                   <Text style={styles.paragraph}>
                     If you have any other questions about your subscription,
-                    please send us a message at support@lin.ky.
+                    please send us a message at hello@abtme.nyc.
                   </Text>
                 </>
               )}
@@ -58,13 +58,13 @@ export default function SubscriptionUpgradedEmail({
               {planName === 'premium' && (
                 <>
                   <Text style={styles.paragraph}>
-                    Welcome to Linky Premium! You now have access to all of our
-                    features, including creating unlimited pages, custom
+                    Welcome to abtme.nyc Premium! You now have access to all of
+                    our features, including creating unlimited pages, custom
                     domains, page analytics, and more.
                   </Text>
                   <Text style={styles.paragraph}>
                     If you have any other questions about your subscription,
-                    please send us a message at support@lin.ky.
+                    please send us a message at hello@abtme.nyc.
                   </Text>
                 </>
               )}

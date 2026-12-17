@@ -68,7 +68,7 @@ function PhoneMini({ shot }: { shot: StaticImageData }) {
       <div className="overflow-hidden rounded-[1.7rem] bg-white">
         <Image
           src={shot}
-          alt="A live Linky page"
+          alt="A live abtme.nyc page"
           width={1170}
           height={2532}
           className="h-full w-full object-cover"
@@ -123,7 +123,7 @@ function Visual({
       return (
         <figure className="relative">
           {halo}
-          <FramedShot src={analyticsImg} alt="Linky analytics dashboard" />
+          <FramedShot src={analyticsImg} alt="abtme.nyc analytics dashboard" />
           <Caption>Built-in analytics on every page</Caption>
         </figure>
       );
@@ -140,7 +140,7 @@ function Visual({
         <figure className="relative">
           {halo}
           <PhoneMini shot={previewA} />
-          <Caption>A real Linky page</Caption>
+          <Caption>A real abtme.nyc page</Caption>
         </figure>
       );
     case 'social':

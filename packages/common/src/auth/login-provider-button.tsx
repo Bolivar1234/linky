@@ -1,6 +1,6 @@
 'use client';
 
-import { auth } from '../auth/auth';
+import { auth, loginCallback } from '../auth/auth';
 import { Button, cn } from '@trylinky/ui';
 import { ReactNode } from 'react';
 
@@ -108,8 +108,7 @@ export function LoginProviderButton({
         if (['google', 'twitter', 'tiktok'].includes(provider)) {
           await auth.signIn.social({
             provider,
-            callbackURL:
-              redirectTo || `${process.env.NEXT_PUBLIC_APP_URL}/edit`,
+            callbackURL: redirectTo || loginCallback(),
           });
         }
       }}

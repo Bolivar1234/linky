@@ -9,9 +9,9 @@ import { buildPseoMetadata } from '@/lib/seo-metadata';
 import Link from 'next/link';
 
 export const metadata = buildPseoMetadata({
-  title: 'Link in bio templates | Linky',
+  title: 'Link in bio templates | abtme.nyc',
   description:
-    'Browse free link-in-bio templates - light, dark, colourful - and apply one to your Linky page in seconds.',
+    'Browse free link-in-bio templates - light, dark, colourful - and apply one to your abtme.nyc page in seconds.',
   path: '/i/templates',
 });
 
