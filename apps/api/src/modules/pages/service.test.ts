@@ -87,6 +87,11 @@ describe('createNewPage', () => {
     expect(blocks).toHaveLength(1);
     expect(blocks[0].id).toBe(headerBlockId);
     expect(blocks[0].type).toBe('header');
+    expect(blocks[0].data).toMatchObject({
+      title: '@' + slug,
+      description: '',
+      avatar: { src: '' },
+    });
 
     // The mobile layout carries the same header entry.
     expect((createdPage.mobileConfig as Array<{ i: string }>)[0].i).toBe(

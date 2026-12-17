@@ -13,7 +13,7 @@ import { eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { it, expect } from 'vitest';
 
-it.each(['starter', 'bio', 'title'])(
+it.each(['starter', 'clean', 'photo', 'bio', 'title'])(
   'renames only unedited starter headers: %s',
   async (mode) => {
     const suffix = randomUUID().slice(0, 8);
@@ -22,6 +22,12 @@ it.each(['starter', 'bio', 'title'])(
     const profile = await createTestPage({ organizationId: org.id, suffix });
     try {
       const data = { ...headerBlockDefaults, title: '@' + profile.slug };
+      if (mode === 'clean' || mode === 'photo') {
+        data.description = '';
+        data.avatar = {
+          src: mode === 'photo' ? 'https://example.com/photo.jpg' : '',
+        };
+      }
       if (mode === 'bio') data.description = 'My studio';
       if (mode === 'title') data.title = 'My studio';
       const header = await createTestBlock({
@@ -43,7 +49,9 @@ it.each(['starter', 'bio', 'title'])(
           .from(block)
           .where(eq(block.id, header.id));
         expect(row.data).toEqual(
-          mode === 'starter' ? { ...data, title: '@' + slug } : data
+          mode === 'starter' || mode === 'clean'
+            ? { ...data, title: '@' + slug }
+            : data
         );
       }
     } finally {
