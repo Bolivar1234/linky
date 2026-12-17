@@ -6,7 +6,7 @@ import { headers } from 'next/headers';
 export async function readOptionalSession() {
   const requestHeaders = await headers();
   const session = await getSession({
-    fetchOptions: { headers: requestHeaders },
+    fetchOptions: { headers: requestHeaders, timeout: 8000 },
   }).catch(() => null);
   return session?.error && session.error.status >= 500 ? null : session;
 }

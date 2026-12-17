@@ -44,3 +44,11 @@ it('preserves the signed-in destination after retry', async () => {
   lookup.mockResolvedValueOnce({ data: { user: { id: 'fixture' } } });
   await expect(render()).rejects.toThrow('redirect /new');
 });
+
+it('bounds the session wait and lets the user retry after an abort', async () => {
+  lookup.mockRejectedValueOnce(new DOMException('timeout', 'AbortError'));
+  expect((await render()).type).toBe(retry);
+  expect(lookup).toHaveBeenLastCalledWith({
+    fetchOptions: { headers: expect.any(Headers), timeout: 8000 },
+  });
+});
