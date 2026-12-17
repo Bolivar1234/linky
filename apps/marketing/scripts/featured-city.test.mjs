@@ -3,10 +3,14 @@ import { refreshOnReturn } from '../src/app/explore/refresh-on-return.ts';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 // Resolve the Next.js alias while exercising the actual server fetch helper.
 const hooks = registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === './listing-window')
+      return next('./listing-window.ts', context);
     if (specifier === '@/lib/api-server')
       return {
         shortCircuit: true,
@@ -17,6 +21,7 @@ const hooks = registerHooks({
 });
 const { getFeaturedPages } =
   await import('../src/actions/get-featured-pages.ts');
+const { FeaturedLink } = await import('../src/app/explore/featured-link.ts');
 hooks.deregister();
 const pages = [
   {
@@ -147,3 +152,21 @@ test('a pending collection refresh preserves only the unexpired card within the 
   assert.deepEqual(remaining(6000), [0, 55000]);
   assert.deepEqual(remaining(61000), [0, 0]);
 });
+
+for (const lifetime of [60000, 0, -1]) {
+  test(`server HTML withholds an unarmed card (remaining ms: ${lifetime})`, () => {
+    const checkedAt = Date.now();
+    const html = renderToStaticMarkup(
+      createElement(
+        FeaturedLink,
+        {
+          checkedAt,
+          expiresAt: checkedAt + lifetime,
+          href: '/artist',
+        },
+        'Artist'
+      )
+    );
+    assert.equal(html, '');
+  });
+}

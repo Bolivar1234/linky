@@ -1,4 +1,5 @@
-import { FeaturedGrid, FeaturedLink } from './featured-grid';
+import { FeaturedGrid } from './featured-grid';
+import { FeaturedLink } from './featured-link';
 import { getFeaturedPages } from '@/actions/get-featured-pages';
 import { MarketingContainer } from '@/components/marketing-container';
 import { buildPageMetadata } from '@/lib/seo-metadata';
