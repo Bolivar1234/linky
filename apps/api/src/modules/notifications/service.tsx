@@ -38,10 +38,10 @@ export async function sendEmail({
   text?: string;
   scheduledAt?: Date;
 }) {
-  const resend = createResendClient();
+  const resend = createResendClient(email);
 
   if (!resend) {
-    console.warn('Resend is not enabled, skipping email send');
+    console.warn('Email delivery disabled or restricted, skipping send');
     return;
   }
 
