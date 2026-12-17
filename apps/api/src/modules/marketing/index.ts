@@ -1,3 +1,4 @@
+import { isPublicBlock } from '../blocks/placement';
 import type { AppBindings } from '@/env';
 import db from '@/lib/db';
 import { freshRead } from '@/lib/db-predicates';
@@ -21,7 +22,12 @@ async function getFeaturedPagesHandler(c: Context<AppBindings>) {
       ),
     orderBy: (p, { desc }) => [desc(p.updatedAt)],
     columns: { id: true, slug: true },
-    with: { blocks: { where: (b, { eq }) => eq(b.type, 'header') } },
+    with: {
+      blocks: {
+        where: (b, { eq, and }) =>
+          and(eq(b.type, 'header'), isPublicBlock(b.config)),
+      },
+    },
   });
 
   const featuredPages = pages

@@ -1,3 +1,4 @@
+import { privateBlock } from '../blocks/placement';
 import {
   checkUserHasAccessToPage,
   createNewPage,
@@ -311,7 +312,9 @@ async function getPageBlocksHandler(
 
   return c.json(
     {
-      blocks: page.blocks,
+      blocks: currentUserIsOwner
+        ? page.blocks
+        : page.blocks.filter((b) => !privateBlock(b)),
       currentUserIsOwner,
     },
     200

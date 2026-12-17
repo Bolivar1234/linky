@@ -1,3 +1,4 @@
+import { isPlaced, isPublicBlock } from '../../blocks/placement';
 import type { AppBindings } from '@/env';
 import db from '@/lib/db';
 import { freshRead } from '@/lib/db-predicates';
@@ -36,7 +37,13 @@ export async function getPageLoadHandler(
       // Explicit column list: the old Fastify response schema stripped
       // pageId/integrationId/createdAt/updatedAt off every block, and Hono
       // has no such trimming step.
-      blocks: { columns: { id: true, type: true, config: true, data: true } },
+      blocks: {
+        where: (b) =>
+          c.req.query('editor') === '1'
+            ? isPlaced(b.config)
+            : isPublicBlock(b.config),
+        columns: { id: true, type: true, config: true, data: true },
+      },
       organization: {
         columns: { id: true },
         with: {

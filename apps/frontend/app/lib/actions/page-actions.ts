@@ -28,7 +28,7 @@ export async function getPageIdBySlugOrDomain(slug: string, domain: string) {
 }
 
 export async function getPageLoadData(pageId: string) {
-  const res = await apiServerFetch(`/pages/${pageId}/internal/load`, {
+  const res = await apiServerFetch(`/pages/${pageId}/internal/load?editor=1`, {
     method: 'GET',
     headers: {
       'x-api-key': process.env.INTERNAL_API_KEY as string,

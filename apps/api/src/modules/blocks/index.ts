@@ -1,3 +1,4 @@
+import { privateBlock } from './placement';
 import {
   checkUserHasAccessToBlock,
   createBlock,
@@ -78,7 +79,7 @@ async function getBlockHandler(c: Context<AppBindings, '/:blockId'>) {
 
   const block = await getBlockById(blockId);
 
-  if (!block?.page.publishedAt) {
+  if (!block?.page.publishedAt || privateBlock(block)) {
     if (session.activeOrganizationId !== block?.page.organizationId) {
       return c.json({ error: { message: 'Block not found' } }, 404);
     }
@@ -195,6 +196,7 @@ async function deleteBlockHandler(c: Context<AppBindings, '/:blockId'>) {
 
   // Only the page's last header is protected; a duplicate can go (LINKY-14).
   if (
+    !privateBlock(target) &&
     target.type === 'header' &&
     (await isOnlyHeaderOnPage(target.pageId, blockId))
   ) {

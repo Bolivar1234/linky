@@ -273,6 +273,13 @@ export function EditWrapper({ children, layoutProps }: Props) {
         { revalidate: false }
       );
 
+      if (blockResponse.data.block.config?.pendingContent) {
+        toast({
+          title: 'Only visible in the editor',
+          description:
+            'Replace the sample content to show this block on your public page.',
+        });
+      }
       router.refresh();
     } catch (error) {
       captureException(error);
