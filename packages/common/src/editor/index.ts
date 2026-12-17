@@ -83,14 +83,16 @@ export function blockPickerClickAction({
   return surface === 'mobile' ? 'add' : 'none';
 }
 
-/** A failed refresh can leave stale data in SWR. Never sell an upgrade on it. */
+/** A pending or failed refresh can leave stale data in SWR. Never sell an upgrade on it. */
 export function blockPickerAvailability(
   page: { blocks?: unknown; placedBlockCount?: unknown } | undefined,
   limit: unknown,
-  failed: boolean
+  failed: boolean,
+  refreshing = false
 ): 'unknown' | 'full' | 'available' {
   if (
     failed ||
+    refreshing ||
     !Array.isArray(page?.blocks) ||
     typeof limit !== 'number' ||
     !Number.isSafeInteger(limit) ||

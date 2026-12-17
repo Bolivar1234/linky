@@ -31,6 +31,10 @@ describe('blockPickerAvailability', () => {
   const page = { blocks: Array(7).fill({}), placedBlockCount: 6 };
   it('ignores stale counts on failed refresh', () =>
     expect(blockPickerAvailability(page, 6, true)).toBe('unknown'));
+  it.each([5, 6])('waits while refreshing a cached count of %i', (count) => {
+    const cached = { ...page, placedBlockCount: count };
+    expect(blockPickerAvailability(cached, 6, false, true)).toBe('unknown');
+  });
   it('keeps unplaced inserts outside the count', () =>
     expect(
       blockPickerAvailability({ ...page, placedBlockCount: 5 }, 6, false)

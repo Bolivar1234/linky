@@ -241,6 +241,7 @@ export function DraggableBlockButton({ type }: Props) {
   const {
     data: pageBlocks,
     error: countError,
+    isValidating: checkingCount,
     mutate: refreshCount,
   } = useSWR<{
     blocks: { id: string }[];
@@ -255,7 +256,8 @@ export function DraggableBlockButton({ type }: Props) {
   const availability = blockPickerAvailability(
     pageBlocks,
     entitlements?.limits?.blocksPerPage,
-    Boolean(planError || countError)
+    Boolean(planError || countError),
+    checkingCount
   );
   const atLimit = availability === 'full';
   const canDrag = availability === 'available';
@@ -268,7 +270,7 @@ export function DraggableBlockButton({ type }: Props) {
         title: 'Checking block availability',
         description: 'Check your connection, then try again.',
       });
-      void refreshCount();
+      if (!checkingCount) void refreshCount();
       void refreshPlan();
       return;
     }
