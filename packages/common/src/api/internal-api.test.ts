@@ -169,7 +169,7 @@ describe('confirming an uncertain block add', () => {
       expect((await add()).error).toMatchObject({
         status,
         code: 'BLOCK_ADD_UNCONFIRMED',
-        message: expect.stringContaining('refresh and check the page'),
+        message: expect.stringContaining('Pause editing and contact support'),
       });
       expect(fetchMock).toHaveBeenCalledTimes(2);
     }

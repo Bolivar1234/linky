@@ -200,7 +200,7 @@ export class InternalApi {
       error: {
         ...result.error,
         code: 'BLOCK_ADD_UNCONFIRMED',
-        message: 'Wait a moment, then refresh and check the page before adding this block again.',
+        message: 'This block may appear later. Pause editing and contact support before trying again.',
       },
     };
   }
