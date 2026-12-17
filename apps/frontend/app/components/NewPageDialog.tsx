@@ -7,6 +7,10 @@ import { defaultThemeSeeds } from '@/lib/theme';
 import { captureException } from '@sentry/nextjs';
 import { InternalApi } from '@trylinky/common';
 import {
+  canContinueWithSlug,
+  claimPublishAttempt,
+} from '@trylinky/common/pages/publish-guard';
+import {
   isForbiddenSlug,
   isReservedSlug,
   regexSlug,
@@ -23,7 +27,7 @@ import { Formik, Form, FormikHelpers, useFormikContext } from 'formik';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, useEffect, ReactNode } from 'react';
+import { useState, useEffect, ReactNode, useRef } from 'react';
 import * as Yup from 'yup';
 
 const FormSchema = Yup.object().shape({
@@ -170,7 +174,7 @@ function NewPageForm({
   const slugReady =
     !!values.pageSlug &&
     regexSlug.test(values.pageSlug) &&
-    availability === 'available';
+    canContinueWithSlug(availability);
 
   return (
     <Form className="flex h-[min(85svh,600px)] flex-col">
@@ -270,6 +274,7 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
+  const publishInFlight = useRef(false);
   const isFreshOnboarding = searchParams.get('freshOnboarding') === 'true';
 
   useEffect(() => {
@@ -282,6 +287,7 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
     values: FormValues,
     { setSubmitting, setFieldError }: FormikHelpers<FormValues>
   ) => {
+    if (!claimPublishAttempt(publishInFlight)) return;
     setSubmitting(true);
     try {
       const { error, slug } = await InternalApi.post('/pages', {
@@ -327,6 +333,7 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
           'Your details are still here. Check your connection and try again.',
       });
     } finally {
+      publishInFlight.current = false;
       setSubmitting(false);
     }
   };
