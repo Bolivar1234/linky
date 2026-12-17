@@ -226,12 +226,6 @@ export async function createNewPage({
   themeId: string;
   organizationId: string;
 }) {
-  const existingPage = await db.query.page.findFirst({
-    where: (p, { and, eq, isNull }) =>
-      and(eq(p.slug, slug), isNull(p.deletedAt)),
-    columns: { id: true },
-  });
-
   if (!slug.match(regexSlug)) {
     return { error: { message: 'Slug is invalid', field: 'pageSlug' } };
   }
@@ -244,15 +238,6 @@ export async function createNewPage({
     return {
       error: {
         message: 'Slug is reserved - reach out on twitter to request this',
-        field: 'pageSlug',
-      },
-    };
-  }
-
-  if (existingPage) {
-    return {
-      error: {
-        message: 'Page with this slug already exists',
         field: 'pageSlug',
       },
     };
@@ -285,7 +270,18 @@ export async function createNewPage({
           config: layout,
           mobileConfig: layout,
         })
+        // A competing claim can arrive between an availability check and this insert.
+        .onConflictDoNothing({ target: page.slug })
         .returning({ id: page.id, slug: page.slug });
+
+      if (!created) {
+        return {
+          error: {
+            message: 'Page with this slug already exists',
+            field: 'pageSlug',
+          },
+        };
+      }
 
       await tx.insert(block).values({
         id: headerSectionId,
