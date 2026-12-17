@@ -47,7 +47,9 @@ it('prevents native submission before the sign-in handlers are ready', () => {
 it('shows the JavaScript fallback outside the streamed form on login and signup', () => {
   for (const mode of ['login', 'signup'] as const) {
     const html = renderToStaticMarkup(createElement(LoginTicket, { mode }));
-    expect(html).toContain('<noscript>Enable JavaScript to sign in.</noscript>');
+    expect(html).toContain(
+      '<noscript>Enable JavaScript to sign in.</noscript>'
+    );
   }
 });
 
