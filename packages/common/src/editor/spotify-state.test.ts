@@ -54,4 +54,17 @@ describe('Spotify display', () => {
     expect(html).toContain('https://open.spotify.com/track/example');
     expect(html).toContain('<img');
   });
+  it('keeps playback text and treats the cover as decorative', async () => {
+    const html = await render({
+      data: {
+        name: 'Queens set',
+        artistName: 'Studio',
+        imageUrl: 'https://example.org/track-two.png',
+      },
+    });
+    expect(html).toContain('Queens set');
+    expect(html).toContain('Studio');
+    expect(html).toContain('src="https://example.org/track-two.png"');
+    expect(html).toContain('alt=""');
+  });
 });
