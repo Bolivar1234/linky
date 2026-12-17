@@ -3,7 +3,13 @@
 import { auth, loginCallback } from '../auth/auth';
 import { LoginProviderButton } from './login-provider-button';
 import { Button, Input, toast } from '@trylinky/ui';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+
+// The server form has no native email endpoint. Until React attaches its
+// submit handler, a tap would reload the page and discard the address.
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 
 interface Props {
   onComplete?: () => void;
@@ -21,6 +27,7 @@ export function LoginForm({
   redirectTo = loginCallback(),
   onEmailSent,
 }: Props) {
+  const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const [email, setEmail] = useState('');
   const [isSending, setIsSending] = useState(false);
 
@@ -63,7 +70,12 @@ export function LoginForm({
   };
 
   return (
-    <div className="flex flex-col gap-2 w-full">
+    <fieldset
+      disabled={!ready}
+      aria-busy={!ready}
+      aria-label="Sign in options"
+      className="min-w-0 flex flex-col gap-2 w-full"
+    >
       <form onSubmit={handleEmailSubmit}>
         <Input
           type="email"
@@ -100,7 +112,7 @@ export function LoginForm({
         <LoginProviderButton provider="google" redirectTo={redirectTo} />
         <LoginProviderButton provider="tiktok" redirectTo={redirectTo} />
       </div>
-    </div>
+    </fieldset>
   );
 }
 
@@ -163,6 +175,7 @@ export function LoginTicket({
               .
             </p>
           )}
+          {!verifying && <noscript>Enable JavaScript to sign in.</noscript>}
           {children && (
             <div className="mt-5 [&_input]:h-12 [&_input]:rounded-none [&_input]:border-2 [&_input]:border-[#151515] [&_input]:bg-white [&_input]:text-base [&_button]:min-h-11 [&_button]:rounded-none [&_button]:font-bold [&_form_button]:bg-[#ffcb05] [&_form_button]:text-base [&_form_button]:text-[#151515] [&_form_button:hover]:bg-[#ffd942] [&_button]:border [&_button]:border-[#151515]">
               {children}
