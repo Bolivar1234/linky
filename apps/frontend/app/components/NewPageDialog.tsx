@@ -170,7 +170,7 @@ function NewPageForm({
   const slugReady =
     !!values.pageSlug &&
     regexSlug.test(values.pageSlug) &&
-    (availability === 'available' || availability === 'error');
+    availability === 'available';
 
   return (
     <Form className="flex h-[min(85svh,600px)] flex-col">
@@ -299,7 +299,11 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
             description: error.label,
           });
         }
-        if (error.field === 'slug' || error.field === 'pageSlug') {
+        if (
+          error.field === 'slug' ||
+          error.field === 'pageSlug' ||
+          error.code === 'SLUG_TAKEN'
+        ) {
           setFieldError('pageSlug', error.message);
           setCurrentStep(isFreshOnboarding ? 2 : 1);
         } else if (error.field === 'themeId') {
@@ -318,8 +322,9 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
       captureException(err);
       toast({
         variant: 'error',
-        title: "We couldn't create your page",
-        description: 'Sorry, this is on us, please try again later.',
+        title: "We couldn't publish your page",
+        description:
+          'Your details are still here. Check your connection and try again.',
       });
     } finally {
       setSubmitting(false);
