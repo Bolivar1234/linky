@@ -336,7 +336,14 @@ export async function createNewPage({
         pageId: created.id,
         type: 'header',
         config: {},
-        data: { ...headerBlockDefaults, title: `@${slug}` },
+        // New profiles start with their meaningful handle and no public starter
+        // copy or stock avatar. Keep the rest of the defaults for header behavior.
+        data: {
+          ...headerBlockDefaults,
+          title: `@${slug}`,
+          description: '',
+          avatar: { src: '' },
+        },
       });
 
       return { slug: created.slug };

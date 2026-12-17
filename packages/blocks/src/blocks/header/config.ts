@@ -24,7 +24,7 @@ export const headerBlockDefaults: HeaderBlockConfig = {
 
 export const HeaderSchema = Yup.object().shape({
   title: Yup.string().required('Please provide a title'),
-  description: Yup.string().required('Please provide a subtitle'),
+  description: Yup.string(),
   avatar: Yup.object().shape({
     src: Yup.string(),
   }),
