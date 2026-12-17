@@ -94,3 +94,33 @@ export function formatAnalyticsDay(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '' : analyticsDay.format(date);
 }
+
+/** A pending or failed refresh can leave stale data in SWR. Never sell an upgrade on it. */
+export function blockPickerAvailability(
+  page: { blocks?: unknown; placedBlockCount?: unknown } | undefined,
+  limit: unknown,
+  failed: boolean,
+  refreshing = false
+): 'unknown' | 'full' | 'available' {
+  if (
+    failed ||
+    refreshing ||
+    !Array.isArray(page?.blocks) ||
+    typeof limit !== 'number' ||
+    !Number.isSafeInteger(limit) ||
+    limit <= 0
+  )
+    return 'unknown';
+  const count =
+    page.placedBlockCount === undefined
+      ? page.blocks.length
+      : page.placedBlockCount;
+  if (
+    typeof count !== 'number' ||
+    !Number.isSafeInteger(count) ||
+    count < 0 ||
+    count > page.blocks.length
+  )
+    return 'unknown';
+  return count >= limit ? 'full' : 'available';
+}

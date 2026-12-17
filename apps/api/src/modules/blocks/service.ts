@@ -1,3 +1,4 @@
+import { isPublicBlock, sampleFields, hasCreatorContent } from './placement';
 import db from '@/lib/db';
 import { freshRead, pageOwnedByUser } from '@/lib/db-predicates';
 import { isAdminUser } from '@/lib/roles';
@@ -41,7 +42,10 @@ export async function createBlock(
       .values({
         type: newBlock.type,
         id: newBlock.id,
-        config: {},
+        config: {
+          pendingPlacement: true,
+          ...(sampleFields.has(newBlock.type) ? { pendingContent: true } : {}),
+        },
         data: defaultData,
         pageId: target.id,
       })
@@ -145,7 +149,18 @@ export async function updateBlockData(blockId: string, newData: object) {
 
     const [updatedBlock] = await db
       .update(block)
-      .set({ data: parsedData })
+      .set({
+        data: parsedData,
+        ...(hasCreatorContent(
+          existing.type,
+          parsedData,
+          blocks[existing.type as Blocks].defaults
+        )
+          ? {
+              config: sql`case when ${block.config}->>'pendingContent' = 'true' then ${block.config} - 'pendingContent' else ${block.config} end`,
+            }
+          : {}),
+      })
       .where(eq(block.id, blockId))
       .returning();
 
@@ -171,6 +186,7 @@ export async function isOnlyHeaderOnPage(
       and(
         eq(block.pageId, pageId),
         eq(block.type, 'header'),
+        isPublicBlock(block.config),
         sql`${block.id} <> ${blockId}`,
         freshRead()
       )

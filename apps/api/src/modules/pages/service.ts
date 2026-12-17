@@ -1,3 +1,4 @@
+import { isPlaced } from '../blocks/placement';
 import db from '@/lib/db';
 import { freshRead, userIsMemberOfOrg } from '@/lib/db-predicates';
 import { makeId } from '@/modules/pages/utils';
@@ -16,9 +17,15 @@ type LayoutEntry = { i: string; [key: string]: unknown };
 
 function filterLayoutToWellFormedEntries(layout: unknown): LayoutEntry[] {
   if (!Array.isArray(layout)) return [];
-  return (layout as LayoutEntry[]).filter(
-    (entry) => entry && typeof entry === 'object' && typeof entry.i === 'string'
-  );
+  // A replayed entry must not create a second position for one block.
+  // Keep the first position independently for each breakpoint.
+  const seen = new Set<string>();
+  return (layout as LayoutEntry[]).filter((entry) => {
+    if (!entry || typeof entry.i !== 'string' || seen.has(entry.i))
+      return false;
+    seen.add(entry.i);
+    return true;
+  });
 }
 
 function filterLayoutToBlockIds(
@@ -34,7 +41,7 @@ async function getValidBlockIds(pageId: string): Promise<Set<string>> {
   const blocks = await db
     .select({ id: block.id })
     .from(block)
-    .where(and(eq(block.pageId, pageId), freshRead()));
+    .where(and(eq(block.pageId, pageId), isPlaced(block.config), freshRead()));
   return new Set(blocks.map((b) => b.id));
 }
 
@@ -164,7 +171,7 @@ function layoutForBlocksOf(entries: LayoutEntry[], pageId: string) {
     select jsonb_agg(e.value order by e.ordinality)
     from jsonb_array_elements(${posted}) with ordinality as e(value, ordinality)
     where e.value->>'i' in (
-      select ${block.id} from ${block} where ${block.pageId} = ${pageId}
+      select ${block.id} from ${block} where ${block.pageId} = ${pageId} and ${isPlaced(block.config)}
     )
   ), '[]'::jsonb) || coalesce((
     select jsonb_agg(
@@ -173,37 +180,78 @@ function layoutForBlocksOf(entries: LayoutEntry[], pageId: string) {
     )
     from ${block}
     where ${block.pageId} = ${pageId}
+      and ${isPlaced(block.config)}
       and ${block.id} not in (
         select e.value->>'i' from jsonb_array_elements(${posted}) as e(value)
       )
   ), '[]'::jsonb)`;
 }
 
+export class BlockLimitExceeded extends Error {}
+
 export async function updatePageLayout(
   pageId: string,
-  newLayout: { sm: any; xxs: any }
+  newLayout: { sm: any; xxs: any },
+  blockLimit?: number
 ) {
   const sm = filterLayoutToWellFormedEntries(newLayout.sm);
   const xxs = filterLayoutToWellFormedEntries(newLayout.xxs);
 
-  const [updatedPage] = await db
-    .update(page)
-    .set({
-      config: layoutForBlocksOf(sm, pageId),
-      mobileConfig: layoutForBlocksOf(xxs, pageId),
-    })
-    .where(eq(page.id, pageId))
-    .returning({
-      id: page.id,
-      config: page.config,
-      mobileConfig: page.mobileConfig,
-    });
+  // Only the editor that has seen the insert can place its ID in both
+  // breakpoints. A stale move must never adopt an unconfirmed insert.
+  const mobile = new Set(xxs.map((entry) => entry.i));
+  const placed = sm.map((entry) => entry.i).filter((id) => mobile.has(id));
+  return db.transaction(async (tx) => {
+    if (placed.length) {
+      // Serialize confirmations on this page. The add endpoint is only a
+      // preflight: two tabs can both reserve the last slot.
+      await tx
+        .select({ id: page.id })
+        .from(page)
+        .where(eq(page.id, pageId))
+        .for('update');
+      const confirmed = await tx
+        .update(block)
+        .set({ config: sql`${block.config} - 'pendingPlacement'` })
+        .where(
+          and(
+            eq(block.pageId, pageId),
+            inArray(block.id, placed),
+            sql`${block.config}->>'pendingPlacement' = 'true'`
+          )
+        )
+        .returning({ id: block.id });
+      // Over-limit pages may still be rearranged. Only a new placement
+      // consumes capacity, including placed but unedited templates.
+      if (confirmed.length && blockLimit !== undefined) {
+        const [usage] = await tx
+          .select({ total: count() })
+          .from(block)
+          .where(
+            and(eq(block.pageId, pageId), isPlaced(block.config), freshRead())
+          );
+        if (usage.total > blockLimit) throw new BlockLimitExceeded();
+      }
+    }
+    const [updatedPage] = await tx
+      .update(page)
+      .set({
+        config: layoutForBlocksOf(sm, pageId),
+        mobileConfig: layoutForBlocksOf(xxs, pageId),
+      })
+      .where(eq(page.id, pageId))
+      .returning({
+        id: page.id,
+        config: page.config,
+        mobileConfig: page.mobileConfig,
+      });
 
-  return {
-    id: updatedPage.id,
-    sm: updatedPage.config,
-    xxs: updatedPage.mobileConfig,
-  };
+    return {
+      id: updatedPage.id,
+      sm: updatedPage.config,
+      xxs: updatedPage.mobileConfig,
+    };
+  });
 }
 
 export async function checkUserHasAccessToPage(pageId: string, userId: string) {

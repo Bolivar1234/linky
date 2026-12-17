@@ -43,7 +43,7 @@ export function EditWrapper({ children, layoutProps }: Props) {
   const params = useParams();
   const { toast } = useToast();
 
-  const { cache } = useSWRConfig();
+  const { cache, mutate } = useSWRConfig();
 
   const pageId = cache.get(`pageId`);
 
@@ -119,7 +119,10 @@ export function EditWrapper({ children, layoutProps }: Props) {
     if (error?.code === 'UPGRADE_REQUIRED') return;
     toast({
       variant: 'error',
-      title: "Your change wasn't saved",
+      title:
+        error?.code === 'BLOCK_ADD_UNCONFIRMED'
+          ? "We couldn't confirm the new block"
+          : "Your change wasn't saved",
       description: error?.message ?? 'Please try again.',
     });
   };
@@ -212,7 +215,7 @@ export function EditWrapper({ children, layoutProps }: Props) {
     });
 
     try {
-      const blockResponse = await InternalApi.post('/blocks/add', {
+      const blockResponse = await InternalApi.addBlock(String(pageId), {
         block: { id: newItemId, type: blockType },
         pageSlug: params.slug,
       });
@@ -270,6 +273,14 @@ export function EditWrapper({ children, layoutProps }: Props) {
         { revalidate: false }
       );
 
+      void mutate(`/pages/${pageId}/blocks`);
+      if (blockResponse.data.block.config?.pendingContent) {
+        toast({
+          title: 'Only visible in the editor',
+          description:
+            'Replace the sample content to show this block on your public page.',
+        });
+      }
       router.refresh();
     } catch (error) {
       captureException(error);

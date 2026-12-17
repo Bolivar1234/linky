@@ -4,10 +4,10 @@ import { internalApiFetcher, type Entitlements } from '@trylinky/common';
 import useSWR from 'swr';
 
 export function useEntitlements() {
-  const { data, isLoading, mutate } = useSWR<Entitlements>(
+  const { data, isLoading, error, mutate } = useSWR<Entitlements>(
     '/billing/entitlements',
     internalApiFetcher
   );
 
-  return { entitlements: data, isLoading, mutate };
+  return { entitlements: data, isLoading, error, mutate };
 }

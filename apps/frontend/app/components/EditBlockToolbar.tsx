@@ -21,7 +21,7 @@ export function EditBlockToolbar({ blockId, blockType }: Props) {
 
   const { setCurrentEditingBlock } = useEditModeContext();
 
-  const { cache } = useSWRConfig();
+  const { cache, mutate: revalidate } = useSWRConfig();
 
   const pageId = cache.get(`pageId`);
 
@@ -47,6 +47,8 @@ export function EditBlockToolbar({ blockId, blockType }: Props) {
       }
 
       mutate();
+      // The picker reads the placed-block count separately from the layout.
+      void revalidate(`/pages/${pageId}/blocks`);
 
       if (layout) {
         const newSmLayout = layout.sm.filter((item) => {
