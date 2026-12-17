@@ -82,3 +82,31 @@ export function blockPickerClickAction({
   if (atLimit) return 'upgrade';
   return surface === 'mobile' ? 'add' : 'none';
 }
+
+/** A failed refresh can leave stale data in SWR. Never sell an upgrade on it. */
+export function blockPickerAvailability(
+  page: { blocks?: unknown; placedBlockCount?: unknown } | undefined,
+  limit: unknown,
+  failed: boolean
+): 'unknown' | 'full' | 'available' {
+  if (
+    failed ||
+    !Array.isArray(page?.blocks) ||
+    typeof limit !== 'number' ||
+    !Number.isSafeInteger(limit) ||
+    limit <= 0
+  )
+    return 'unknown';
+  const count =
+    page.placedBlockCount === undefined
+      ? page.blocks.length
+      : page.placedBlockCount;
+  if (
+    typeof count !== 'number' ||
+    !Number.isSafeInteger(count) ||
+    count < 0 ||
+    count > page.blocks.length
+  )
+    return 'unknown';
+  return count >= limit ? 'full' : 'available';
+}
