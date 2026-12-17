@@ -1,5 +1,6 @@
 'use client';
 
+import { HandleChangeNotice } from './HandleChangeNotice';
 import { generalPageSettingsSchema } from './shared';
 import { useUpgradeDialog } from '@/app/components/UpgradeDialog';
 import VerificationRequestDialog from '@/app/components/VerificationRequestDialog';
@@ -183,6 +184,10 @@ export function EditPageSettingsGeneral({ initialValues, pageId }: Props) {
                           )}
                         </FormikField>
                       </div>
+                      <HandleChangeNotice
+                        saved={initialValues.pageSlug}
+                        draft={values.pageSlug}
+                      />
                       {errors.pageSlug && (
                         <Catalyst.ErrorMessage className="mt-2">
                           {errors.pageSlug}

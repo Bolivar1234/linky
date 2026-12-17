@@ -7,7 +7,6 @@ import {
   sendMagicLinkEmail,
   sendOrganizationInvitationEmail,
   sendWelcomeEmail,
-  sendWelcomeFollowUpEmail,
 } from '@/modules/notifications/service';
 import {
   ensurePersonalOrganization,
@@ -167,9 +166,8 @@ export function createAuth() {
             await handleUserCreated({ userId: user.id });
             await createUserInitialFlags(user.id);
             if (user.email) {
-              // Account creation does not imply marketing consent.
+              // Send only the welcome until users can opt in and cancel reminders.
               await sendWelcomeEmail(user.email);
-              await sendWelcomeFollowUpEmail(user.email);
             }
             await sendNewUserSlackMessage(user);
           },

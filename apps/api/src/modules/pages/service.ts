@@ -226,12 +226,6 @@ export async function createNewPage({
   themeId: string;
   organizationId: string;
 }) {
-  const existingPage = await db.query.page.findFirst({
-    where: (p, { and, eq, isNull }) =>
-      and(eq(p.slug, slug), isNull(p.deletedAt)),
-    columns: { id: true },
-  });
-
   if (!slug.match(regexSlug)) {
     return { error: { message: 'Slug is invalid', field: 'pageSlug' } };
   }
@@ -244,15 +238,6 @@ export async function createNewPage({
     return {
       error: {
         message: 'Slug is reserved - reach out on twitter to request this',
-        field: 'pageSlug',
-      },
-    };
-  }
-
-  if (existingPage) {
-    return {
-      error: {
-        message: 'Page with this slug already exists',
         field: 'pageSlug',
       },
     };
@@ -285,7 +270,18 @@ export async function createNewPage({
           config: layout,
           mobileConfig: layout,
         })
+        // A competing claim can arrive between an availability check and this insert.
+        .onConflictDoNothing({ target: page.slug })
         .returning({ id: page.id, slug: page.slug });
+
+      if (!created) {
+        return {
+          error: {
+            message: 'Page with this slug already exists',
+            field: 'pageSlug',
+          },
+        };
+      }
 
       await tx.insert(block).values({
         id: headerSectionId,
@@ -327,7 +323,8 @@ export async function updatePageSettings({
       and(
         eq(p.id, pageId),
         isNull(p.deletedAt),
-        eq(p.organizationId, organizationId)
+        eq(p.organizationId, organizationId),
+        freshRead()
       ),
     columns: { id: true, slug: true },
   });
@@ -376,17 +373,47 @@ export async function updatePageSettings({
     }
   }
 
-  await db
-    .update(page)
-    .set({
-      metaTitle,
-      slug: pageSlug,
-      publishedAt: published ? new Date() : null,
-      // A later republish must not silently restore a withdrawn listing.
-      ...(!published ? { isFeatured: false } : {}),
-    })
-    .where(eq(page.id, current.id));
+  const updated = await db.transaction(async (tx) => {
+    const [saved] = await tx
+      .update(page)
+      .set({
+        metaTitle,
+        slug: pageSlug,
+        publishedAt: published ? new Date() : null,
+        // A later republish must not silently restore a withdrawn listing.
+        ...(!published ? { isFeatured: false } : {}),
+      })
+      .where(
+        and(
+          eq(page.id, current.id),
+          eq(page.slug, current.slug),
+          eq(page.organizationId, organizationId),
+          isNull(page.deletedAt)
+        )
+      )
+      .returning({ id: page.id });
 
+    if (!saved) return false;
+    if (current.slug !== pageSlug) {
+      // Only replace the exact starter template. An edited bio or title is creator content.
+      const original = { ...headerBlockDefaults, title: `@${current.slug}` };
+      await tx
+        .update(block)
+        .set({
+          data: sql`jsonb_set(${block.data}, '{title}', to_jsonb(${'@' + pageSlug}::text))`,
+        })
+        .where(
+          and(
+            eq(block.pageId, pageId),
+            eq(block.type, 'header'),
+            eq(block.data, original)
+          )
+        );
+    }
+    return true;
+  });
+  if (!updated)
+    return { error: { message: 'Page changed. Reload before saving again.' } };
   return { slug: pageSlug, previousSlug: current.slug };
 }
 
