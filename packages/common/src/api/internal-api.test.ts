@@ -180,3 +180,41 @@ describe('confirming an uncertain block add', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('lost page creation receipts', () => {
+  const input = { slug: 'queens_studio', themeId: 'theme' };
+  it.each([0, 502, 200])(
+    'checks the team once for a missing receipt (%i)',
+    async (status) => {
+      if (status === 0)
+        fetchMock.mockRejectedValueOnce(new TypeError('offline'));
+      else respond(status, '');
+      respond(200, JSON.stringify([{ id: 'found', slug: input.slug }]));
+      expect(await InternalApi.publishPage(input)).toEqual({
+        slug: input.slug,
+        recovered: true,
+      });
+      expect(fetchMock.mock.calls.map(([, options]) => options.method)).toEqual(
+        ['POST', 'GET']
+      );
+      expect(fetchMock.mock.calls[1][0]).toMatch(/\/pages\/me$/);
+    }
+  );
+  it.each(['[]', '{}', '[{"id":"other","slug":"different"}]'])(
+    'never infers success from %s',
+    async (body) => {
+      respond(503, '');
+      respond(200, body);
+      expect((await InternalApi.publishPage(input)).error).toBeDefined();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    }
+  );
+  it('preserves a definite handle rejection without a second request', async () => {
+    respond(
+      400,
+      JSON.stringify({ error: { field: 'pageSlug', message: 'Taken' } })
+    );
+    expect((await InternalApi.publishPage(input)).error.field).toBe('pageSlug');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

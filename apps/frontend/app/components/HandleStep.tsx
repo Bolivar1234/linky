@@ -107,8 +107,7 @@ export function HandleStep({ availability, error }: HandleStepProps) {
           </>
         ) : availability === 'error' ? (
           <span className="text-amber-600 dark:text-amber-500">
-            We couldn't check availability right now — we'll confirm it at the
-            end.
+            We couldn’t check that handle. Check your connection and try again.
           </span>
         ) : (
           <span className="text-slate-400 dark:text-slate-500">

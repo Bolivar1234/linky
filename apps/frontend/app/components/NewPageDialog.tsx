@@ -7,6 +7,11 @@ import { defaultThemeSeeds } from '@/lib/theme';
 import { captureException } from '@sentry/nextjs';
 import { InternalApi } from '@trylinky/common';
 import {
+  canContinueWithSlug,
+  availabilityResult,
+  claimPublishAttempt,
+} from '@trylinky/common/editor';
+import {
   isForbiddenSlug,
   isReservedSlug,
   regexSlug,
@@ -14,6 +19,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogTitle,
   Button,
   useToast,
@@ -23,7 +29,7 @@ import { Formik, Form, FormikHelpers, useFormikContext } from 'formik';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, useEffect, ReactNode } from 'react';
+import { useState, useEffect, ReactNode, useRef } from 'react';
 import * as Yup from 'yup';
 
 const FormSchema = Yup.object().shape({
@@ -48,7 +54,7 @@ interface Props {
   onClose?: () => void;
 }
 
-function useSlugAvailability(slug: string): SlugAvailability {
+function useSlugAvailability(slug: string, attempt: number): SlugAvailability {
   const [status, setStatus] = useState<SlugAvailability>('idle');
 
   useEffect(() => {
@@ -66,10 +72,10 @@ function useSlugAvailability(slug: string): SlugAvailability {
     let cancelled = false;
     const timeout = setTimeout(async () => {
       try {
-        const { isAvailable } = await InternalApi.get(
+        const response = await InternalApi.get(
           `/pages/internal/slug-availability?slug=${slug}`
         );
-        if (!cancelled) setStatus(isAvailable ? 'available' : 'taken');
+        if (!cancelled) setStatus(availabilityResult(response));
       } catch (err) {
         captureException(err);
         if (!cancelled) setStatus('error');
@@ -80,7 +86,7 @@ function useSlugAvailability(slug: string): SlugAvailability {
       cancelled = true;
       clearTimeout(timeout);
     };
-  }, [slug]);
+  }, [slug, attempt]);
 
   return status;
 }
@@ -161,7 +167,8 @@ function NewPageForm({
 }) {
   const { values, errors, isSubmitting, setFieldValue } =
     useFormikContext<FormValues>();
-  const availability = useSlugAvailability(values.pageSlug);
+  const [attempt, retry] = useState(0);
+  const availability = useSlugAvailability(values.pageSlug, attempt);
 
   const totalSteps = isFreshOnboarding ? 3 : 2;
   const handleStepNumber = isFreshOnboarding ? 2 : 1;
@@ -170,7 +177,7 @@ function NewPageForm({
   const slugReady =
     !!values.pageSlug &&
     regexSlug.test(values.pageSlug) &&
-    (availability === 'available' || availability === 'error');
+    canContinueWithSlug(availability);
 
   return (
     <Form className="flex h-[min(85svh,600px)] flex-col">
@@ -191,6 +198,15 @@ function NewPageForm({
             }
           >
             <HandleStep availability={availability} error={errors.pageSlug} />
+            {availability === 'error' && (
+              <Button
+                type="button"
+                className="mt-2"
+                onClick={() => retry((i) => i + 1)}
+              >
+                Check again
+              </Button>
+            )}
           </StepShell>
         )}
         {currentStep === themeStepNumber && (
@@ -270,6 +286,7 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
+  const publishInFlight = useRef(false);
   const isFreshOnboarding = searchParams.get('freshOnboarding') === 'true';
 
   useEffect(() => {
@@ -282,9 +299,12 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
     values: FormValues,
     { setSubmitting, setFieldError }: FormikHelpers<FormValues>
   ) => {
+    // Enter in the handle input must never skip the visibility warning.
+    if (currentStep !== (isFreshOnboarding ? 3 : 2)) return;
+    if (!claimPublishAttempt(publishInFlight)) return;
     setSubmitting(true);
     try {
-      const { error, slug } = await InternalApi.post('/pages', {
+      const { error, slug, recovered } = await InternalApi.publishPage({
         slug: values.pageSlug,
         themeId: values.themeId,
       });
@@ -296,7 +316,10 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
           toast({
             variant: 'error',
             title: error.message,
-            description: error.label,
+            description:
+              error.status === 0 || error.status >= 500
+                ? 'Check your pages before trying again. Your request may have succeeded.'
+                : error.label,
           });
         }
         if (error.field === 'slug' || error.field === 'pageSlug') {
@@ -311,17 +334,23 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
 
       if (slug) {
         router.push(`/e/${slug}`);
-        toast({ title: 'Page created' });
+        toast({
+          title: recovered
+            ? 'Found your page. Check it in the editor.'
+            : 'Page created',
+        });
         if (onClose) onClose();
       }
     } catch (err) {
       captureException(err);
       toast({
         variant: 'error',
-        title: "We couldn't create your page",
-        description: 'Sorry, this is on us, please try again later.',
+        title: "We couldn't publish your page",
+        description:
+          'Check your pages before trying again. Your request may have succeeded.',
       });
     } finally {
+      publishInFlight.current = false;
       setSubmitting(false);
     }
   };
@@ -330,6 +359,10 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="overflow-hidden p-0! md:max-w-2xl lg:max-w-3xl xl:max-w-4xl">
         <DialogTitle className="sr-only">Create a new page</DialogTitle>
+        <DialogDescription className="sr-only">
+          Choose a handle and theme. Your page becomes public when you select
+          Publish my page.
+        </DialogDescription>
         <Formik<FormValues>
           initialValues={{
             pageSlug: '',
