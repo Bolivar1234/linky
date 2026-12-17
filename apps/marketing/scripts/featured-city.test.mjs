@@ -170,3 +170,25 @@ for (const lifetime of [60000, 0, -1]) {
     assert.equal(html, '');
   });
 }
+
+test('directory search uses only visible fields, with accents and mixed-case handles', async () => {
+  const { matchesListing } = await import('../src/app/explore/search.ts');
+  const page = {
+    id: 'hidden-id',
+    slug: 'CasaNY',
+    headerTitle: 'Café Alba',
+    headerDescription: 'Live jazz in Astoria',
+    expiresAt: 123,
+  };
+  assert.ok(matchesListing(page, '  cafe  JAZZ   @casany '));
+  assert.ok(matchesListing(page, ' '));
+  for (const term of ['hidden-id', '@alba', 'jazz brooklyn', '123', '.*'])
+    assert.equal(matchesListing(page, term), false);
+  assert.equal(
+    matchesListing(
+      { ...page, headerTitle: null, headerDescription: null },
+      'null'
+    ),
+    false
+  );
+});
