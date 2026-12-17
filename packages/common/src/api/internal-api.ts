@@ -164,6 +164,37 @@ export class InternalApi {
     return request('POST', path, body);
   }
 
+  // A missing receipt can follow a committed insert. Check the signed-in
+  // team's pages once. A matching handle is safe to open, but it doesn't
+  // prove this request created the page. Never replay a write here.
+  static async publishPage(input: { slug: string; themeId: string }) {
+    const result = await InternalApi.post('/pages', input);
+    if (!result?.error && result?.slug === input.slug) return result;
+    const status = result?.error?.status;
+    if (result?.error && status !== 0 && !(status >= 500 && status < 600))
+      return result;
+    try {
+      const pages = await InternalApi.get('/pages/me');
+      if (
+        Array.isArray(pages) &&
+        pages.some(
+          (p) => typeof p?.id === 'string' && p.id && p.slug === input.slug
+        )
+      ) {
+        return { slug: input.slug, recovered: true };
+      }
+    } catch {
+      // A separate read can fail or arrive before the write commits.
+    }
+    return {
+      error: {
+        message: "We couldn't confirm publication",
+        label:
+          'Check your pages before trying again. Your request may have succeeded.',
+      },
+    };
+  }
+
   // A dropped response can follow a committed insert. Never repeat the POST.
   static async addBlock(
     pageId: string,

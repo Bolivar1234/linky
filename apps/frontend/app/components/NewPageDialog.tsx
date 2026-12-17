@@ -19,6 +19,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogTitle,
   Button,
   useToast,
@@ -303,7 +304,7 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
     if (!claimPublishAttempt(publishInFlight)) return;
     setSubmitting(true);
     try {
-      const { error, slug } = await InternalApi.post('/pages', {
+      const { error, slug, recovered } = await InternalApi.publishPage({
         slug: values.pageSlug,
         themeId: values.themeId,
       });
@@ -333,7 +334,11 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
 
       if (slug) {
         router.push(`/e/${slug}`);
-        toast({ title: 'Page created' });
+        toast({
+          title: recovered
+            ? 'Found your page. Check it in the editor.'
+            : 'Page created',
+        });
         if (onClose) onClose();
       }
     } catch (err) {
@@ -354,6 +359,10 @@ export function NewPageDialog({ open, onOpenChange, onClose }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="overflow-hidden p-0! md:max-w-2xl lg:max-w-3xl xl:max-w-4xl">
         <DialogTitle className="sr-only">Create a new page</DialogTitle>
+        <DialogDescription className="sr-only">
+          Choose a handle and theme. Your page becomes public when you select
+          Publish my page.
+        </DialogDescription>
         <Formik<FormValues>
           initialValues={{
             pageSlug: '',
