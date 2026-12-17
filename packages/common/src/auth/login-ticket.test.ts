@@ -1,4 +1,4 @@
-import { LoginTicket } from './login-form';
+import { LoginTicket, LoginForm } from './login-form';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -29,4 +29,16 @@ describe('LoginTicket footer link', () => {
   it('sends "Sign in" from the signup screen to /login', () => {
     expect(footerLink('signup')).toEqual({ href: '/login', label: 'Sign in' });
   });
+});
+
+it('prevents native submission before the sign-in handlers are ready', () => {
+  const html = renderToStaticMarkup(
+    createElement(LoginForm, { redirectTo: '/edit' })
+  );
+  const fieldset = html.split('</fieldset>')[0];
+  expect(fieldset).toMatch(/<fieldset[^>]*disabled=""/);
+  expect(fieldset).toContain('aria-busy="true"');
+  expect(fieldset).toContain('type="email"');
+  expect(fieldset).toContain('type="submit"');
+  expect(html).toContain('Enable JavaScript to sign in.');
 });

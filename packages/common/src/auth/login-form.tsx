@@ -3,7 +3,13 @@
 import { auth, loginCallback } from '../auth/auth';
 import { LoginProviderButton } from './login-provider-button';
 import { Button, Input, toast } from '@trylinky/ui';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+
+// The server form has no native email endpoint. Until React attaches its
+// submit handler, a tap would reload the page and discard the address.
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 
 interface Props {
   onComplete?: () => void;
@@ -21,6 +27,7 @@ export function LoginForm({
   redirectTo = loginCallback(),
   onEmailSent,
 }: Props) {
+  const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const [email, setEmail] = useState('');
   const [isSending, setIsSending] = useState(false);
 
@@ -63,7 +70,12 @@ export function LoginForm({
   };
 
   return (
-    <div className="flex flex-col gap-2 w-full">
+    <fieldset
+      disabled={!ready}
+      aria-busy={!ready}
+      className="min-w-0 flex flex-col gap-2 w-full"
+    >
+      <noscript>Enable JavaScript to sign in.</noscript>
       <form onSubmit={handleEmailSubmit}>
         <Input
           type="email"
@@ -100,7 +112,7 @@ export function LoginForm({
         <LoginProviderButton provider="google" redirectTo={redirectTo} />
         <LoginProviderButton provider="tiktok" redirectTo={redirectTo} />
       </div>
-    </div>
+    </fieldset>
   );
 }
 
